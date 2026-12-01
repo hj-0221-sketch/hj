@@ -596,7 +596,34 @@
   }
   .export-row .wide { grid-column: span 2; }
   .ledger-note { font-size: 10.5px; color: var(--muted); line-height: 1.5; margin-top: 8px; }
-  .quick-card.wide { grid-column: span 2; }
+  .pay-grid-3 { grid-template-columns: repeat(3, 1fr); }
+  .msum-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+  .msum {
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: #FCFBF8;
+    padding: 6px 8px;
+    min-width: 0;
+  }
+  .msum.off { background: #FAF8F3; }
+  .msum.off .msum-a { color: var(--muted); font-weight: 700; }
+  .msum-n {
+    font-size: 10.5px;
+    font-weight: 800;
+    color: #6B6459;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .msum-a {
+    font-size: 12.5px;
+    font-weight: 900;
+    letter-spacing: -0.3px;
+    font-variant-numeric: tabular-nums;
+    margin-top: 1px;
+    white-space: nowrap;
+  }
+  .msum-c { font-size: 9.5px; font-weight: 700; color: var(--muted); }
   .led-toast {
     position: fixed;
     left: 50%;
@@ -644,7 +671,8 @@
       <button class="tab-btn" data-tab="content">🎬 콘텐츠·수익화</button>
       <button class="tab-btn" data-tab="kids">📚 일호·이호 케어</button>
       <button class="tab-btn" data-tab="admin">🧾 세무·생활</button>
-      <button class="tab-btn" data-tab="ledger">💰 가계부·매출</button>
+      <button class="tab-btn" data-tab="sales">💄 시술 매출</button>
+      <button class="tab-btn" data-tab="household">🧾 가계부</button>
     </div>
 
     <div class="hero">
@@ -677,9 +705,13 @@
           <div class="quick-left"><span>🧾</span><span class="quick-label">세무·생활</span></div>
           <span class="quick-count">4</span>
         </button>
-        <button class="quick-card wide" onclick="selectTab('ledger', true)">
-          <div class="quick-left"><span>💰</span><span class="quick-label">가계부·시술 매출 기록</span></div>
-          <span class="quick-count" id="quickLedgerCount">0</span>
+        <button class="quick-card" onclick="selectTab('sales', true)">
+          <div class="quick-left"><span>💄</span><span class="quick-label">시술 매출 기록</span></div>
+          <span class="quick-count" id="quickSalesCount">0</span>
+        </button>
+        <button class="quick-card" onclick="selectTab('household', true)">
+          <div class="quick-left"><span>🧾</span><span class="quick-label">가계부</span></div>
+          <span class="quick-count" id="quickHouseholdCount">0</span>
         </button>
       </div>
     </div>
@@ -871,94 +903,174 @@
       </div>
     </div>
 
-    <!-- ⚠️ 매일 아침 갱신 시 이 가계부 섹션(#panel-ledger · daebak_ledger_v1 스크립트 · .led-* 스타일)은
-         삭제하거나 고치지 말 것. 데이터는 사용자 기기 localStorage에만 저장되므로 HTML에 금액을 넣지 말 것. -->
-    <div id="panel-ledger" class="section-card part-panel">
+    <!-- ⚠️ 매일 아침 갱신 시 이 두 기록 섹션(시술 매출 #panel-sales · 가계부 #panel-household, 각 스크립트 블록과 .led-* 스타일)은
+         삭제하거나 고치지 말 것. 데이터는 사용자 기기 localStorage(daebak_sales_v1 · daebak_household_v1)에만 저장되므로
+         HTML에는 어떤 금액·내역도 쓰지 말 것. -->
+    <div id="panel-sales" class="section-card part-panel">
       <div class="section-header">
-        <h2>💰 가계부 · 시술 매출</h2>
-        <span class="section-sub" id="ledgerSync">이 기기에만 저장</span>
+        <h2>💄 시술 매출</h2>
+        <span class="section-sub" id="salesSync">이 기기에만 저장</span>
       </div>
-      <div class="ledger-secure">🔒 입력한 금액·내역은 이 기기(브라우저)에만 저장되며 외부에 공개되지 않습니다</div>
+      <div class="ledger-secure">🔒 입력한 금액·내역은 이 기기(브라우저)에만 저장되며 외부에 공개되지 않습니다 · 뷰티더영 위례본점 매출 정산 전용</div>
 
       <div class="month-nav">
-        <button class="month-btn" id="prevMonth" aria-label="이전 달">◀</button>
-        <div class="month-label" id="monthLabel">2026년 12월</div>
-        <button class="month-btn" id="nextMonth" aria-label="다음 달">▶</button>
+        <button class="month-btn" id="salesPrevMonth" aria-label="이전 달">◀</button>
+        <div class="month-label" id="salesMonthLabel">2026년 12월</div>
+        <button class="month-btn" id="salesNextMonth" aria-label="다음 달">▶</button>
       </div>
 
       <div class="sum-grid">
         <div class="sum-card in">
-          <div class="sum-k">💄 시술 매출</div>
-          <div class="sum-v" id="sumIn">0원</div>
-          <div class="sum-s" id="sumInCount">0건</div>
-        </div>
-        <div class="sum-card out">
-          <div class="sum-k">🧾 지출</div>
-          <div class="sum-v" id="sumOut">0원</div>
-          <div class="sum-s" id="sumOutCount">0건</div>
-        </div>
-        <div class="sum-card net">
-          <div class="sum-k">✨ 순수익</div>
-          <div class="sum-v" id="sumNet">0원</div>
-          <div class="sum-s">매출 − 지출</div>
+          <div class="sum-k">💄 이번 달 시술 매출</div>
+          <div class="sum-v" id="salesTotal">0원</div>
+          <div class="sum-s" id="salesTotalSub">0건</div>
         </div>
         <div class="sum-card">
-          <div class="sum-k">🧮 기록 건수</div>
-          <div class="sum-v" id="sumCount">0건</div>
-          <div class="sum-s" id="sumCountSub">매출 0 · 지출 0</div>
+          <div class="sum-k">🧮 건수 · 객단가</div>
+          <div class="sum-v" id="salesCount">0건</div>
+          <div class="sum-s" id="salesAvg">평균 0원</div>
         </div>
       </div>
-      <div class="pay-chips" id="payChips"></div>
+
+      <div class="field-label">결제수단별 소계</div>
+      <div class="pay-chips" id="salesPayChips"></div>
+
+      <div class="field-label" style="margin-top:10px">메뉴별 건수 / 합계</div>
+      <div class="msum-grid" id="salesMenuSums"></div>
 
       <div class="ledger-form">
         <div class="field-label">빠른 기록</div>
-        <div class="seg" id="typeSeg">
-          <button type="button" data-type="income" class="on">💄 시술 매출</button>
-          <button type="button" data-type="expense">🧾 가계부 지출</button>
-        </div>
 
         <div class="field-label">날짜</div>
-        <input type="date" id="ledDate" class="ledger-input" style="margin-bottom:10px" />
+        <input type="date" id="salesDate" class="ledger-input" style="margin-bottom:10px" />
 
-        <div class="field-label" id="menuLabel">시술 메뉴</div>
-        <div class="menu-grid" id="menuGrid"></div>
+        <div class="field-label" id="salesMenuLabel">시술 메뉴</div>
+        <div class="menu-grid" id="salesMenuGrid"></div>
 
         <div class="field-label">결제수단</div>
-        <div class="pay-grid" id="payGrid"></div>
+        <div class="pay-grid" id="salesPayGrid"></div>
 
         <div class="ledger-row2">
           <div>
             <div class="field-label">금액</div>
             <div class="amount-wrap">
-              <input id="ledAmount" class="ledger-input" inputmode="numeric" placeholder="0" autocomplete="off" />
+              <input id="salesAmount" class="ledger-input" inputmode="numeric" placeholder="0" autocomplete="off" />
               <span class="won">원</span>
             </div>
           </div>
           <div>
             <div class="field-label">메모 (선택)</div>
-            <input id="ledMemo" class="ledger-input" placeholder="예: 신규 고객" maxlength="40" autocomplete="off" />
+            <input id="salesMemo" class="ledger-input" placeholder="예: 신규 고객" maxlength="40" autocomplete="off" />
           </div>
         </div>
 
-        <button class="submit-btn" id="ledSubmit">기록하기</button>
-        <button class="cancel-edit hidden" id="ledCancel">수정 취소</button>
+        <button class="submit-btn" id="salesSubmit">매출 기록하기</button>
+        <button class="cancel-edit hidden" id="salesCancel">수정 취소</button>
       </div>
 
       <div class="ledger-list-head">
-        <div class="field-label">내역</div>
-        <div class="filter-chips" id="filterChips">
-          <button type="button" data-filter="all" class="filter-chip on">전체</button>
-          <button type="button" data-filter="income" class="filter-chip">시술 매출</button>
-          <button type="button" data-filter="expense" class="filter-chip">가계부 지출</button>
-        </div>
-        <div class="ledger-list" id="ledList"></div>
-        <div class="ledger-sum-line" id="ledListTotal"></div>
+        <div class="field-label">시술 매출 내역</div>
+        <div class="ledger-list" id="salesList"></div>
+        <div class="ledger-sum-line" id="salesListTotal"></div>
 
         <div class="export-row">
-          <button type="button" id="btnCsv">📊 CSV 내보내기</button>
-          <button type="button" id="btnJson">💾 JSON 백업</button>
-          <label class="wide" for="jsonFile">📥 JSON 불러오기</label>
-          <input type="file" id="jsonFile" accept="application/json,.json" class="hidden" />
+          <button type="button" id="salesCsv">📊 CSV 내보내기</button>
+          <button type="button" id="salesJson">💾 JSON 백업</button>
+          <label class="wide" for="salesJsonFile">📥 JSON 불러오기</label>
+          <input type="file" id="salesJsonFile" accept="application/json,.json" class="hidden" />
+        </div>
+        <div class="ledger-note">CSV는 엑셀에서 바로 열리도록 UTF-8(BOM)로 저장됩니다. 기록은 이 브라우저에만 남으니 기기를 바꾸기 전에 JSON 백업을 먼저 받아 두세요.</div>
+      </div>
+    </div>
+
+    <div id="panel-household" class="section-card part-panel">
+      <div class="section-header">
+        <h2>🧾 가계부</h2>
+        <span class="section-sub" id="hhSync">이 기기에만 저장</span>
+      </div>
+      <div class="ledger-secure">🔒 입력한 금액·내역은 이 기기(브라우저)에만 저장되며 외부에 공개되지 않습니다 · 개인·가정 살림 전용</div>
+
+      <div class="month-nav">
+        <button class="month-btn" id="hhPrevMonth" aria-label="이전 달">◀</button>
+        <div class="month-label" id="hhMonthLabel">2026년 12월</div>
+        <button class="month-btn" id="hhNextMonth" aria-label="다음 달">▶</button>
+      </div>
+
+      <div class="sum-grid">
+        <div class="sum-card in">
+          <div class="sum-k">💵 수입</div>
+          <div class="sum-v" id="hhIn">0원</div>
+          <div class="sum-s" id="hhInCount">0건</div>
+        </div>
+        <div class="sum-card out">
+          <div class="sum-k">🧾 지출</div>
+          <div class="sum-v" id="hhOut">0원</div>
+          <div class="sum-s" id="hhOutCount">0건</div>
+        </div>
+        <div class="sum-card net">
+          <div class="sum-k">✨ 잔액</div>
+          <div class="sum-v" id="hhNet">0원</div>
+          <div class="sum-s">수입 − 지출</div>
+        </div>
+        <div class="sum-card">
+          <div class="sum-k">🧮 기록 건수</div>
+          <div class="sum-v" id="hhCount">0건</div>
+          <div class="sum-s" id="hhCountSub">수입 0 · 지출 0</div>
+        </div>
+      </div>
+
+      <div class="field-label">카테고리별 지출 소계</div>
+      <div class="msum-grid" id="hhCatSums"></div>
+
+      <div class="ledger-form">
+        <div class="field-label">빠른 기록</div>
+        <div class="seg" id="hhTypeSeg">
+          <button type="button" data-type="expense" class="on">🧾 지출</button>
+          <button type="button" data-type="income">💵 수입</button>
+        </div>
+
+        <div class="field-label">날짜</div>
+        <input type="date" id="hhDate" class="ledger-input" style="margin-bottom:10px" />
+
+        <div class="field-label" id="hhMenuLabel">카테고리</div>
+        <div class="menu-grid" id="hhMenuGrid"></div>
+
+        <div class="field-label">결제수단</div>
+        <div class="pay-grid pay-grid-3" id="hhPayGrid"></div>
+
+        <div class="ledger-row2">
+          <div>
+            <div class="field-label">금액</div>
+            <div class="amount-wrap">
+              <input id="hhAmount" class="ledger-input" inputmode="numeric" placeholder="0" autocomplete="off" />
+              <span class="won">원</span>
+            </div>
+          </div>
+          <div>
+            <div class="field-label">메모 (선택)</div>
+            <input id="hhMemo" class="ledger-input" placeholder="예: 장보기" maxlength="40" autocomplete="off" />
+          </div>
+        </div>
+
+        <button class="submit-btn" id="hhSubmit">기록하기</button>
+        <button class="cancel-edit hidden" id="hhCancel">수정 취소</button>
+      </div>
+
+      <div class="ledger-list-head">
+        <div class="field-label">가계부 내역</div>
+        <div class="filter-chips" id="hhFilterChips">
+          <button type="button" data-filter="all" class="filter-chip on">전체</button>
+          <button type="button" data-filter="expense" class="filter-chip">지출</button>
+          <button type="button" data-filter="income" class="filter-chip">수입</button>
+        </div>
+        <div class="ledger-list" id="hhList"></div>
+        <div class="ledger-sum-line" id="hhListTotal"></div>
+
+        <div class="export-row">
+          <button type="button" id="hhCsv">📊 CSV 내보내기</button>
+          <button type="button" id="hhJson">💾 JSON 백업</button>
+          <label class="wide" for="hhJsonFile">📥 JSON 불러오기</label>
+          <input type="file" id="hhJsonFile" accept="application/json,.json" class="hidden" />
         </div>
         <div class="ledger-note">CSV는 엑셀에서 바로 열리도록 UTF-8(BOM)로 저장됩니다. 기록은 이 브라우저에만 남으니 기기를 바꾸기 전에 JSON 백업을 먼저 받아 두세요.</div>
       </div>
@@ -1009,28 +1121,9 @@
     btn.addEventListener('click', () => selectTab(btn.dataset.tab, btn.dataset.tab !== 'all'));
   });
 
-  /* ══════════ 가계부 · 시술 매출 (이 기기에만 저장) ══════════ */
-  var LEDGER_KEY = 'daebak_ledger_v1';
-  var LEDGER_PAYS = ['카드', '현금', '계좌이체', '네이버페이'];
-  var LEDGER_MENUS = {
-    income: [
-      { name: '더순한펌', amount: 50000 },
-      { name: '프리미엄 펌', amount: 0 },
-      { name: '속눈썹펌', amount: 0 },
-      { name: '왁싱', amount: 0 },
-      { name: '회원권/패키지', amount: 0 },
-      { name: '기타 시술', amount: 0 }
-    ],
-    expense: [
-      { name: '재료/매장비', amount: 0 },
-      { name: '식비/카페', amount: 0 },
-      { name: '아이들/교육', amount: 0 },
-      { name: '교통/주유', amount: 0 },
-      { name: '생활/기타', amount: 0 }
-    ]
-  };
-  var ledger = { items: [], month: '', type: 'income', menu: '더순한펌', pay: '카드', filter: 'all', editingId: null };
-
+  /* ══════════ 시술 매출 · 가계부 (이 기기에만 저장) ══════════
+     ⚠️ 매일 아침 갱신 시 이 스크립트 블록과 두 섹션(#panel-sales · #panel-household)은
+     고치거나 지우지 말 것. 저장 키: daebak_sales_v1(시술 매출) · daebak_household_v1(가계부). */
   function L(id) { return document.getElementById(id); }
   function pad2(n) { return (n < 10 ? '0' : '') + n; }
   function todayISO() { var d = new Date(); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
@@ -1043,135 +1136,8 @@
   }
   function digitsOf(v) { return String(v || '').replace(/[^0-9]/g, '').slice(0, 9); }
   function isDateKey(v) { return /^\d{4}-\d{2}-\d{2}$/.test(String(v || '')); }
-
-  function normalizeItem(it) {
-    return {
-      id: it.id || ('r' + Date.now() + Math.random().toString(36).slice(2, 7)),
-      type: it.type,
-      date: String(it.date),
-      name: String(it.name || (it.type === 'income' ? '기타 시술' : '생활/기타')).slice(0, 30),
-      pay: LEDGER_PAYS.indexOf(it.pay) >= 0 ? it.pay : '카드',
-      amount: Math.round(Number(it.amount)) || 0,
-      memo: String(it.memo || '').slice(0, 40),
-      createdAt: String(it.createdAt || '')
-    };
-  }
-
-  function ledgerLoad() {
-    var raw = null;
-    try { raw = localStorage.getItem(LEDGER_KEY); } catch (e) { raw = null; }
-    if (!raw) return [];
-    var data;
-    try { data = JSON.parse(raw); } catch (e) { return []; }
-    var items = Array.isArray(data) ? data : (data && Array.isArray(data.items) ? data.items : []);
-    return items.filter(function (it) {
-      return it && isDateKey(it.date) && isFinite(Number(it.amount)) && (it.type === 'income' || it.type === 'expense');
-    }).map(normalizeItem);
-  }
-
-  function ledgerSave() {
-    try {
-      localStorage.setItem(LEDGER_KEY, JSON.stringify({ version: 1, updatedAt: new Date().toISOString(), items: ledger.items }));
-      return true;
-    } catch (e) {
-      alert('이 브라우저에 저장하지 못했어요. 저장 공간을 확인한 뒤 다시 시도해 주세요.');
-      return false;
-    }
-  }
-
-  function monthRecs() {
-    return ledger.items.filter(function (it) { return it.date.slice(0, 7) === ledger.month; });
-  }
-  function sortedRecs(recs) {
-    return recs.slice().sort(function (a, b) {
-      if (a.date !== b.date) return a.date < b.date ? 1 : -1;
-      return String(b.createdAt).localeCompare(String(a.createdAt));
-    });
-  }
-  function filteredRecs() {
-    var recs = sortedRecs(monthRecs());
-    if (ledger.filter !== 'all') recs = recs.filter(function (it) { return it.type === ledger.filter; });
-    return recs;
-  }
-
-  function renderMenus() {
-    L('menuGrid').innerHTML = LEDGER_MENUS[ledger.type].map(function (m) {
-      return '<button type="button" class="menu-btn' + (m.name === ledger.menu ? ' on' : '') + '" data-menu="' + escHtml(m.name) + '">' + escHtml(m.name) + '</button>';
-    }).join('');
-    L('menuLabel').textContent = ledger.type === 'income' ? '시술 메뉴' : '지출 분류';
-    L('ledMemo').placeholder = ledger.type === 'income' ? '예: 신규 고객 (선택)' : '예: 재료 구입 (선택)';
-  }
-
-  function renderPays() {
-    L('payGrid').innerHTML = LEDGER_PAYS.map(function (p) {
-      return '<button type="button" class="pay-btn' + (p === ledger.pay ? ' on' : '') + '" data-pay="' + escHtml(p) + '">' + escHtml(p) + '</button>';
-    }).join('');
-  }
-
-  function syncTypeButtons() {
-    L('typeSeg').querySelectorAll('button').forEach(function (b) {
-      b.classList.toggle('on', b.dataset.type === ledger.type);
-    });
-  }
-
-  function renderLedger() {
-    var recs = monthRecs();
-    var inc = 0, out = 0, incN = 0, outN = 0, paySum = {};
-    recs.forEach(function (it) {
-      if (it.type === 'income') {
-        inc += it.amount; incN++;
-        paySum[it.pay] = (paySum[it.pay] || 0) + it.amount;
-      } else {
-        out += it.amount; outN++;
-      }
-    });
-    var p = ledger.month.split('-');
-    L('monthLabel').textContent = p[0] + '년 ' + Number(p[1]) + '월';
-    L('sumIn').textContent = wonTxt(inc);
-    L('sumOut').textContent = wonTxt(out);
-    L('sumNet').textContent = netTxt(inc - out);
-    L('sumInCount').textContent = incN + '건';
-    L('sumOutCount').textContent = outN + '건';
-    L('sumCount').textContent = recs.length + '건';
-    L('sumCountSub').textContent = '매출 ' + incN + ' · 지출 ' + outN;
-    L('payChips').innerHTML = LEDGER_PAYS.map(function (pay) {
-      return '<div class="pay-chip">' + escHtml(pay) + '<b>' + wonTxt(paySum[pay] || 0) + '</b></div>';
-    }).join('');
-    if (L('quickLedgerCount')) L('quickLedgerCount').textContent = recs.length;
-    if (L('ledgerSync')) L('ledgerSync').textContent = ledger.items.length + '건 · 이 기기에만';
-    renderList();
-  }
-
-  function renderList() {
-    var recs = filteredRecs();
-    var box = L('ledList');
-    if (!recs.length) {
-      box.innerHTML = '<div class="led-empty">' + (ledger.filter === 'all'
-        ? '이번 달 기록이 아직 없어요.<br>위에서 첫 기록을 남겨 보세요.'
-        : '이번 달 ' + (ledger.filter === 'income' ? '시술 매출' : '지출') + ' 기록이 없어요.') + '</div>';
-      L('ledListTotal').textContent = '';
-      return;
-    }
-    box.innerHTML = recs.map(function (it) {
-      var isIn = it.type === 'income';
-      var meta = [it.pay, it.memo].filter(Boolean).join(' · ');
-      return '<div class="led-row">' +
-        '<div class="led-date">' + escHtml(it.date.slice(5, 7)) + '.' + escHtml(it.date.slice(8, 10)) + '</div>' +
-        '<div class="led-mid"><div class="led-name">' + (isIn ? '💄 ' : '🧾 ') + escHtml(it.name) + '</div>' +
-        '<div class="led-meta">' + escHtml(meta || (isIn ? '시술 매출' : '지출')) + '</div></div>' +
-        '<div class="led-amt ' + (isIn ? 'in' : 'out') + '">' + (isIn ? '+' : '−') + wonTxt(it.amount) + '</div>' +
-        '<div class="led-act">' +
-        '<button type="button" data-act="edit" data-id="' + escHtml(it.id) + '" title="수정" aria-label="수정">✏️</button>' +
-        '<button type="button" data-act="del" data-id="' + escHtml(it.id) + '" title="삭제" aria-label="삭제">🗑️</button>' +
-        '</div></div>';
-    }).join('');
-    var incS = 0, outS = 0;
-    recs.forEach(function (it) { if (it.type === 'income') incS += it.amount; else outS += it.amount; });
-    L('ledListTotal').textContent = '표시 ' + recs.length + '건 · 매출 ' + wonTxt(incS) + ' · 지출 ' + wonTxt(outS);
-  }
-
-  function readAmount() { return Number(digitsOf(L('ledAmount').value)) || 0; }
-  function setAmount(n) { L('ledAmount').value = n ? Number(n).toLocaleString('ko-KR') : ''; }
+  function monthText(m) { var p = String(m).split('-'); return p[0] + '년 ' + Number(p[1]) + '월'; }
+  function setQuick(id, n) { var e = L(id); if (e) e.textContent = String(n); }
 
   function toast(text) {
     var el = L('ledToast');
@@ -1179,97 +1145,7 @@
     el.textContent = text;
     el.classList.add('show');
     clearTimeout(toast._t);
-    toast._t = setTimeout(function () { el.classList.remove('show'); }, 1900);
-  }
-
-  function resetForm() {
-    ledger.editingId = null;
-    L('ledDate').value = todayISO();
-    setAmount(0);
-    L('ledMemo').value = '';
-    L('ledSubmit').textContent = '기록하기';
-    L('ledSubmit').classList.remove('editing');
-    L('ledCancel').classList.add('hidden');
-  }
-
-  function submitLedger() {
-    var amount = readAmount();
-    if (amount <= 0) {
-      alert('금액을 입력해 주세요.');
-      L('ledAmount').focus();
-      return;
-    }
-    var date = L('ledDate').value || todayISO();
-    if (!isDateKey(date)) {
-      alert('날짜를 확인해 주세요.');
-      return;
-    }
-    var name = ledger.menu || (ledger.type === 'income' ? '기타 시술' : '생활/기타');
-    var memo = L('ledMemo').value.trim().slice(0, 40);
-    var editing = !!ledger.editingId;
-    if (editing) {
-      var idx = -1;
-      ledger.items.forEach(function (it, i) { if (it.id === ledger.editingId) idx = i; });
-      if (idx < 0) { resetForm(); return; }
-      ledger.items[idx] = normalizeItem({
-        id: ledger.items[idx].id,
-        type: ledger.type,
-        date: date,
-        name: name,
-        pay: ledger.pay,
-        amount: amount,
-        memo: memo,
-        createdAt: ledger.items[idx].createdAt
-      });
-    } else {
-      ledger.items.push(normalizeItem({
-        id: 'r' + Date.now() + Math.random().toString(36).slice(2, 7),
-        type: ledger.type,
-        date: date,
-        name: name,
-        pay: ledger.pay,
-        amount: amount,
-        memo: memo,
-        createdAt: new Date().toISOString()
-      }));
-    }
-    if (!ledgerSave()) return;
-    ledger.month = date.slice(0, 7);
-    resetForm();
-    renderLedger();
-    toast((editing ? '수정했어요 · ' : '기록했어요 · ') + name + ' ' + wonTxt(amount));
-  }
-
-  function startEdit(id) {
-    var it = null;
-    ledger.items.forEach(function (x) { if (x.id === id) it = x; });
-    if (!it) return;
-    ledger.editingId = id;
-    ledger.type = it.type;
-    ledger.menu = it.name;
-    ledger.pay = it.pay;
-    syncTypeButtons();
-    renderMenus();
-    renderPays();
-    L('ledDate').value = it.date;
-    setAmount(it.amount);
-    L('ledMemo').value = it.memo || '';
-    L('ledSubmit').textContent = '수정 완료';
-    L('ledSubmit').classList.add('editing');
-    L('ledCancel').classList.remove('hidden');
-    L('typeSeg').scrollIntoView({ behavior: 'smooth', block: 'center' });
-  }
-
-  function deleteRec(id) {
-    var it = null;
-    ledger.items.forEach(function (x) { if (x.id === id) it = x; });
-    if (!it) return;
-    if (!confirm('이 기록을 삭제할까요?\n\n' + it.date + ' · ' + it.name + ' · ' + wonTxt(it.amount))) return;
-    ledger.items = ledger.items.filter(function (x) { return x.id !== id; });
-    if (ledger.editingId === id) resetForm();
-    if (!ledgerSave()) return;
-    renderLedger();
-    toast('삭제했어요');
+    toast._t = setTimeout(function () { el.classList.remove('show'); }, 2200);
   }
 
   function downloadFile(name, text, mime) {
@@ -1290,163 +1166,568 @@
       alert('파일을 만들지 못했어요. ' + e.message);
     }
   }
-
   function csvCell(v) { return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; }
+  function csvText(rows) { return '\uFEFF' + rows.map(function (r) { return r.map(csvCell).join(','); }).join('\r\n'); }
 
-  function exportCsv() {
-    var recs = filteredRecs();
-    if (!recs.length) { alert('내보낼 기록이 없어요.'); return; }
-    var rows = [['날짜', '구분', '메뉴/분류', '결제수단', '금액', '메모']];
-    var inc = 0, out = 0;
-    recs.forEach(function (it) {
-      if (it.type === 'income') inc += it.amount; else out += it.amount;
-      rows.push([it.date, it.type === 'income' ? '시술 매출' : '지출', it.name, it.pay, it.amount, it.memo || '']);
-    });
-    rows.push(['합계', '시술 매출', '', '', inc, '']);
-    rows.push(['합계', '지출', '', '', out, '']);
-    rows.push(['합계', '순수익', '', '', inc - out, '']);
-    var csv = '\uFEFF' + rows.map(function (r) { return r.map(csvCell).join(','); }).join('\r\n');
-    var tag = ledger.filter === 'all' ? '전체' : (ledger.filter === 'income' ? '매출' : '지출');
-    downloadFile('대박비서실-가계부-' + ledger.month + '-' + tag + '.csv', csv, 'text/csv;charset=utf-8;');
-    toast('CSV로 내보냈어요');
-  }
+  /* ── 기록부 엔진: 시술 매출·가계부가 같은 로직을 각자의 저장 키로 쓴다 ── */
+  function makeBook(cfg) {
+    var bk = { items: [], month: '', type: cfg.fixedType || 'expense', cat: '', pay: cfg.pays[0], filter: 'all', editingId: null };
 
-  function exportJson() {
-    if (!ledger.items.length) { alert('백업할 기록이 없어요.'); return; }
-    var payload = {
-      app: 'daebak-office',
-      key: LEDGER_KEY,
-      version: 1,
-      exportedAt: new Date().toISOString(),
-      count: ledger.items.length,
-      items: ledger.items
-    };
-    downloadFile('대박비서실-가계부-백업-' + todayISO() + '.json', JSON.stringify(payload, null, 2), 'application/json');
-    toast('JSON 백업을 받았어요');
-  }
+    function el(s) { return document.getElementById(cfg.prefix + s); }
+    function catList(type) { return cfg.cats(type === 'income' ? 'income' : 'expense'); }
+    function curCat() { var list = catList(bk.type); if (list.indexOf(bk.cat) < 0) bk.cat = list[0]; return bk.cat; }
 
-  function importJson(file) {
-    var reader = new FileReader();
-    reader.onload = function () {
+    function normalizeItem(it) {
+      var type = cfg.fixedType || (it && it.type === 'income' ? 'income' : 'expense');
+      var list = catList(type);
+      var name = String((it && (it.name || it.cat)) || list[0]).slice(0, 30);
+      if (list.indexOf(name) < 0) name = list[list.length - 1];
+      return {
+        id: (it && it.id) || ('r' + Date.now() + Math.random().toString(36).slice(2, 7)),
+        type: cfg.fixedType || type,
+        date: String(it.date),
+        name: name,
+        pay: cfg.pays.indexOf(it && it.pay) >= 0 ? it.pay : cfg.pays[0],
+        amount: Math.round(Number(it && it.amount)) || 0,
+        memo: String((it && it.memo) || '').slice(0, 40),
+        createdAt: String((it && it.createdAt) || '')
+      };
+    }
+
+    function load() {
+      var raw = null;
+      try { raw = localStorage.getItem(cfg.key); } catch (e) { raw = null; }
+      if (!raw) return [];
       var data;
-      try { data = JSON.parse(String(reader.result)); } catch (e) {
-        alert('JSON 파일을 읽지 못했어요. 가계부 백업 파일인지 확인해 주세요.');
+      try { data = JSON.parse(raw); } catch (e) { return []; }
+      var items = Array.isArray(data) ? data : (data && Array.isArray(data.items) ? data.items : []);
+      return items.filter(function (it) {
+        if (!it || !isDateKey(it.date) || !isFinite(Number(it.amount))) return false;
+        return cfg.fixedType ? (it.type === cfg.fixedType || !it.type) : (it.type === 'income' || it.type === 'expense');
+      }).map(normalizeItem);
+    }
+
+    function save() {
+      try {
+        localStorage.setItem(cfg.key, JSON.stringify({ version: 1, kind: cfg.kind, updatedAt: new Date().toISOString(), items: bk.items }));
+        return true;
+      } catch (e) {
+        alert('이 브라우저에 저장하지 못했어요. 저장 공간을 확인한 뒤 다시 시도해 주세요.');
+        return false;
+      }
+    }
+
+    function monthRecs() { return bk.items.filter(function (it) { return it.date.slice(0, 7) === bk.month; }); }
+    function sortedRecs(recs) {
+      return recs.slice().sort(function (a, b) {
+        if (a.date !== b.date) return a.date < b.date ? 1 : -1;
+        return String(b.createdAt).localeCompare(String(a.createdAt));
+      });
+    }
+    function filteredRecs() {
+      var recs = sortedRecs(monthRecs());
+      if (cfg.hasFilter && bk.filter !== 'all') recs = recs.filter(function (it) { return it.type === bk.filter; });
+      return recs;
+    }
+
+    function renderMenus() {
+      var list = catList(bk.type);
+      curCat();
+      el('MenuGrid').innerHTML = list.map(function (name) {
+        return '<button type="button" class="menu-btn' + (name === bk.cat ? ' on' : '') + '" data-menu="' + escHtml(name) + '">' + escHtml(name) + '</button>';
+      }).join('');
+      el('MenuLabel').textContent = cfg.menuLabel(bk.type);
+      el('Memo').placeholder = cfg.memoHint(bk.type);
+    }
+
+    function renderPays() {
+      el('PayGrid').innerHTML = cfg.pays.map(function (p) {
+        return '<button type="button" class="pay-btn' + (p === bk.pay ? ' on' : '') + '" data-pay="' + escHtml(p) + '">' + escHtml(p) + '</button>';
+      }).join('');
+    }
+
+    function syncTypeButtons() {
+      var seg = el('TypeSeg');
+      if (!seg) return;
+      seg.querySelectorAll('button[data-type]').forEach(function (b) { b.classList.toggle('on', b.dataset.type === bk.type); });
+    }
+
+    function renderList() {
+      var recs = filteredRecs();
+      var box = el('List');
+      if (!recs.length) {
+        box.innerHTML = '<div class="led-empty">' + cfg.emptyText(bk.filter) + '</div>';
+        el('ListTotal').textContent = '';
         return;
       }
-      var incoming = Array.isArray(data) ? data : (data && Array.isArray(data.items) ? data.items : null);
-      if (!incoming) { alert('가계부 백업 파일 형식이 아니에요.'); return; }
-      var valid = incoming.filter(function (it) {
-        return it && isDateKey(it.date) && isFinite(Number(it.amount)) && (it.type === 'income' || it.type === 'expense');
-      }).map(normalizeItem);
-      if (!valid.length) { alert('불러올 기록을 찾지 못했어요.'); return; }
+      box.innerHTML = recs.map(function (it) {
+        var isIn = it.type === 'income';
+        var meta = [it.pay, it.memo].filter(Boolean).join(' · ');
+        return '<div class="led-row">' +
+          '<div class="led-date">' + escHtml(it.date.slice(5, 7)) + '.' + escHtml(it.date.slice(8, 10)) + '</div>' +
+          '<div class="led-mid"><div class="led-name">' + cfg.icon(it.type) + ' ' + escHtml(it.name) + '</div>' +
+          '<div class="led-meta">' + escHtml(meta || it.pay) + '</div></div>' +
+          '<div class="led-amt ' + (isIn ? 'in' : 'out') + '">' + (isIn ? '+' : '−') + wonTxt(it.amount) + '</div>' +
+          '<div class="led-act">' +
+          '<button type="button" data-act="edit" data-id="' + escHtml(it.id) + '" title="수정" aria-label="수정">✏️</button>' +
+          '<button type="button" data-act="del" data-id="' + escHtml(it.id) + '" title="삭제" aria-label="삭제">🗑️</button>' +
+          '</div></div>';
+      }).join('');
+      el('ListTotal').textContent = cfg.totalText(recs);
+    }
+
+    function renderAll() {
+      el('MonthLabel').textContent = monthText(bk.month);
+      var recs = monthRecs();
+      cfg.summary(recs, el, bk);
+      el('List').setAttribute('data-key', cfg.key);
+      renderList();
+    }
+
+    function readAmount() { return Number(digitsOf(el('Amount').value)) || 0; }
+    function setAmount(n) { el('Amount').value = n ? Number(n).toLocaleString('ko-KR') : ''; }
+
+    function resetForm() {
+      bk.editingId = null;
+      el('Date').value = todayISO();
+      setAmount(0);
+      el('Memo').value = '';
+      el('Submit').textContent = cfg.submitText;
+      el('Submit').classList.remove('editing');
+      el('Cancel').classList.add('hidden');
+    }
+
+    function submit() {
+      var amount = readAmount();
+      if (amount <= 0) {
+        alert('금액을 입력해 주세요.');
+        el('Amount').focus();
+        return;
+      }
+      var date = el('Date').value || todayISO();
+      if (!isDateKey(date)) {
+        alert('날짜를 확인해 주세요.');
+        return;
+      }
+      var name = curCat();
+      var memo = el('Memo').value.trim().slice(0, 40);
+      var editing = !!bk.editingId;
+      if (editing) {
+        var idx = -1;
+        bk.items.forEach(function (it, i) { if (it.id === bk.editingId) idx = i; });
+        if (idx < 0) { resetForm(); return; }
+        bk.items[idx] = normalizeItem({
+          id: bk.items[idx].id, type: bk.type, date: date, name: name,
+          pay: bk.pay, amount: amount, memo: memo, createdAt: bk.items[idx].createdAt
+        });
+      } else {
+        bk.items.push(normalizeItem({
+          id: 'r' + Date.now() + Math.random().toString(36).slice(2, 7),
+          type: bk.type, date: date, name: name, pay: bk.pay,
+          amount: amount, memo: memo, createdAt: new Date().toISOString()
+        }));
+      }
+      if (!save()) return;
+      bk.month = date.slice(0, 7);
+      resetForm();
+      renderAll();
+      toast((editing ? '수정했어요 · ' : '기록했어요 · ') + name + ' ' + wonTxt(amount));
+    }
+
+    function startEdit(id) {
+      var it = null;
+      bk.items.forEach(function (x) { if (x.id === id) it = x; });
+      if (!it) return;
+      bk.editingId = id;
+      bk.type = it.type;
+      bk.cat = it.name;
+      bk.pay = it.pay;
+      syncTypeButtons();
+      renderMenus();
+      renderPays();
+      el('Date').value = it.date;
+      setAmount(it.amount);
+      el('Memo').value = it.memo || '';
+      el('Submit').textContent = '수정 완료';
+      el('Submit').classList.add('editing');
+      el('Cancel').classList.remove('hidden');
+      el('MenuGrid').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function deleteRec(id) {
+      var it = null;
+      bk.items.forEach(function (x) { if (x.id === id) it = x; });
+      if (!it) return;
+      if (!confirm('이 기록을 삭제할까요?\n\n' + it.date + ' · ' + it.name + ' · ' + wonTxt(it.amount))) return;
+      bk.items = bk.items.filter(function (x) { return x.id !== id; });
+      if (bk.editingId === id) resetForm();
+      if (!save()) return;
+      renderAll();
+      toast('삭제했어요');
+    }
+
+    function exportCsv() {
+      var recs = filteredRecs();
+      if (!recs.length) { alert('내보낼 기록이 없어요.'); return; }
+      downloadFile(cfg.csvName(bk), csvText(cfg.csvRows(recs)), 'text/csv;charset=utf-8;');
+      toast('CSV로 내보냈어요');
+    }
+
+    function exportJson() {
+      if (!bk.items.length) { alert('백업할 기록이 없어요.'); return; }
+      var payload = {
+        app: 'daebak-office', key: cfg.key, kind: cfg.kind, version: 1,
+        exportedAt: new Date().toISOString(), count: bk.items.length, items: bk.items
+      };
+      downloadFile(cfg.jsonName(), JSON.stringify(payload, null, 2), 'application/json');
+      toast('JSON 백업을 받았어요');
+    }
+
+    function mergeRaw(incoming) {
       var ids = {}, sigs = {};
       function sig(it) { return [it.date, it.type, it.name, it.pay, it.amount, it.memo].join('|'); }
-      ledger.items.forEach(function (it) { ids[it.id] = true; sigs[sig(it)] = true; });
-      var add = [], skipped = 0;
-      valid.forEach(function (it) {
-        if (ids[it.id] || sigs[sig(it)]) { skipped++; return; }
+      bk.items.forEach(function (it) { ids[it.id] = true; sigs[sig(it)] = true; });
+      var add = [];
+      (incoming || []).forEach(function (raw) {
+        if (!raw || !isDateKey(raw.date) || !isFinite(Number(raw.amount))) return;
+        if (cfg.fixedType && raw.type && raw.type !== cfg.fixedType) return;
+        if (!cfg.fixedType && raw.type !== 'income' && raw.type !== 'expense') return;
+        var it = normalizeItem(raw);
+        if (ids[it.id] || sigs[sig(it)]) return;
         ids[it.id] = true;
         sigs[sig(it)] = true;
         add.push(it);
       });
-      if (!add.length) {
-        toast('새로 불러올 기록이 없어요' + (skipped ? ' (' + skipped + '건 이미 있음)' : ''));
-        return;
+      if (!add.length) return { added: 0, skipped: 0 };
+      bk.items = bk.items.concat(add);
+      if (!save()) return { added: 0, skipped: add.length };
+      return { added: add.length, skipped: 0 };
+    }
+
+    function importJson(file) {
+      var reader = new FileReader();
+      reader.onload = function () {
+        var data;
+        try { data = JSON.parse(String(reader.result)); } catch (e) {
+          alert('JSON 파일을 읽지 못했어요. 백업 파일인지 확인해 주세요.');
+          return;
+        }
+        var fileKey = (data && !Array.isArray(data) && data.key) ? String(data.key) : '';
+        var keyNames = { daebak_sales_v1: '시술 매출', daebak_household_v1: '가계부' };
+        if (fileKey && fileKey !== cfg.key && keyNames[fileKey]) {
+          alert('이 파일은 [' + keyNames[fileKey] + '] 백업이에요.\n[' + cfg.label + '] 칸에는 ' + cfg.label + ' 백업 파일만 불러올 수 있어요.');
+          return;
+        }
+        var incoming = Array.isArray(data) ? data : (data && Array.isArray(data.items) ? data.items : null);
+        if (!incoming) { alert('백업 파일 형식이 아니에요.'); return; }
+        var legacy = fileKey === 'daebak_ledger_v1';
+        var wantType = legacy ? (cfg.fixedType || 'expense') : '';
+        var valid = incoming.filter(function (it) {
+          if (!it || !isDateKey(it.date) || !isFinite(Number(it.amount))) return false;
+          if (wantType) return it.type === wantType;
+          if (cfg.fixedType) return !it.type || it.type === cfg.fixedType;
+          return it.type === 'income' || it.type === 'expense';
+        });
+        if (!valid.length) {
+          alert('불러올 기록을 찾지 못했어요.' + (legacy ? '\n예전 통합 백업에서는 이 칸의 ' + (wantType === 'income' ? '시술 매출' : '가계부 지출') + ' 기록만 불러옵니다.' : ''));
+          return;
+        }
+        var ids = {}, sigs = {};
+        function sig(it) { return [it.date, it.type, it.name, it.pay, it.amount, it.memo].join('|'); }
+        bk.items.forEach(function (it) { ids[it.id] = true; sigs[sig(it)] = true; });
+        var add = [], skipped = 0;
+        valid.forEach(function (raw) {
+          var it = normalizeItem(raw);
+          if (ids[it.id] || sigs[sig(it)]) { skipped++; return; }
+          ids[it.id] = true; sigs[sig(it)] = true; add.push(it);
+        });
+        if (!add.length) {
+          toast('새로 불러올 기록이 없어요' + (skipped ? ' (' + skipped + '건 이미 있음)' : ''));
+          return;
+        }
+        if (!confirm('기록 ' + add.length + '건을 불러올까요?\n이미 있는 ' + skipped + '건은 건너뜁니다.')) return;
+        bk.items = bk.items.concat(add);
+        if (!save()) return;
+        renderAll();
+        toast('기록 ' + add.length + '건을 불러왔어요');
+      };
+      reader.onerror = function () { alert('파일을 읽지 못했어요.'); };
+      reader.readAsText(file, 'utf-8');
+    }
+
+    function shiftMonth(delta) {
+      var p = bk.month.split('-');
+      var d = new Date(Number(p[0]), Number(p[1]) - 1 + delta, 1);
+      bk.month = d.getFullYear() + '-' + pad2(d.getMonth() + 1);
+      renderAll();
+    }
+
+    function bind() {
+      el('PrevMonth').addEventListener('click', function () { shiftMonth(-1); });
+      el('NextMonth').addEventListener('click', function () { shiftMonth(1); });
+
+      var seg = el('TypeSeg');
+      if (seg) {
+        seg.addEventListener('click', function (e) {
+          var b = e.target.closest('button[data-type]');
+          if (!b) return;
+          bk.type = b.dataset.type;
+          bk.cat = catList(bk.type)[0];
+          syncTypeButtons();
+          renderMenus();
+        });
       }
-      if (!confirm('기록 ' + add.length + '건을 불러올까요?\n이미 있는 ' + skipped + '건은 건너뜁니다.')) return;
-      ledger.items = ledger.items.concat(add);
-      if (!ledgerSave()) return;
-      renderLedger();
-      toast('기록 ' + add.length + '건을 불러왔어요');
-    };
-    reader.onerror = function () { alert('파일을 읽지 못했어요.'); };
-    reader.readAsText(file, 'utf-8');
-  }
 
-  function shiftMonth(delta) {
-    var p = ledger.month.split('-');
-    var d = new Date(Number(p[0]), Number(p[1]) - 1 + delta, 1);
-    ledger.month = d.getFullYear() + '-' + pad2(d.getMonth() + 1);
-    renderLedger();
-  }
-
-  function ledgerInit() {
-    var d = new Date();
-    ledger.month = d.getFullYear() + '-' + pad2(d.getMonth() + 1);
-    ledger.items = ledgerLoad();
-    L('ledDate').value = todayISO();
-    renderMenus();
-    renderPays();
-    renderLedger();
-
-    L('prevMonth').addEventListener('click', function () { shiftMonth(-1); });
-    L('nextMonth').addEventListener('click', function () { shiftMonth(1); });
-
-    L('typeSeg').addEventListener('click', function (e) {
-      var b = e.target.closest('button[data-type]');
-      if (!b) return;
-      ledger.type = b.dataset.type;
-      ledger.menu = LEDGER_MENUS[ledger.type][0].name;
-      if (ledger.type === 'income' && !readAmount()) setAmount(LEDGER_MENUS.income[0].amount);
-      syncTypeButtons();
-      renderMenus();
-    });
-
-    L('menuGrid').addEventListener('click', function (e) {
-      var b = e.target.closest('button[data-menu]');
-      if (!b) return;
-      ledger.menu = b.dataset.menu;
-      var m = null;
-      LEDGER_MENUS[ledger.type].forEach(function (x) { if (x.name === ledger.menu) m = x; });
-      if (m && m.amount) setAmount(m.amount);
-      renderMenus();
-    });
-
-    L('payGrid').addEventListener('click', function (e) {
-      var b = e.target.closest('button[data-pay]');
-      if (!b) return;
-      ledger.pay = b.dataset.pay;
-      renderPays();
-    });
-
-    L('ledAmount').addEventListener('input', function () {
-      var dg = digitsOf(L('ledAmount').value);
-      L('ledAmount').value = dg ? Number(dg).toLocaleString('ko-KR') : '';
-    });
-
-    L('ledSubmit').addEventListener('click', submitLedger);
-    L('ledCancel').addEventListener('click', function () {
-      resetForm();
-      toast('수정을 취소했어요');
-    });
-
-    L('filterChips').addEventListener('click', function (e) {
-      var b = e.target.closest('button[data-filter]');
-      if (!b) return;
-      ledger.filter = b.dataset.filter;
-      L('filterChips').querySelectorAll('button').forEach(function (x) {
-        x.classList.toggle('on', x.dataset.filter === ledger.filter);
+      el('MenuGrid').addEventListener('click', function (e) {
+        var b = e.target.closest('button[data-menu]');
+        if (!b) return;
+        bk.cat = b.dataset.menu;
+        var auto = cfg.autoAmount(bk.cat, bk.type);
+        if (auto) setAmount(auto);
+        renderMenus();
       });
-      renderList();
-    });
 
-    L('ledList').addEventListener('click', function (e) {
-      var b = e.target.closest('button[data-act]');
-      if (!b) return;
-      if (b.dataset.act === 'edit') startEdit(b.dataset.id);
-      else if (b.dataset.act === 'del') deleteRec(b.dataset.id);
-    });
+      el('PayGrid').addEventListener('click', function (e) {
+        var b = e.target.closest('button[data-pay]');
+        if (!b) return;
+        bk.pay = b.dataset.pay;
+        renderPays();
+      });
 
-    L('btnCsv').addEventListener('click', exportCsv);
-    L('btnJson').addEventListener('click', exportJson);
-    L('jsonFile').addEventListener('change', function () {
-      if (this.files && this.files[0]) {
-        importJson(this.files[0]);
-        this.value = '';
+      el('Amount').addEventListener('input', function () {
+        var dg = digitsOf(el('Amount').value);
+        el('Amount').value = dg ? Number(dg).toLocaleString('ko-KR') : '';
+      });
+
+      el('Submit').addEventListener('click', submit);
+      el('Cancel').addEventListener('click', function () {
+        resetForm();
+        toast('수정을 취소했어요');
+      });
+
+      var chips = el('FilterChips');
+      if (chips) {
+        chips.addEventListener('click', function (e) {
+          var b = e.target.closest('button[data-filter]');
+          if (!b) return;
+          bk.filter = b.dataset.filter;
+          chips.querySelectorAll('button').forEach(function (x) { x.classList.toggle('on', x.dataset.filter === bk.filter); });
+          renderList();
+        });
       }
-    });
+
+      el('List').addEventListener('click', function (e) {
+        var b = e.target.closest('button[data-act]');
+        if (!b) return;
+        if (b.dataset.act === 'edit') startEdit(b.dataset.id);
+        else if (b.dataset.act === 'del') deleteRec(b.dataset.id);
+      });
+
+      el('Csv').addEventListener('click', exportCsv);
+      el('Json').addEventListener('click', exportJson);
+      el('JsonFile').addEventListener('change', function () {
+        if (this.files && this.files[0]) {
+          importJson(this.files[0]);
+          this.value = '';
+        }
+      });
+    }
+
+    function init() {
+      var d = new Date();
+      bk.month = d.getFullYear() + '-' + pad2(d.getMonth() + 1);
+      bk.items = load();
+      bk.cat = catList(bk.type)[0];
+      el('Date').value = todayISO();
+      renderMenus();
+      renderPays();
+      syncTypeButtons();
+      renderAll();
+      bind();
+    }
+
+    return { init: init, refresh: renderAll, mergeRaw: mergeRaw, state: bk };
   }
-  ledgerInit();
+
+  /* ══════════ 1) 💄 시술 매출 (뷰티더영 위례본점 정산 전용) ══════════ */
+  var SALES_KEY = 'daebak_sales_v1';
+  var SALES_PAYS = ['카드', '현금', '계좌이체', '네이버페이'];
+  var SALES_MENUS = [
+    { name: '더순한펌', amount: 50000 },
+    { name: '프리미엄 펌', amount: 0 },
+    { name: '속눈썹펌', amount: 0 },
+    { name: '왁싱', amount: 0 },
+    { name: '회원권/패키지', amount: 0 },
+    { name: '기타 시술', amount: 0 }
+  ];
+  var SALES_NAMES = SALES_MENUS.map(function (m) { return m.name; });
+
+  var salesBook = makeBook({
+    key: SALES_KEY,
+    kind: 'sales',
+    label: '시술 매출',
+    prefix: 'sales',
+    pays: SALES_PAYS,
+    fixedType: 'income',
+    hasFilter: false,
+    submitText: '매출 기록하기',
+    cats: function () { return SALES_NAMES; },
+    menuLabel: function () { return '시술 메뉴'; },
+    memoHint: function () { return '예: 신규 고객 (선택)'; },
+    icon: function () { return '💄'; },
+    autoAmount: function (name) {
+      var hit = 0;
+      SALES_MENUS.forEach(function (m) { if (m.name === name) hit = m.amount; });
+      return hit;
+    },
+    emptyText: function () { return '이번 달 시술 매출 기록이 아직 없어요.<br>위에서 첫 매출을 남겨 보세요.'; },
+    totalText: function (recs) {
+      var sum = 0;
+      recs.forEach(function (it) { sum += it.amount; });
+      return '표시 ' + recs.length + '건 · 매출 ' + wonTxt(sum);
+    },
+    summary: function (recs, el, bk) {
+      var total = 0, paySum = {}, menuSum = {}, days = {};
+      recs.forEach(function (it) {
+        total += it.amount;
+        days[it.date] = true;
+        paySum[it.pay] = (paySum[it.pay] || 0) + it.amount;
+        var m = menuSum[it.name] || (menuSum[it.name] = { n: 0, sum: 0 });
+        m.n++; m.sum += it.amount;
+      });
+      el('Total').textContent = wonTxt(total);
+      el('TotalSub').textContent = recs.length ? (Object.keys(days).length + '일 · ' + recs.length + '건 기록') : '기록 없음';
+      el('Count').textContent = recs.length + '건';
+      el('Avg').textContent = '평균 ' + wonTxt(recs.length ? total / recs.length : 0);
+      el('PayChips').innerHTML = SALES_PAYS.map(function (p) {
+        return '<div class="pay-chip">' + escHtml(p) + '<b>' + wonTxt(paySum[p] || 0) + '</b></div>';
+      }).join('');
+      el('MenuSums').innerHTML = SALES_MENUS.map(function (m) {
+        var s = menuSum[m.name] || { n: 0, sum: 0 };
+        return '<div class="msum' + (s.n ? '' : ' off') + '"><div class="msum-n">' + escHtml(m.name) + '</div>' +
+          '<div class="msum-a">' + wonTxt(s.sum) + ' <span class="msum-c">' + s.n + '건</span></div></div>';
+      }).join('');
+      el('Sync').textContent = bk.items.length + '건 · 이 기기에만';
+      setQuick('quickSalesCount', recs.length);
+    },
+    csvName: function (bk) { return '뷰티더영-시술매출-' + bk.month + '.csv'; },
+    csvRows: function (recs) {
+      var rows = [['날짜', '시술 메뉴', '결제수단', '금액', '메모']];
+      var total = 0, paySum = {};
+      recs.forEach(function (it) {
+        total += it.amount;
+        paySum[it.pay] = (paySum[it.pay] || 0) + it.amount;
+        rows.push([it.date, it.name, it.pay, it.amount, it.memo || '']);
+      });
+      rows.push(['합계', '시술 매출 전체', '', total, '']);
+      SALES_PAYS.forEach(function (p) { rows.push(['합계', p, '', paySum[p] || 0, '']); });
+      return rows;
+    },
+    jsonName: function () { return '뷰티더영-시술매출-백업-' + todayISO() + '.json'; }
+  });
+
+  /* ══════════ 2) 🧾 가계부 (개인·가정 살림 전용) ══════════ */
+  var HH_KEY = 'daebak_household_v1';
+  var HH_PAYS = ['카드', '현금', '계좌이체'];
+  var HH_EXPENSE = ['식비/장보기', '생활/쇼핑', '아이들/교육', '교통/주유', '의료/건강', '기타'];
+  var HH_INCOME = ['매장 정산', '부수입', '기타'];
+
+  var hhBook = makeBook({
+    key: HH_KEY,
+    kind: 'household',
+    label: '가계부',
+    prefix: 'hh',
+    pays: HH_PAYS,
+    fixedType: null,
+    hasFilter: true,
+    submitText: '기록하기',
+    cats: function (type) { return type === 'income' ? HH_INCOME : HH_EXPENSE; },
+    menuLabel: function (type) { return type === 'income' ? '수입 분류' : '지출 카테고리'; },
+    memoHint: function (type) { return type === 'income' ? '예: 11월 정산 (선택)' : '예: 장보기 (선택)'; },
+    icon: function (type) { return type === 'income' ? '💵' : '🧾'; },
+    autoAmount: function () { return 0; },
+    emptyText: function (filter) {
+      return filter === 'all'
+        ? '이번 달 가계부 기록이 아직 없어요.<br>위에서 첫 기록을 남겨 보세요.'
+        : '이번 달 ' + (filter === 'income' ? '수입' : '지출') + ' 기록이 없어요.';
+    },
+    totalText: function (recs) {
+      var inc = 0, out = 0;
+      recs.forEach(function (it) { if (it.type === 'income') inc += it.amount; else out += it.amount; });
+      return '표시 ' + recs.length + '건 · 수입 ' + wonTxt(inc) + ' · 지출 ' + wonTxt(out);
+    },
+    summary: function (recs, el, bk) {
+      var inc = 0, out = 0, incN = 0, outN = 0, catSum = {};
+      recs.forEach(function (it) {
+        if (it.type === 'income') { inc += it.amount; incN++; }
+        else { out += it.amount; outN++; catSum[it.name] = (catSum[it.name] || 0) + it.amount; }
+      });
+      el('In').textContent = wonTxt(inc);
+      el('Out').textContent = wonTxt(out);
+      el('Net').textContent = netTxt(inc - out);
+      el('InCount').textContent = incN + '건';
+      el('OutCount').textContent = outN + '건';
+      el('Count').textContent = recs.length + '건';
+      el('CountSub').textContent = '수입 ' + incN + ' · 지출 ' + outN;
+      el('CatSums').innerHTML = HH_EXPENSE.map(function (name) {
+        var sum = catSum[name] || 0;
+        return '<div class="msum' + (sum ? '' : ' off') + '"><div class="msum-n">' + escHtml(name) + '</div>' +
+          '<div class="msum-a">' + wonTxt(sum) + '</div></div>';
+      }).join('');
+      el('Sync').textContent = bk.items.length + '건 · 이 기기에만';
+      setQuick('quickHouseholdCount', recs.length);
+    },
+    csvName: function (bk) { return '대박비서실-가계부-' + bk.month + '.csv'; },
+    csvRows: function (recs) {
+      var rows = [['날짜', '구분', '카테고리', '결제수단', '금액', '메모']];
+      var inc = 0, out = 0;
+      recs.forEach(function (it) {
+        if (it.type === 'income') inc += it.amount; else out += it.amount;
+        rows.push([it.date, it.type === 'income' ? '수입' : '지출', it.name, it.pay, it.amount, it.memo || '']);
+      });
+      rows.push(['합계', '수입', '', '', inc, '']);
+      rows.push(['합계', '지출', '', '', out, '']);
+      rows.push(['합계', '잔액', '', '', inc - out, '']);
+      return rows;
+    },
+    jsonName: function () { return '대박비서실-가계부-백업-' + todayISO() + '.json'; }
+  });
+
+  /* ── 1회 이관: 예전 통합 기록(daebak_ledger_v1)을 시술 매출·가계부로 나눠 옮긴다 ── */
+  function migrateLegacyLedger() {
+    var OLD = 'daebak_ledger_v1';
+    var FLAG = 'daebak_ledger_migrated_v1';
+    var raw = null;
+    try {
+      if (localStorage.getItem(FLAG) === '1') return 0;
+      raw = localStorage.getItem(OLD);
+    } catch (e) { return 0; }
+    if (!raw) {
+      try { localStorage.setItem(FLAG, '1'); } catch (e) {}
+      return 0;
+    }
+    var data = null;
+    try { data = JSON.parse(raw); } catch (e) { return 0; }
+    var old = Array.isArray(data) ? data : (data && Array.isArray(data.items) ? data.items : []);
+    var income = [], expense = [];
+    old.forEach(function (it) {
+      if (!it || !isDateKey(it.date) || !isFinite(Number(it.amount))) return;
+      if (it.type === 'income') income.push(it);
+      else if (it.type === 'expense') expense.push(it);
+    });
+    var moved = salesBook.mergeRaw(income).added + hhBook.mergeRaw(expense).added;
+    try {
+      localStorage.setItem(FLAG, '1');
+      localStorage.setItem(OLD + '_backup', raw);
+      localStorage.removeItem(OLD);
+    } catch (e) {}
+    return moved;
+  }
+
+  salesBook.init();
+  hhBook.init();
+  var migratedCount = migrateLegacyLedger();
+  if (migratedCount) toast('예전 통합 기록 ' + migratedCount + '건을 시술 매출·가계부로 나눠 옮겼어요');
 </script>
 </body>
 </html>
