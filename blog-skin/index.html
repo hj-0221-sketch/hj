@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>뷰티더영 블로그 · 홈페이지형 3단계</title>
+<style>
+:root{--y:#ffd62e;--ink:#241f18;--muted:#6b6355;--line:#eee2c6}
+*{box-sizing:border-box}
+body{margin:0;background:#faf7f0;color:#241f18;line-height:1.6;
+font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif}
+.wrap{max-width:960px;margin:0 auto;padding:26px 18px 90px}
+h1{font-size:25px;margin:0 0 6px}
+.lead{color:#6b6355;margin:0 0 18px;font-size:15px}
+.hero{display:block;width:100%;border-radius:14px;border:1px solid #e8dcc0;margin:6px 0 22px}
+h2{font-size:20px;margin:34px 0 8px}
+.card{background:#fff;border:1px solid #eee2c6;border-radius:14px;padding:16px 18px;margin:10px 0}
+.card ol{margin:8px 0 0 20px;padding:0} .card li{margin:5px 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;background:#fdf3d3;padding:1px 6px;border-radius:6px;font-size:13.5px}
+pre{background:#20242b;color:#e8eef7;padding:13px;border-radius:12px;overflow:auto;font-size:12.5px;
+line-height:1.5;white-space:pre-wrap;word-break:break-all;margin:8px 0 0}
+button{background:var(--y);border:1px solid #e6bc12;border-radius:9px;padding:9px 16px;font-weight:800;
+cursor:pointer;font-size:14px;font-family:inherit}
+button.ghost{background:#fff}
+.slot{border:1px solid #eee2c6;border-radius:14px;background:#fff;padding:14px 16px;margin:12px 0}
+.slot header{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.slot h4{margin:0;font-size:15px;font-family:ui-monospace,Menlo,monospace}
+.tag{background:#fff3c4;border:1px solid #f0dd93;border-radius:7px;padding:1px 9px;font-size:12px;font-weight:800}
+.what{font-size:13.5px;color:#3d362b}
+.links{margin:6px 0 0;font-size:12.5px;color:#8a8172}
+.coderow{display:flex;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap}
+.hint{font-size:12.5px;color:#6b6355}
+details{margin-top:10px} summary{cursor:pointer;font-size:13px;color:#6b6355}
+.note{background:#fff8e6;border-left:4px solid var(--y);padding:11px 14px;border-radius:9px;font-size:14px;margin:12px 0}
+.warn{background:#fff0ee;border-left:4px solid #ff7a59}
+table{border-collapse:collapse;width:100%;font-size:13.5px;background:#fff;margin-top:8px}
+th,td{border:1px solid #eee2c6;padding:7px 9px;text-align:left}
+th{background:#fdf6e3}
+.ok{color:#0a7a3f;font-weight:700}
+</style></head><body><div class="wrap">
+<h1>💛 뷰티더영 블로그 · 홈페이지형 3단계</h1>
+<p class="lead">배경 그림 1장 올리고, 레이아웃만 바꾸고, 코드 10개만 붙여넣으면 끝납니다.<br>
+<b>투명 이미지 주소 만드는 단계는 없어졌습니다</b> — 이미지 주소가 코드에 미리 들어 있어요.</p>
+
+<img class="hero" src="blog-apply-easy-guide.png" alt="3단계 요약 안내 이미지">
+
+<div class="note"><b>준비물</b> · <code>skin_bg_2000x1212.png</code> 하나만 있으면 됩니다. <a href="https://hj-0221-sketch.github.io/hj/assets/skin_bg_2000x1212.png" download><b>여기서 바로 내려받기</b></a> (예비: <a href="https://hj-0221-sketch.github.io/hj/assets/skin_bg_2000x1246.png" download>1246 버전</a>)<br>
+(화면 위쪽이 살짝 가려지면 <code>skin_bg_2000x1246.png</code>를 대신 올리세요. 아래 ⑤ 참고)</div>
+
+<h2>① 스킨배경 올리기</h2>
+<div class="card">
+<ol>
+<li>블로그 관리(<code>admin.blog.naver.com/hj-0221</code>) → <b>꾸미기 설정</b> → <b>세부 디자인 설정</b></li>
+<li>오른쪽 위 <b>리모콘</b>이 안 보이면, 화면 오른쪽의 <b>리모콘</b> / <b>디자인 보조 도구</b>를 눌러 나오게 합니다.</li>
+<li>리모콘 → <b>스킨배경</b> → <b>직접등록</b> → <code>skin_bg_2000x1212.png</code> 선택</li>
+<li>정렬 <b>가운데 · 위쪽</b> / 배경색 <b>#FCF9F1</b>(또는 흰색) / 스크롤시 이동 <b>체크 해제</b></li>
+<li>맨 아래 <b>적용</b> 버튼</li>
+</ol>
+</div>
+
+<h2>② 레이아웃 1단 · 상단 5칸으로 바꾸기</h2>
+<div class="card">
+<ol>
+<li>꾸미기 설정 → <b>레이아웃·위젯 설정</b></li>
+<li>레이아웃 <b>1단</b>, 상단 <b>5칸</b>으로 변경 → <b>적용</b></li>
+<li>원래 있던 <b>프로필 · 카테고리 · 이웃커넥트 · 방명록</b> 위젯은 <b>아래쪽으로 끌어다 내립니다.</b></li>
+<li>상단 2줄(5칸 × 2)은 <b>비워 둡니다</b> — 다음 단계에서 투명 위젯을 넣습니다.</li>
+</ol>
+</div>
+
+<h2>③ 위젯 코드 10개 붙여넣기</h2>
+<div class="card">
+<ol>
+<li>레이아웃·위젯 설정 화면 오른쪽 <b>위젯 직접 등록</b></li>
+<li>아래 <b>1줄 1칸 → 2줄 5칸</b> 순서대로 하나씩: 이름은 <code>r1c1</code>처럼 그대로 쓰면 나중에 찾기 쉬워요.</li>
+<li><b>[코드 복사]</b>를 누르고 위젯 코드 입력칸에 붙여넣기(⌘V) → <b>확인</b></li>
+<li>등록한 위젯을 위에서부터 <b>1줄에 5개, 2줄에 5개</b>로 배치 → <b>적용</b></li>
+</ol>
+</div>
+<div class="note">등록해도 화면에는 <b>아무것도 안 보이는 게 정상</b>입니다. 투명 이미지 위에 클릭 영역만 얹은 것이라, 배경 그림의 버튼 자리를 눌러야 링크가 열립니다.</div>
+
+<table>
+<tr><th>순서</th><th>위젯 이름</th><th>이 칸이 덮는 버튼</th><th>연결</th></tr>
+<tr><td>1줄 · 1칸</td><td><code>r1c1</code></td><td>빈칸 (링크 없음)</td><td>—</td></tr><tr><td>1줄 · 2칸</td><td><code>r1c2</code></td><td>상단메뉴 [뷰티더영] · [아카데미]</td><td>카테고리 40 / 60</td></tr><tr><td>1줄 · 3칸</td><td><code>r1c3</code></td><td>상단메뉴 [아카데미] · [프로그램]</td><td>카테고리 60 / 61</td></tr><tr><td>1줄 · 4칸</td><td><code>r1c4</code></td><td>상단메뉴 [오시는길] · [문의·협업]</td><td>지도 / 메일</td></tr><tr><td>1줄 · 5칸</td><td><code>r1c5</code></td><td>[예약하기] 버튼</td><td>네이버 예약</td></tr><tr><td>2줄 · 1칸</td><td><code>r2c1</code></td><td>유튜브 카드 · 내비게이션 길찾기</td><td>유튜브 / 지도</td></tr><tr><td>2줄 · 2칸</td><td><code>r2c2</code></td><td>인스타그램 · 블로그 · 길찾기 · 지도</td><td>인스타 / 블로그 / 지도</td></tr><tr><td>2줄 · 3칸</td><td><code>r2c3</code></td><td>원데이 클래스 수강문의 · 블로그 · 플레이스 · 지도</td><td>카톡 / 블로그 / 플레이스</td></tr><tr><td>2줄 · 4칸</td><td><code>r2c4</code></td><td>원데이 · 실전 클래스 수강문의 · 플레이스 · 카톡</td><td>카톡 / 플레이스</td></tr><tr><td>2줄 · 5칸</td><td><code>r2c5</code></td><td>실전 · 창업 상담신청 · 카톡 · 메일</td><td>카톡 / 메일</td></tr>
+</table>
+
+<h2>④ 코드 10개</h2>
+
+<article class="slot" id="r1c1">
+  <header><span class="tag">1줄 · 1칸</span><h4>r1c1</h4><span class="what">빈칸 (링크 없음)</span></header>
+  <p class="links">—</p>
+  <div class="coderow"><button onclick="copyCode('c_r1c1', this)">코드 복사</button><span class="hint">위젯 직접 등록 → 이름 <b>r1c1</b> → 아래 코드 붙여넣기</span></div>
+  <pre id="c_r1c1">&lt;img src=&quot;https://hj-0221-sketch.github.io/hj/assets/transparent_170x546.png&quot; width=&quot;170&quot; height=&quot;546&quot; usemap=&quot;#mr1c1&quot; border=&quot;0&quot;&gt;
+&lt;map name=&quot;mr1c1&quot;&gt;
+&lt;/map&gt;</pre>
+  <details><summary>이미지맵이 안 될 때 (플랜B 코드)</summary>
+  <div class="coderow"><button class="ghost" onclick="copyCode('d_r1c1', this)">플랜B 복사</button></div>
+  <pre id="d_r1c1">&lt;div style=&quot;width:170px;height:546px&quot;&gt;&lt;/div&gt;</pre></details>
+</article>
+<article class="slot" id="r1c2">
+  <header><span class="tag">1줄 · 2칸</span><h4>r1c2</h4><span class="what">상단메뉴 [뷰티더영] · [아카데미]</span></header>
+  <p class="links">카테고리 40 / 60</p>
+  <div class="coderow"><button onclick="copyCode('c_r1c2', this)">코드 복사</button><span class="hint">위젯 직접 등록 → 이름 <b>r1c2</b> → 아래 코드 붙여넣기</span></div>
+  <pre id="c_r1c2">&lt;img src=&quot;https://hj-0221-sketch.github.io/hj/assets/transparent_170x546.png&quot; width=&quot;170&quot; height=&quot;546&quot; usemap=&quot;#mr1c2&quot; border=&quot;0&quot;&gt;
+&lt;map name=&quot;mr1c2&quot;&gt;
+&lt;area shape=&quot;rect&quot; coords=&quot;63,19,118,37&quot; href=&quot;https://blog.naver.com/PostList.naver?blogId=hj-0221&amp;categoryNo=40&quot; target=&quot;_blank&quot; alt=&quot;nav_beauty&quot; title=&quot;nav_beauty&quot;&gt;
+&lt;area shape=&quot;rect&quot; coords=&quot;137,19,170,37&quot; href=&quot;https://blog.naver.com/PostList.naver?blogId=hj-0221&amp;categoryNo=60&quot; target=&quot;_blank&quot; alt=&quot;nav_academy&quot; title=&quot;nav_academy&quot;&gt;
+&lt;/map&gt;</pre>
+  <details><summary>이미지맵이 안 될 때 (플랜B 코드)</summary>
+  <div class="coderow"><button class="ghost" onclick="copyCode('d_r1c2', this)">플랜B 복사</button></div>
+  <pre id="d_r1c2">&lt;div style=&quot;position:relative;width:170px;height:546px;background:url(https://hj-0221-sketch.github.io/hj/assets/transparent_170x546.png) no-repeat 0 0&quot;&gt;
+&lt;a href=&quot;https://blog.naver.com/PostList.naver?blogId=hj-0221&amp;categoryNo=40&quot; target=&quot;_blank&quot; style=&quot;position:absolute;left:63px;top:19px;width:55px;height:18px;display:block&quot;&gt;&lt;/a&gt;
+&lt;a href=&quot;https://blog.naver.com/PostList.naver?blogId=hj-0221&amp;categoryNo=60&quot; target=&quot;_blank&quot; style=&quot;position:absolute;left:137px;top:19px;width:33px;height:18px;display:block&quot;&gt;&lt;/a&gt;
+&lt;/div&gt;</pre></details>
+</article>
+<article class="slot" id="r1c3">
+  <header><span class="tag">1줄 · 3칸</span><h4>r1c3</h4><span class="what">상단메뉴 [아카데미] · [프로그램]</span></header>
+  <p class="links">카테고리 60 / 61</p>
+  <div class="coderow"><button onclick="copyCode('c_r1c3', this)">코드 복사</button><span class="hint">위젯 직접 등록 → 이름 <b>r1c3</b> → 아래 코드 붙여넣기</span></div>
+  <pre id="c_r1c3">&lt;img src=&quot;https://hj-0221-sketch.github.io/hj/assets/transparent_170x546.png&quot; width=&quot;170&quot; height=&quot;546&quot; usemap=&quot;#mr1c3&quot; border=&quot;0&quot;&gt;
+&lt;map name=&quot;mr1c3&quot;&gt;
+&lt;area shape=&quot;rect&quot; coords=&quot;0,19,6,37&quot; href=&quot;https://blog.naver.com/PostList.naver?blogId=hj-0221&amp;categoryNo=60&quot; target=&quot;_blank&quot; alt=&quot;nav_academy&quot; title=&quot;nav_academy&quot;&gt;
+&lt;area shape=&quot;rect&quot; coords=&quot;25,19,80,37&quot; href=&quot;https://blog.naver.com/PostList.naver?blogId=hj-0221&amp;categoryNo=61&quot; target=&quot;_blank&quot; alt=&quot;nav_program&quot; title=&quot;nav_program&quot;&gt;
+&lt;/map&gt;</pre>
+  <details><summary>이미지맵이 안 될 때 (플랜B 코드)</summary>
+  <div class="coderow"><button class="ghost" onclick="copyCode('d_r1c3', this)">플랜B 복사</button></div>
+  <pre id="d_r1c3">&lt;div style=&quot;position:relative;width:170px;height:546px;background:url(https://hj-0221-sketch.github.io/hj/assets/transparent_170x546.png) no-repeat 0 0&quot;&gt;
+&lt;a href=&quot;https://blog.naver.com/PostList.naver?blogId=hj-0221&amp;categoryNo=60&quot; target=&quot;_blank&quot; style=&quot;position:absolute;left:0px;top:19px;width:6px;height:18px;display:block&quot;&gt;&lt;/a&gt;
+&lt;a href=&quot;https://blog.naver.com/PostList.naver?blogId=hj-0221&amp;categoryNo=61&quot; target=&quot;_blank&quot; style=&quot;position:absolute;left:25px;top:19px;width:55px;height:18px;display:block&quot;&gt;&lt;/a&gt;
+&lt;/div&gt;</pre></details>
+</article>
+<article class="slot" id="r1c4">
+  <header><span class="tag">1줄 · 4칸</span><h4>r1c4</h4><span class="what">상단메뉴 [오시는길] · [문의·협업]</span></header>
+  <p class="links">지도 / 메일</p>
+  <div class="coderow"><button onclick="copyCode('c_r1c4', this)">코드 복사</button><span class="hint">위젯 직접 등록 → 이름 <b>r1c4</b> → 아래 코드 붙여넣기</span></div>
+  <pre id="c_r1c4">&lt;img src=&quot;https://hj-0221-sketch.github.io/hj/assets/transparent_170x546.png&quot; width=&quot;170&quot; height=&quot;546&quot; usemap=&quot;#mr1c4&quot; border=&quot;0&quot;&gt;
+&lt;map name=&quot;mr1c4&quot;&gt;
+&lt;area shape=&quot;rect&quot; coords=&quot;2,19,56,37&quot; href=&quot;https://map.naver.com/p/entry/place/1264413839&quot; target=&quot;_blank&quot; alt=&quot;nav_place&quot; title=&quot;nav_place&quot;&gt;
+&lt;area shape=&quot;rect&quot; coords=&quot;76,19,134,37&quot; href=&quot;mailto:hj-0221@naver.com&quot; target=&quot;_blank&quot; alt=&quot;nav_mail&quot; title=&quot;nav_mail&quot;&gt;
+&lt;/map&gt;</pre>
+  <details><summary>이미지맵이 안 될 때 (플랜B 코드)</summary>
+  <div class="coderow"><button class="ghost" onclick="copyCode('d_r1c4', this)">플랜B 복사</button></div>
+  <pre id="d_r1c4">&lt;div style=&quot;position:relative;width:170px;height:546px;background:url(https://hj-0221-sketch.github.io/hj/assets/transparent_170x546.png) no-repeat 0 0&quot;&gt;
+&lt;a href=&quot;https://map.naver.com/p/entry/place/1264413839&quot; target=&quot;_blank&quot; style=&quot;position:absolute;left:2px;top:19px;width:54px;height:18px;display:block&quot;&gt;&lt;/a&gt;
+&lt;a href=&quot;mailto:hj-0221@naver.com&quot; target=&quot;_blank&quot; style=&quot;position:absolute;left:76px;top:19px;width:58px;height:18px;display:block&quot;&gt;&lt;/a&gt;
+&lt;/div&gt;</pre></details>
+</article>
+<article class="slot" id="r1c5">
+  <header><span class="tag">1줄 · 5칸</span><h4>r1c5</h4><span class="what">[예약하기] 버튼</span></header>
+  <p class="links">네이버 예약</p>
+  <div class="coderow"><button onclick="copyCode('c_r1c5', this)">코드 복사</button><span class="hint">위젯 직접 등록 → 이름 <b>r1c5</b> → 아래 코드 붙여넣기</span></div>
+  <pre id="c_r1c5">&lt;img src=&quot;https://hj-0221-sketch.github.io/hj/assets/transparent_170x546.png&quot; width=&quot;170&quot; height=&quot;546&quot; usemap=&quot;#mr1c5&quot; border=&quot;0&quot;&gt;
+&lt;map name=&quot;mr1c5&quot;&gt;
+&lt;area shape=&quot;rect&quot; coords=&quot;66,13,170,45&quot; href=&quot;https://m.booking.naver.com/booking/13/bizes/747769/items/4562603&quot; target=&quot;_blank&quot; alt=&quot;reserve&quot; title=&quot;reserve&quot;&gt;
+&lt;/map&gt;</pre>
+  <details><summary>이미지맵이 안 될 때 (플랜B 코드)</summary>
+  <div class="coderow"><button class="ghost" onclick="copyCode('d_r1c5', this)">플랜B 복사</button></div>
+  <pre id="d_r1c5">&lt;div style=&quot;position:relative;width:170px;height:546px;background:url(https://hj-0221-sketch.github.io/hj/assets/transparent_170x546.png) no-repeat 0 0&quot;&gt;
+&lt;a href=&quot;https://m.booking.naver.com/booking/13/bizes/747769/items/4562603&quot; target=&quot;_blank&quot; style=&quot;position:absolute;left:66px;top:13px;width:104px;height:32px;display:block&quot;&gt;&lt;/a&gt;
+&lt;/div&gt;</pre></details>
+</article>
+<article class="slot" id="r2c1">
+  <header><span class="tag">2줄 · 1칸</span><h4>r2c1</h4><span class="what">유튜브 카드 · 내비게이션 길찾기</span></header>
+  <p class="links">유튜브 / 지도</p>
+  <div class="coderow"><button onclick="copyCode('c_r2c1', this)">코드 복사</button><span class="hint">위젯 직접 등록 → 이름 <b>r2c1</b> → 아래 코드 붙여넣기</span></div>
+  <pre id="c_r2c1">&lt;img src=&quot;https://hj-0221-sketch.github.io/hj/assets/transparent_170x546.png&quot; width=&quot;170&quot; height=&quot;546&quot; usemap=&quot;#mr2c1&quot; border=&quot;0&quot;&gt;
+&lt;map name=&quot;mr2c1&quot;&gt;
+&lt;area shape=&quot;rect&quot; coords=&quot;19,167,163,270&quot; href=&quot;https://www.youtube.com/@beauty_the_young_&quot; target=&quot;_blank&quot; alt=&quot;youtube&quot; title=&quot;youtube&quot;&gt;
+&lt;area shape=&quot;rect&quot; coords=&quot;39,435,170,470&quot; href=&quot;https://map.naver.com/p/entry/place/1264413839&quot; target=&quot;_blank&quot; alt=&quot;map_cta&quot; title=&quot;map_cta&quot;&gt;
+&lt;/map&gt;</pre>
+  <details><summary>이미지맵이 안 될 때 (플랜B 코드)</summary>
+  <div class="coderow"><button class="ghost" onclick="copyCode('d_r2c1', this)">플랜B 복사</button></div>
+  <pre id="d_r2c1">&lt;div style=&quot;position:relative;width:170px;height:546px;background:url(https://hj-0221-sketch.github.io/hj/assets/transparent_170x546.png) no-repeat 0 0&quot;&gt;
+&lt;a href=&quot;https://www.youtube.com/@beauty_the_young_&quot; target=&quot;_blank&quot; style=&quot;position:absolute;left:19px;top:167px;width:144px;height:103px;display:block&quot;&gt;&lt;/a&gt;
+&lt;a href=&quot;https://map.naver.com/p/entry/place/1264413839&quot; target=&quot;_blank&quot; style=&quot;position:absolute;left:39px;top:435px;width:131px;height:35px;display:block&quot;&gt;&lt;/a&gt;
+&lt;/div&gt;</pre></details>
+</article>
+<article class="slot" id="r2c2">
+  <header><span class="tag">2줄 · 2칸</span><h4>r2c2</h4><span class="what">인스타그램 · 블로그 · 길찾기 · 지도</span></header>
+  <p class="links">인스타 / 블로그 / 지도</p>
+  <div class="coderow"><button onclick="copyCode('c_r2c2', this)">코드 복사</button><span class="hint">위젯 직접 등록 → 이름 <b>r2c2</b> → 아래 코드 붙여넣기</span></div>
+  <pre id="c_r2c2">&lt;img src=&quot;https://hj-0221-sketch.github.io/hj/assets/transparent_170x546.png&quot; width=&quot;170&quot; height=&quot;546&quot; usemap=&quot;#mr2c2&quot; border=&quot;0&quot;&gt;
+&lt;map name=&quot;mr2c2&quot;&gt;
+&lt;area shape=&quot;rect&quot; coords=&quot;0,167,130,270&quot; href=&quot;https://www.instagram.com/beauty_the_young_/&quot; target=&quot;_blank&quot; alt=&quot;instagram&quot; title=&quot;instagram&quot;&gt;
+&lt;area shape=&quot;rect&quot; coords=&quot;141,167,170,270&quot; href=&quot;https://blog.naver.com/PostList.naver?blogId=hj-0221&quot; target=&quot;_blank&quot; alt=&quot;blog&quot; title=&quot;blog&quot;&gt;
+&lt;area shape=&quot;rect&quot; coords=&quot;0,435,52,470&quot; href=&quot;https://map.naver.com/p/entry/place/1264413839&quot; target=&quot;_blank&quot; alt=&quot;map_cta&quot; title=&quot;map_cta&quot;&gt;
+&lt;area shape=&quot;rect&quot; coords=&quot;75,311,170,470&quot; href=&quot;https://map.naver.com/p/entry/place/1264413839&quot; target=&quot;_blank&quot; alt=&quot;map&quot; title=&quot;map&quot;&gt;
+&lt;/map&gt;</pre>
+  <details><summary>이미지맵이 안 될 때 (플랜B 코드)</summary>
+  <div class="coderow"><button class="ghost" onclick="copyCode('d_r2c2', this)">플랜B 복사</button></div>
+  <pre id="d_r2c2">&lt;div style=&quot;position:relative;width:170px;height:546px;background:url(https://hj-0221-sketch.github.io/hj/assets/transparent_170x546.png) no-repeat 0 0&quot;&gt;
+&lt;a href=&quot;https://www.instagram.com/beauty_the_young_/&quot; target=&quot;_blank&quot; style=&quot;position:absolute;left:0px;top:167px;width:130px;height:103px;display:block&quot;&gt;&lt;/a&gt;
+&lt;a href=&quot;https://blog.naver.com/PostList.naver?blogId=hj-0221&quot; target=&quot;_blank&quot; style=&quot;position:absolute;left:141px;top:167px;width:29px;height:103px;display:block&quot;&gt;&lt;/a&gt;
+&lt;a href=&quot;https://map.naver.com/p/entry/place/1264413839&quot; target=&quot;_blank&quot; style=&quot;position:absolute;left:0px;top:435px;width:52px;height:35px;display:block&quot;&gt;&lt;/a&gt;
+&lt;a href=&quot;https://map.naver.com/p/entry/place/1264413839&quot; target=&quot;_blank&quot; style=&quot;position:absolute;left:75px;top:311px;width:95px;height:159px;display:block&quot;&gt;&lt;/a&gt;
+&lt;/div&gt;</pre></details>
+</article>
+<article class="slot" id="r2c3">
+  <header><span class="tag">2줄 · 3칸</span><h4>r2c3</h4><span class="what">원데이 클래스 수강문의 · 블로그 · 플레이스 · 지도</span></header>
+  <p class="links">카톡 / 블로그 / 플레이스</p>
+  <div class="coderow"><button onclick="copyCode('c_r2c3', this)">코드 복사</button><span class="hint">위젯 직접 등록 → 이름 <b>r2c3</b> → 아래 코드 붙여넣기</span></div>
+  <pre id="c_r2c3">&lt;img src=&quot;https://hj-0221-sketch.github.io/hj/assets/transparent_170x546.png&quot; width=&quot;170&quot; height=&quot;546&quot; usemap=&quot;#mr2c3&quot; border=&quot;0&quot;&gt;
+&lt;map name=&quot;mr2c3&quot;&gt;
+&lt;area shape=&quot;rect&quot; coords=&quot;126,55,170,82&quot; href=&quot;https://pf.kakao.com/_fxdWxob/chat&quot; target=&quot;_blank&quot; alt=&quot;course1&quot; title=&quot;course1&quot;&gt;
+&lt;area shape=&quot;rect&quot; coords=&quot;0,167,98,270&quot; href=&quot;https://blog.naver.com/PostList.naver?blogId=hj-0221&quot; target=&quot;_blank&quot; alt=&quot;blog&quot; title=&quot;blog&quot;&gt;
+&lt;area shape=&quot;rect&quot; coords=&quot;109,167,170,270&quot; href=&quot;https://m.place.naver.com/place/1264413839/home&quot; target=&quot;_blank&quot; alt=&quot;place&quot; title=&quot;place&quot;&gt;
+&lt;area shape=&quot;rect&quot; coords=&quot;0,311,72,470&quot; href=&quot;https://map.naver.com/p/entry/place/1264413839&quot; target=&quot;_blank&quot; alt=&quot;map&quot; title=&quot;map&quot;&gt;
+&lt;/map&gt;</pre>
+  <details><summary>이미지맵이 안 될 때 (플랜B 코드)</summary>
+  <div class="coderow"><button class="ghost" onclick="copyCode('d_r2c3', this)">플랜B 복사</button></div>
+  <pre id="d_r2c3">&lt;div style=&quot;position:relative;width:170px;height:546px;background:url(https://hj-0221-sketch.github.io/hj/assets/transparent_170x546.png) no-repeat 0 0&quot;&gt;
+&lt;a href=&quot;https://pf.kakao.com/_fxdWxob/chat&quot; target=&quot;_blank&quot; style=&quot;position:absolute;left:126px;top:55px;width:44px;height:27px;display:block&quot;&gt;&lt;/a&gt;
+&lt;a href=&quot;https://blog.naver.com/PostList.naver?blogId=hj-0221&quot; target=&quot;_blank&quot; style=&quot;position:absolute;left:0px;top:167px;width:98px;height:103px;display:block&quot;&gt;&lt;/a&gt;
+&lt;a href=&quot;https://m.place.naver.com/place/1264413839/home&quot; target=&quot;_blank&quot; style=&quot;position:absolute;left:109px;top:167px;width:61px;height:103px;display:block&quot;&gt;&lt;/a&gt;
+&lt;a href=&quot;https://map.naver.com/p/entry/place/1264413839&quot; target=&quot;_blank&quot; style=&quot;position:absolute;left:0px;top:311px;width:72px;height:159px;display:block&quot;&gt;&lt;/a&gt;
+&lt;/div&gt;</pre></details>
+</article>
+<article class="slot" id="r2c4">
+  <header><span class="tag">2줄 · 4칸</span><h4>r2c4</h4><span class="what">원데이 · 실전 클래스 수강문의 · 플레이스 · 카톡</span></header>
+  <p class="links">카톡 / 플레이스</p>
+  <div class="coderow"><button onclick="copyCode('c_r2c4', this)">코드 복사</button><span class="hint">위젯 직접 등록 → 이름 <b>r2c4</b> → 아래 코드 붙여넣기</span></div>
+  <pre id="c_r2c4">&lt;img src=&quot;https://hj-0221-sketch.github.io/hj/assets/transparent_170x546.png&quot; width=&quot;170&quot; height=&quot;546&quot; usemap=&quot;#mr2c4&quot; border=&quot;0&quot;&gt;
+&lt;map name=&quot;mr2c4&quot;&gt;
+&lt;area shape=&quot;rect&quot; coords=&quot;0,55,49,82&quot; href=&quot;https://pf.kakao.com/_fxdWxob/chat&quot; target=&quot;_blank&quot; alt=&quot;course1&quot; title=&quot;course1&quot;&gt;
+&lt;area shape=&quot;rect&quot; coords=&quot;84,55,170,82&quot; href=&quot;https://pf.kakao.com/_fxdWxob/chat&quot; target=&quot;_blank&quot; alt=&quot;course2&quot; title=&quot;course2&quot;&gt;
+&lt;area shape=&quot;rect&quot; coords=&quot;0,167,66,270&quot; href=&quot;https://m.place.naver.com/place/1264413839/home&quot; target=&quot;_blank&quot; alt=&quot;place&quot; title=&quot;place&quot;&gt;
+&lt;area shape=&quot;rect&quot; coords=&quot;76,167,170,270&quot; href=&quot;https://pf.kakao.com/_fxdWxob/chat&quot; target=&quot;_blank&quot; alt=&quot;kakao&quot; title=&quot;kakao&quot;&gt;
+&lt;/map&gt;</pre>
+  <details><summary>이미지맵이 안 될 때 (플랜B 코드)</summary>
+  <div class="coderow"><button class="ghost" onclick="copyCode('d_r2c4', this)">플랜B 복사</button></div>
+  <pre id="d_r2c4">&lt;div style=&quot;position:relative;width:170px;height:546px;background:url(https://hj-0221-sketch.github.io/hj/assets/transparent_170x546.png) no-repeat 0 0&quot;&gt;
+&lt;a href=&quot;https://pf.kakao.com/_fxdWxob/chat&quot; target=&quot;_blank&quot; style=&quot;position:absolute;left:0px;top:55px;width:49px;height:27px;display:block&quot;&gt;&lt;/a&gt;
+&lt;a href=&quot;https://pf.kakao.com/_fxdWxob/chat&quot; target=&quot;_blank&quot; style=&quot;position:absolute;left:84px;top:55px;width:86px;height:27px;display:block&quot;&gt;&lt;/a&gt;
+&lt;a href=&quot;https://m.place.naver.com/place/1264413839/home&quot; target=&quot;_blank&quot; style=&quot;position:absolute;left:0px;top:167px;width:66px;height:103px;display:block&quot;&gt;&lt;/a&gt;
+&lt;a href=&quot;https://pf.kakao.com/_fxdWxob/chat&quot; target=&quot;_blank&quot; style=&quot;position:absolute;left:76px;top:167px;width:94px;height:103px;display:block&quot;&gt;&lt;/a&gt;
+&lt;/div&gt;</pre></details>
+</article>
+<article class="slot" id="r2c5">
+  <header><span class="tag">2줄 · 5칸</span><h4>r2c5</h4><span class="what">실전 · 창업 상담신청 · 카톡 · 메일</span></header>
+  <p class="links">카톡 / 메일</p>
+  <div class="coderow"><button onclick="copyCode('c_r2c5', this)">코드 복사</button><span class="hint">위젯 직접 등록 → 이름 <b>r2c5</b> → 아래 코드 붙여넣기</span></div>
+  <pre id="c_r2c5">&lt;img src=&quot;https://hj-0221-sketch.github.io/hj/assets/transparent_170x546.png&quot; width=&quot;170&quot; height=&quot;546&quot; usemap=&quot;#mr2c5&quot; border=&quot;0&quot;&gt;
+&lt;map name=&quot;mr2c5&quot;&gt;
+&lt;area shape=&quot;rect&quot; coords=&quot;0,55,8,82&quot; href=&quot;https://pf.kakao.com/_fxdWxob/chat&quot; target=&quot;_blank&quot; alt=&quot;course2&quot; title=&quot;course2&quot;&gt;
+&lt;area shape=&quot;rect&quot; coords=&quot;43,55,153,82&quot; href=&quot;https://pf.kakao.com/_fxdWxob/chat&quot; target=&quot;_blank&quot; alt=&quot;course3&quot; title=&quot;course3&quot;&gt;
+&lt;area shape=&quot;rect&quot; coords=&quot;0,167,34,270&quot; href=&quot;https://pf.kakao.com/_fxdWxob/chat&quot; target=&quot;_blank&quot; alt=&quot;kakao&quot; title=&quot;kakao&quot;&gt;
+&lt;area shape=&quot;rect&quot; coords=&quot;44,167,170,270&quot; href=&quot;mailto:hj-0221@naver.com&quot; target=&quot;_blank&quot; alt=&quot;mail&quot; title=&quot;mail&quot;&gt;
+&lt;/map&gt;</pre>
+  <details><summary>이미지맵이 안 될 때 (플랜B 코드)</summary>
+  <div class="coderow"><button class="ghost" onclick="copyCode('d_r2c5', this)">플랜B 복사</button></div>
+  <pre id="d_r2c5">&lt;div style=&quot;position:relative;width:170px;height:546px;background:url(https://hj-0221-sketch.github.io/hj/assets/transparent_170x546.png) no-repeat 0 0&quot;&gt;
+&lt;a href=&quot;https://pf.kakao.com/_fxdWxob/chat&quot; target=&quot;_blank&quot; style=&quot;position:absolute;left:0px;top:55px;width:8px;height:27px;display:block&quot;&gt;&lt;/a&gt;
+&lt;a href=&quot;https://pf.kakao.com/_fxdWxob/chat&quot; target=&quot;_blank&quot; style=&quot;position:absolute;left:43px;top:55px;width:110px;height:27px;display:block&quot;&gt;&lt;/a&gt;
+&lt;a href=&quot;https://pf.kakao.com/_fxdWxob/chat&quot; target=&quot;_blank&quot; style=&quot;position:absolute;left:0px;top:167px;width:34px;height:103px;display:block&quot;&gt;&lt;/a&gt;
+&lt;a href=&quot;mailto:hj-0221@naver.com&quot; target=&quot;_blank&quot; style=&quot;position:absolute;left:44px;top:167px;width:126px;height:103px;display:block&quot;&gt;&lt;/a&gt;
+&lt;/div&gt;</pre></details>
+</article>
+
+<h2>⑤ 배경이 위쪽에서 가려질 때</h2>
+<div class="card">
+<p style="margin:0">적용 후 화면 위쪽 메뉴가 배경의 로고·문구를 덮으면, 리모콘 스킨배경에서 <code>skin_bg_2000x1246.png</code>로 <b>다시 등록</b>하세요(34px 더 길어서 아래로 내려갑니다).<br>
+반대로 배경 아래가 비어 보이면 → 리모콘 스킨배경의 <b>영역 높이</b>를 1212로 맞추세요.</p>
+</div>
+
+<div class="note warn"><b>끝나면</b> “적용 끝났어”라고 알려 주세요. 제가 라이브 화면을 열어 <b>12개 버튼 + 상단 메뉴 5개</b>를 하나하나 눌러 확인하고, 어긋난 칸은 좌표를 보정해 드립니다.</div>
+
+<script>
+function copyCode(id, btn){
+  var t = document.getElementById(id).innerText;
+  var done = function(){ var o=btn.textContent; btn.textContent='복사 완료 ✓'; setTimeout(function(){btn.textContent=o;},1600); };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(t).then(done, function(){ fallback(t, done); });
+  } else { fallback(t, done); }
+}
+function fallback(t, done){
+  var ta=document.createElement('textarea'); ta.value=t; ta.style.position='fixed'; ta.style.opacity='0';
+  document.body.appendChild(ta); ta.focus(); ta.select();
+  try{ document.execCommand('copy'); done(); }catch(e){ alert('자동 복사가 안 되면 코드를 길게 눌러 직접 선택해 복사해 주세요.'); }
+  document.body.removeChild(ta);
+}
+</script>
+</div></body></html>
