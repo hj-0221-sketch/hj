@@ -65,7 +65,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   text-transform:uppercase;color:var(--muted);
 }
 .eyebrow .dot{display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--gold);vertical-align:middle;margin:0 .7em .15em}
-h1,h2,h3{margin:0;font-weight:400}
+h1,h2,h3{margin:0;font-weight:400;text-wrap:balance}
+.hero-sub,.curl-copy .kr,.sec-head p,.acad-top p,.quote p{text-wrap:pretty}
 
 /* ── progress hairline ── */
 .progress{position:fixed;top:0;left:0;right:0;height:2px;z-index:120;pointer-events:none}
@@ -389,11 +390,11 @@ h1,h2,h3{margin:0;font-weight:400}
 
 /* ── responsive ── */
 @media (max-width:1024px){
-  .curl-grid{grid-template-columns:minmax(0,1fr)}
-  .curl-copy{padding-top:calc(var(--nav-h) + 10px)}
-  .eye-wrap{position:absolute;inset:auto -22% -4% -22%;width:144%;opacity:.92;z-index:0;pointer-events:none}
-  .curl-copy{z-index:3}
-  .curl-copy .kr{max-width:26ch}
+  .curl-grid{grid-template-columns:minmax(0,1fr);gap:clamp(8px,2.4vh,22px)}
+  .curl-copy{padding-top:calc(var(--nav-h) + 5vh);z-index:3}
+  .curl-copy .kr{max-width:34ch}
+  .eye-wrap{position:relative;inset:auto;width:112%;margin:0 -6%;opacity:1;z-index:1}
+  .eye-wrap .eye-cap{display:none}
   .acad-cards{grid-template-columns:1fr}
   .acard{border-right:0;border-bottom:1px solid rgba(250,248,244,.14);padding-left:0!important;padding-right:0}
   .acard:last-child{border-bottom:0}
@@ -422,10 +423,15 @@ h1,h2,h3{margin:0;font-weight:400}
   .cta-band{flex-direction:column;align-items:flex-start}
 }
 @media (max-width:560px){
-  .curl-run{height:260vh}
-  .curl-stage{align-items:flex-start;padding-top:calc(var(--nav-h) + 8vh)}
-  .eye-wrap{inset:auto -30% 2% -30%;width:160%}
-  .curl-hud{gap:18px}
+  .curl-run{height:240vh}
+  .curl-stage{align-items:flex-start;padding-top:calc(var(--nav-h) + 4vh)}
+  .curl-copy h2{font-size:clamp(34px,10vw,44px)}
+  .curl-copy .kr{font-size:13.5px;line-height:1.85;margin-top:14px}
+  .curl-hud{margin-top:16px;padding-top:14px;gap:16px}
+  .hud-deg{font-size:46px}
+  .hud-side{font-size:8.5px;letter-spacing:.22em}
+  .eye-wrap{width:106%;margin:clamp(6px,1.6vh,18px) -3% 0}
+  .beforeafter{font-size:8.5px;gap:14px;margin-top:12px}
   .hero-sub{font-size:13px}
 }
 @media (prefers-reduced-motion:reduce){
@@ -890,7 +896,7 @@ h1,h2,h3{margin:0;font-weight:400}
     lidPath.setAttribute('d','M78 470 Q450 '+apex.toFixed(1)+' 822 470');
     lowerPath.setAttribute('d','M78 470 Q450 '+(640+6*lift).toFixed(1)+' 822 470');
     outerArc.setAttribute('stroke-dashoffset', String(940*(1-lift)));
-    ghostG.style.opacity = (0.55*lift).toFixed(2);
+    ghostG.style.opacity = '0';
 
     for(var i=0;i<lashes.length;i++){
       var o=lashes[i];
