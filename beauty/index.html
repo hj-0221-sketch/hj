@@ -409,9 +409,16 @@ h1,h2,h3{margin:0;font-weight:400;text-wrap:balance}
   .hero-title .l2{padding-left:.06em}
   .hero-foot{flex-direction:column;align-items:flex-start;gap:20px}
   .scroll-hint{display:none}
-  .mrow{grid-template-columns:34px minmax(0,1fr) auto;gap:10px 14px}
-  .mrow .ds{grid-column:2/-1;font-size:12px}
-  .mrow .pr{text-align:right}
+  .mrow{grid-template-columns:32px minmax(0,1fr);gap:8px 14px;align-items:start;padding:22px 0}
+  .mrow:hover{padding-left:0}
+  .mrow .num{grid-area:1/1;padding-top:6px}
+  .mrow .nm{grid-area:1/2}
+  .mrow .ds{grid-area:2/2;font-size:12px;max-width:38ch}
+  .mrow .pr{grid-area:3/2;text-align:left;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px;margin-top:4px}
+  .mrow .pr b{font-size:23px}
+  .mrow .pr span{margin:0;font-size:10px}
+  .mrow .pr .tag{margin:0;align-self:center}
+  .quote-mark{display:none}
   .philo-grid{grid-template-columns:1fr}
   .stat-band{grid-template-columns:1fr;gap:26px}
   .stat{display:flex;align-items:baseline;gap:16px}
