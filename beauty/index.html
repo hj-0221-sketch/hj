@@ -919,7 +919,8 @@ h1,h2,h3{margin:0;font-weight:400;text-wrap:balance}
       var lp = easeOut(clamp((p - i*0.006)/0.7, 0, 1));
       var g = geom(o,apex);
       var aStart = g.a0 + o.side*droopOf(g.a0)*(1-lp);
-      var bend = o.side*HOOK*lp*(0.35 + 0.65*o.ring);
+      var ramp = Math.min(1, Math.abs(o.t-0.5)*4.2);
+      var bend = o.side*HOOK*lp*(0.45 + 0.55*o.ring)*ramp;
       var len = o.L0 + (o.L1-o.L0)*lp;
       o.el.setAttribute('d', lashPath(g.bx,g.by,aStart,len,bend));
       if(o.dot){
