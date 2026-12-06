@@ -532,8 +532,8 @@ h1,h2,h3{margin:0;font-weight:400;text-wrap:balance}
           <svg id="eyeSvg" viewBox="0 0 900 700" role="img" aria-label="스크롤에 따라 속눈썹이 직모에서 컬로 말리는 모션 그래픽">
             <defs>
               <radialGradient id="irisGrad" cx="50%" cy="45%" r="50%">
-                <stop offset="0%" stop-color="#FFE07A" stop-opacity=".55"/>
-                <stop offset="52%" stop-color="#F5C518" stop-opacity=".24"/>
+                <stop offset="0%" stop-color="#FFE07A" stop-opacity=".38"/>
+                <stop offset="52%" stop-color="#F5C518" stop-opacity=".16"/>
                 <stop offset="100%" stop-color="#C79A0B" stop-opacity="0"/>
               </radialGradient>
               <linearGradient id="lidGrad" x1="0" y1="0" x2="1" y2="0">
@@ -826,13 +826,17 @@ h1,h2,h3{margin:0;font-weight:400;text-wrap:balance}
 
   var COUNT=40, lashes=[], rnd=1;
   function rand(){ rnd=(rnd*9301+49297)%233280; return rnd/233280; }
-  var DROOP=38*Math.PI/180, HOOK=30*Math.PI/180, SEG=8;
+  var DROOP=38*Math.PI/180, HOOK=44*Math.PI/180, SEG=9;
 
+  /* curvature gathers toward the tip, like a C-curl */
+  var WT=[],WTOT=0;
+  for(var wi=1;wi<=SEG;wi++){ var wv=Math.pow(wi/SEG,1.9); WT.push(wv); WTOT+=wv; }
   function lashPath(bx,by,a0,len,bend){
-    var ang=a0, step=len/SEG, x=bx, y=by;
+    var ang=a0, step=len/SEG, x=bx, y=by, acc=0;
     var d='M'+bx.toFixed(1)+' '+by.toFixed(1);
     for(var s=0;s<SEG;s++){
-      ang += bend/SEG;
+      acc += WT[s];
+      ang = a0 + bend*(acc/WTOT);
       x += Math.cos(ang)*step;
       y += Math.sin(ang)*step;
       d+='L'+x.toFixed(1)+' '+y.toFixed(1);
@@ -878,7 +882,7 @@ h1,h2,h3{margin:0;font-weight:400;text-wrap:balance}
     tk.setAttribute('x2',(450+Math.cos(ang)*r2).toFixed(1));
     tk.setAttribute('y2',(470+Math.sin(ang)*r2).toFixed(1));
     tk.setAttribute('class','tick');
-    tk.setAttribute('opacity', major?'.55':'.3');
+    tk.setAttribute('opacity', major?'.4':'.22');
     ticksG.appendChild(tk);
   }
 
@@ -889,9 +893,13 @@ h1,h2,h3{margin:0;font-weight:400;text-wrap:balance}
   }
 
   /* ghost = the "before" straight lashes, drawn once */
+  function droopOf(a0){
+    var d=Math.abs(a0 + Math.PI/2);           /* distance from vertical */
+    return Math.max(0, Math.min(DROOP, (Math.PI/2 - 0.16) - d));
+  }
   lashes.forEach(function(o){
     var g=geom(o,APEX0);
-    o.gh.setAttribute('d', lashPath(g.bx,g.by,g.a0+o.side*DROOP,o.L0,0));
+    o.gh.setAttribute('d', lashPath(g.bx,g.by,g.a0+o.side*droopOf(g.a0),o.L0,0));
   });
 
   var lastP=-1;
@@ -910,8 +918,8 @@ h1,h2,h3{margin:0;font-weight:400;text-wrap:balance}
       var o=lashes[i];
       var lp = easeOut(clamp((p - i*0.006)/0.7, 0, 1));
       var g = geom(o,apex);
-      var aStart = g.a0 + o.side*DROOP*(1-lp);
-      var bend = o.side*HOOK*lp*(0.3 + 0.7*o.ring);
+      var aStart = g.a0 + o.side*droopOf(g.a0)*(1-lp);
+      var bend = o.side*HOOK*lp*(0.35 + 0.65*o.ring);
       var len = o.L0 + (o.L1-o.L0)*lp;
       o.el.setAttribute('d', lashPath(g.bx,g.by,aStart,len,bend));
       if(o.dot){
