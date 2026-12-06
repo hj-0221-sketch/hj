@@ -372,7 +372,7 @@ h1,h2,h3{margin:0;font-weight:400}
 .float-cta{
   position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));z-index:95;display:none;
   transform:translate(-50%,140%);opacity:0;pointer-events:none;
-  display:flex;align-items:center;gap:12px;padding:14px 24px;border-radius:999px;
+  align-items:center;gap:12px;padding:14px 24px;border-radius:999px;
   background:var(--ink);color:var(--paper);font-size:11.5px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;
   box-shadow:0 16px 40px rgba(20,20,19,.22);
   transition:transform .55s var(--ease),opacity .45s var(--ease),background .35s;
@@ -812,7 +812,7 @@ h1,h2,h3{margin:0;font-weight:400}
 
   var COUNT=40, lashes=[], rnd=1;
   function rand(){ rnd=(rnd*9301+49297)%233280; return rnd/233280; }
-  var DROOP=38*Math.PI/180, HOOK=27*Math.PI/180, SEG=7;
+  var DROOP=38*Math.PI/180, HOOK=30*Math.PI/180, SEG=8;
 
   function lashPath(bx,by,a0,len,bend){
     var ang=a0, step=len/SEG, x=bx, y=by;
@@ -843,7 +843,7 @@ h1,h2,h3{margin:0;font-weight:400}
     el.setAttribute('stroke-width',w);
     lashesG.appendChild(el);
 
-    var b = {t:t,L0:L0,L1:L1,side:side,el:el,gh:gh};
+    var b = {t:t,L0:L0,L1:L1,side:side,ring:ring,el:el,gh:gh};
     if(i%3===0){
       var dot = document.createElementNS(NS,'circle');
       dot.setAttribute('r','1.6'); dot.setAttribute('fill','#C79A0B'); dot.setAttribute('opacity','0');
@@ -897,7 +897,7 @@ h1,h2,h3{margin:0;font-weight:400}
       var lp = easeOut(clamp((p - i*0.006)/0.7, 0, 1));
       var g = geom(o,apex);
       var aStart = g.a0 + o.side*DROOP*(1-lp);
-      var bend = -o.side*HOOK*lp;
+      var bend = o.side*HOOK*lp*(0.3 + 0.7*o.ring);
       var len = o.L0 + (o.L1-o.L0)*lp;
       o.el.setAttribute('d', lashPath(g.bx,g.by,aStart,len,bend));
       if(o.dot){
