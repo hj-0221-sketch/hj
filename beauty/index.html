@@ -253,9 +253,9 @@ h1,h2,h3{margin:0;font-weight:400;text-wrap:balance}
 
 /* ── philosophy ── */
 .philosophy{position:relative;padding:var(--pad-y) 0;background:var(--paper-2);border-top:1px solid var(--line-soft)}
-.quote{position:relative;max-width:20ch;margin:0}
+.quote{position:relative;max-width:13em;margin:0;font-size:clamp(30px,4.6vw,64px)}
 .quote p{
-  margin:0;font-family:var(--koserif);font-weight:400;font-size:clamp(30px,4.6vw,64px);line-height:1.42;letter-spacing:-.035em;
+  margin:0;font-family:var(--koserif);font-weight:400;font-size:1em;line-height:1.42;letter-spacing:-.035em;
 }
 .quote p em{
   font-style:normal;
@@ -263,7 +263,7 @@ h1,h2,h3{margin:0;font-weight:400;text-wrap:balance}
   -webkit-box-decoration-break:clone;box-decoration-break:clone;
   padding:0 .04em;
 }
-.quote-mark{position:absolute;top:-.36em;left:-.06em;font-family:var(--serif);font-size:clamp(80px,12vw,170px);line-height:1;color:rgba(199,154,11,.22);pointer-events:none}
+.quote-mark{position:absolute;top:-.5em;left:-.04em;font-family:var(--serif);font-size:clamp(80px,12vw,170px);line-height:1;color:rgba(199,154,11,.2);pointer-events:none}
 .philo-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(32px,6vw,96px);align-items:start}
 .philo-body p{margin:0 0 1.15em;font-size:13.5px;line-height:2;color:var(--ink-soft);max-width:42ch}
 .philo-body p:last-child{margin-bottom:0}
@@ -428,6 +428,7 @@ h1,h2,h3{margin:0;font-weight:400;text-wrap:balance}
   .link-grid .lrow:nth-child(odd){border-right:0}
   .link-grid .lrow:nth-child(even){padding-left:0}
   .cta-band{flex-direction:column;align-items:flex-start}
+  .foot-bot{padding-bottom:64px}
 }
 @media (max-width:560px){
   .curl-run{height:240vh}
