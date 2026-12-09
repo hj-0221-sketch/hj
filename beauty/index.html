@@ -421,6 +421,13 @@ h2.t em{
 .acad .lead{color:rgba(247,242,229,.72)}
 .acad .lead b{color:#fff}
 .acad-intro{max-width:62ch}
+.since-badge{
+  display:inline-flex;align-items:center;gap:8px;margin:0 0 13px;
+  font-family:var(--sans);font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--yellow);border:1px solid rgba(255,213,62,.42);border-radius:999px;padding:5px 12px;
+  background:rgba(255,213,62,.07);
+}
+.since-badge i{display:block;width:5px;height:5px;border-radius:50%;background:var(--yellow);flex:0 0 auto}
 
 /* 원장 소개 */
 .acad-who{display:grid;gap:22px;margin-top:40px}
@@ -764,7 +771,7 @@ dialog.lb::backdrop{background:rgba(14,13,9,.9)}
             <span>자극은 덜고,</span>
             <span class="last">결은 살리다.</span>
           </h1>
-          <p class="hero-lead">눈매를 한 분씩 보고 컬을 설계합니다. <b>30분</b>이면 끝나고, <b>약 두 달</b>은 아침이 편해집니다. 위례에서 2019년부터 같은 일만 해 온 1인샵입니다.</p>
+          <p class="hero-lead">눈매를 한 분씩 보고 컬을 설계합니다. <b>30분</b>이면 끝나고, <b>약 두 달</b>은 아침이 편해집니다. 위례에서 <b>SINCE 2019</b>, 속눈썹펌과 반영구 시술을 이어 온 1인샵입니다.</p>
           <div class="chips" aria-label="주요 시술">
             <span class="chip">더순한펌</span>
             <span class="chip">저손상 프리미엄 펌</span>
@@ -787,7 +794,7 @@ dialog.lb::backdrop{background:rgba(14,13,9,.9)}
         </figure>
       </div>
       <dl class="hero-facts">
-        <div><dt>SINCE</dt><dd>2019<small>속눈썹펌만</small></dd></div>
+        <div><dt>SINCE</dt><dd>2019<small>속눈썹펌 · 반영구</small></dd></div>
         <div><dt>TIME</dt><dd>30분<small>1회 시술</small></dd></div>
         <div><dt>KEEP</dt><dd>약 2달<small>평균 유지</small></dd></div>
         <div><dt>STYLE</dt><dd>1:1<small>100% 예약제</small></dd></div>
@@ -815,7 +822,7 @@ dialog.lb::backdrop{background:rgba(14,13,9,.9)}
           </div>
           <div class="price">
             <span class="num">50,000<small>원</small></span>
-            <span class="was">정가 55,000원<br>네이버 예약 + 리뷰 시</span>
+            <span class="was">정가 55,000원<br>네이버 예약 + 리뷰 시<br>3회권 150,000원</span>
           </div>
         </article>
 
@@ -847,7 +854,7 @@ dialog.lb::backdrop{background:rgba(14,13,9,.9)}
         <div class="gal-motion" data-reveal>
           <figure>
             <button type="button" data-lb="assets/lash-gif-retention.gif" data-cap="움직이는 시술 영상 · 유지력 때문에 찾아오는 속눈썹펌">
-              <img src="assets/lash-gif-retention.gif" alt="시술 뒤 눈을 뜨고 감는 모습 — 유지력 때문에 다시 찾아오는 속눈썹펌 컬 (움직이는 이미지)" width="648" height="648" loading="lazy" decoding="async">
+              <img src="assets/lash-gif-retention.gif" alt="시술 뒤 눈을 뜨고 감는 모습 — 유지력 때문에 다시 찾아오는 속눈썹펌 컬 (움직이는 이미지)" width="480" height="480" loading="lazy" decoding="async">
               <span class="live"><i aria-hidden="true"></i>움직이는 시술</span>
               <span class="zoom">크게 보기</span>
             </button>
@@ -855,7 +862,7 @@ dialog.lb::backdrop{background:rgba(14,13,9,.9)}
           </figure>
           <figure>
             <button type="button" data-lb="assets/lash-gif-2month.gif" data-cap="움직이는 시술 영상 · 두 달 유지력">
-              <img src="assets/lash-gif-2month.gif" alt="위례 속눈썹펌 두 달 유지력 — 뿌리부터 서 있는 속눈썹 클로즈업 (움직이는 이미지)" width="648" height="648" loading="lazy" decoding="async">
+              <img src="assets/lash-gif-2month.gif" alt="위례 속눈썹펌 두 달 유지력 — 뿌리부터 서 있는 속눈썹 클로즈업 (움직이는 이미지)" width="480" height="480" loading="lazy" decoding="async">
               <span class="live"><i aria-hidden="true"></i>움직이는 시술</span>
               <span class="zoom">크게 보기</span>
             </button>
@@ -901,7 +908,7 @@ dialog.lb::backdrop{background:rgba(14,13,9,.9)}
             <summary><span class="gt">대표 시술</span><span class="ct">7</span><span class="pm" aria-hidden="true"></span></summary>
             <div class="rows">
               <div class="row hot">
-                <div class="nm"><b>💛 더순한펌 [NEW]</b><span>저자극 펌제. 과정은 프리미엄과 동일, 펌제만 다릅니다.</span></div>
+                <div class="nm"><b>💛 더순한펌 [NEW]</b><span>저자극 펌제. 과정은 프리미엄과 동일, 펌제만 다릅니다. 3회권 150,000원</span></div>
                 <div class="pc"><b>50,000원</b><span>정가 55,000원</span></div>
               </div>
               <div class="row">
@@ -966,11 +973,15 @@ dialog.lb::backdrop{background:rgba(14,13,9,.9)}
           </details>
 
           <details class="grp">
-            <summary><span class="gt">회차권 · 추가 시술</span><span class="ct">4</span><span class="pm" aria-hidden="true"></span></summary>
+            <summary><span class="gt">회차권 · 추가 시술</span><span class="ct">5</span><span class="pm" aria-hidden="true"></span></summary>
             <div class="rows">
               <div class="row">
                 <div class="nm"><b>수분펌 10 + 1회</b><span>10회 결제 + 1회</span></div>
                 <div class="pc"><b>550,000원</b><span></span></div>
+              </div>
+              <div class="row hot">
+                <div class="nm"><b>💛 더순한펌 3회권</b><span>세 번으로 나누어 사용 · 1회 50,000원</span></div>
+                <div class="pc"><b>150,000원</b><span>3회</span></div>
               </div>
               <div class="row">
                 <div class="nm"><b>수분펌 5회</b><span>5회 결제</span></div>
@@ -1083,7 +1094,7 @@ dialog.lb::backdrop{background:rgba(14,13,9,.9)}
       <div class="acad-intro" data-reveal>
         <p class="eyebrow"><span class="num">03</span> 🎓 <em>원장 교육</em> · Academy</p>
         <h2 class="t">속눈썹펌을<br><em>가르치는</em> 사람.</h2>
-        <p class="lead">2019년부터 속눈썹펌만 해 왔습니다. 19th IBAC 국제대회 속눈썹펌 수석 심사위원으로, 지금은 초보 원장의 기준을 세우는 일을 함께하고 있습니다. 소수정예 오프라인 강의로, 속눈썹펌의 기준과 설계를 그대로 옮깁니다.</p>
+        <p class="lead">위례에서 속눈썹펌·반영구 시술과 원장 교육을 함께 이어 왔습니다. 19th IBAC 국제대회 속눈썹펌 수석 심사위원으로, 지금은 초보 원장의 기준을 세우는 일을 함께하고 있습니다. 소수정예 오프라인 강의로, 속눈썹펌의 기준과 설계를 그대로 옮깁니다.</p>
       </div>
 
       <div class="acad-who" data-reveal>
@@ -1092,11 +1103,12 @@ dialog.lb::backdrop{background:rgba(14,13,9,.9)}
           <figcaption><b>김현정</b> · 대표원장<br>고객들에게는 ‘쩡원장’으로 불립니다.</figcaption>
         </figure>
         <div class="acad-who-copy">
+          <p class="since-badge"><i aria-hidden="true"></i>SINCE 2019 · 김현정 대표원장</p>
           <p class="role">Director · Kim Hyun-jung</p>
-          <h3>2019년부터<br>속눈썹펌만 해 온 원장.</h3>
-          <p class="who-p">위례에서 <b>2019년</b>부터 같은 일만 해 왔습니다. 한 분의 눈매와 모질을 보고 롯드와 약제를 고르는 일, 그 결과가 두 달을 버티는지를 현장에서 계속 확인해 왔습니다.</p>
+          <h3>속눈썹펌과 반영구를<br>함께 이어 온 원장.</h3>
+          <p class="who-p">위례에서 <b>2019년</b>부터 속눈썹펌·반영구 시술과 원장 교육을 이어 왔습니다. 한 분의 눈매와 모질을 보고 롯드와 약제를 고르는 일, 그 결과가 두 달을 버티는지를 현장에서 계속 확인해 왔습니다.</p>
           <ul class="acad-credo">
-            <li><b>속눈썹펌 전문</b> — 2019년부터 속눈썹펌 한 가지에 집중</li>
+            <li><b>속눈썹펌 · 반영구 · 원장 교육</b> — SINCE 2019, 위례 현장에서 이어 온 경력</li>
             <li><b>19th IBAC 속눈썹펌 수석 심사위원</b> — International Body Art Contest, 2025</li>
             <li><b>초보 원장 교육</b> — 기준과 설계를 그대로 옮기는 소수정예 강의</li>
           </ul>
@@ -1396,7 +1408,7 @@ dialog.lb::backdrop{background:rgba(14,13,9,.9)}
               <span class="k">03</span>
               <div>
                 <h4>쩡원장</h4>
-                <p>2019년부터 속눈썹펌만 해 왔습니다. <b>19th IBAC 속눈썹펌 수석 심사위원</b>(김현정), 초보 원장 대상 교육과 기준 정립. 지금은 소수정예 오프라인 강의를 준비하고 있습니다.</p>
+                <p><b>SINCE 2019</b> · 속눈썹펌·반영구 시술과 원장 교육을 이어 왔습니다. <b>19th IBAC 속눈썹펌 수석 심사위원</b>(김현정), 초보 원장 대상 교육과 기준 정립. 지금은 소수정예 오프라인 강의를 준비하고 있습니다.</p>
               </div>
             </li>
           </ul>
