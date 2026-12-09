@@ -219,7 +219,14 @@ h2.t em{
 .hero-grid{display:grid;gap:28px}
 @media(min-width:980px){
   .hero{padding-top:54px}
-  .hero-grid{grid-template-columns:1.06fr .94fr;gap:56px;align-items:center}
+  .hero-grid{
+    grid-template-columns:.92fr 1.08fr;
+    grid-template-areas:"head fig" "body fig";
+    column-gap:48px;row-gap:0;align-items:start;
+  }
+  .hero-head{grid-area:head}
+  .hero-body{grid-area:body}
+  .hero-fig{grid-area:fig;align-self:center}
 }
 .hero-eyebrow{
   display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:600;
@@ -252,12 +259,16 @@ h2.t em{
 .rating b{color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums}
 .rating a{border-bottom:1px solid var(--line);padding-bottom:1px}
 .hero-fig{margin:0;position:relative}
-.hero-frame{position:relative;border-radius:2px;overflow:hidden}
-.hero-frame > img{
-  width:100%;height:auto;aspect-ratio:1/1;object-fit:cover;object-position:50% 48%;
-  border-radius:2px;background:var(--paper-3);
+.hero-frame{
+  position:relative;border-radius:2px;overflow:hidden;aspect-ratio:800/426;
+  background:var(--paper-3) url(assets/hero-eye-blink-poster.jpg?v=1209) center/cover no-repeat;
 }
-@media(min-width:980px){.hero-frame > img{aspect-ratio:4/5;max-height:620px;width:100%}}
+.hero-frame picture{display:block;height:100%}
+.hero-frame > picture > img{
+  display:block;width:100%;height:100%;object-fit:cover;object-position:50% 50%;
+  border-radius:2px;
+}
+@media (prefers-reduced-motion: reduce){.hero-frame picture{display:none}}
 .hero-fig figcaption{
   margin-top:12px;display:flex;align-items:center;gap:10px;
   font-size:10.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--muted);
@@ -799,12 +810,23 @@ dialog.lb::backdrop{background:rgba(14,13,9,.9)}
   <section class="hero">
     <div class="wrap">
       <div class="hero-grid">
-        <div class="hero-copy">
+        <div class="hero-head">
           <p class="hero-eyebrow">뷰티더영 위례본점 · 속눈썹펌 · 반영구 · 1인샵</p>
           <h1>
             <span>자극은 덜고,</span>
             <span class="last">결은 살리다.</span>
           </h1>
+        </div>
+        <figure class="hero-fig">
+          <div class="hero-frame">
+            <picture>
+              <source srcset="assets/hero-eye-blink.webp?v=1209" type="image/webp">
+              <img src="assets/hero-eye-blink.gif?v=1209" alt="속눈썹펌 시술 직후 눈을 깜빡이는 모습 — 뷰티더영 위례본점" width="800" height="426" loading="eager" decoding="async" fetchpriority="high">
+            </picture>
+          </div>
+          <figcaption><i aria-hidden="true"></i>1:1 lash design · 라운드 컬</figcaption>
+        </figure>
+        <div class="hero-body">
           <p class="hero-lead">눈매를 한 분씩 보고 컬을 설계합니다. <b>30분</b>이면 끝나고, <b>약 두 달</b>은 아침이 편해집니다. 위례에서 <b>SINCE 2019</b>, 속눈썹펌과 반영구 시술을 이어 온 1인샵입니다.</p>
           <div class="chips" aria-label="주요 시술">
             <span class="chip">더순한펌</span>
@@ -822,12 +844,6 @@ dialog.lb::backdrop{background:rgba(14,13,9,.9)}
             <a href="https://m.place.naver.com/place/1264413839/review/visitor" target="_blank" rel="noopener">후기 보기</a>
           </p>
         </div>
-        <figure class="hero-fig">
-          <div class="hero-frame">
-            <img src="assets/eye-hero.jpg?v=1209" alt="뷰티더영에서 시술한 속눈썹펌 — 뿌리부터 올라간 컬의 눈 클로즈업" width="1240" height="1240" fetchpriority="high">
-          </div>
-          <figcaption><i aria-hidden="true"></i>1:1 lash design · 라운드 컬</figcaption>
-        </figure>
       </div>
       <dl class="hero-facts">
         <div><dt>SINCE</dt><dd>2019<small>속눈썹펌 · 반영구</small></dd></div>
