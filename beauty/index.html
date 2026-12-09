@@ -290,13 +290,10 @@ h2.t em{
 .card .go{font-size:13.5px;font-weight:600;border-bottom:1px solid var(--ink);padding-bottom:2px;white-space:nowrap}
 
 /* ---------- gallery ---------- */
-.gal{display:grid;gap:12px;grid-template-columns:1fr 1fr}
-.gal figure{grid-column:span 1}
-.gal figure:first-child{grid-column:span 2}
-@media(min-width:760px){.gal{grid-template-columns:repeat(3,1fr);gap:16px}.gal figure:first-child{grid-column:span 1}}
+.gal{display:grid;gap:12px;grid-template-columns:1fr}
+@media(min-width:760px){.gal{grid-template-columns:repeat(2,1fr);gap:16px}}
 .gal button{display:block;width:100%;padding:0;position:relative;overflow:hidden;background:var(--paper-3);border-radius:2px}
 .gal img{width:100%;height:auto;aspect-ratio:1/1;object-fit:cover;transition:transform .55s cubic-bezier(.2,.7,.2,1)}
-.gal figure:first-child img{object-position:50% 50%}
 .gal .crop img{object-position:50% 38%}
 .gal button:hover img{transform:scale(1.03)}
 .gal .zoom{
@@ -474,7 +471,8 @@ h2.t em{
 .cmp-wrap{display:grid;gap:18px;margin-top:6px}
 @media(min-width:900px){.cmp-wrap{grid-template-columns:1.2fr .8fr;gap:40px;align-items:center}}
 .cmp-side{display:grid;gap:10px}
-.cmp{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cmp{display:grid;grid-template-columns:1fr;gap:8px}
+@media(min-width:600px){.cmp{grid-template-columns:1fr 1fr}}
 @media(min-width:760px){.cmp{gap:14px}}
 .cmp figure{position:relative}
 .cmp button{display:block;width:100%;padding:0;position:relative;overflow:hidden;border-radius:2px;background:var(--paper-3)}
@@ -634,7 +632,7 @@ dialog.lb::backdrop{background:rgba(14,13,9,.9)}
 <div class="prog" aria-hidden="true"><i id="progBar"></i></div>
 
 <div class="strip">
-  <span><b>12월 한 달</b> · 더순한펌 50,000원 <span class="dot" aria-hidden="true"></span> 정가 55,000원</span>
+  <span><b>12월 한 달</b> · 더순한펌 50,000원 · 정가 55,000원</span>
   <a href="https://m.booking.naver.com/booking/13/bizes/747769/items/4562603" target="_blank" rel="noopener">예약하기 <span aria-hidden="true">→</span></a>
 </div>
 
@@ -772,26 +770,19 @@ dialog.lb::backdrop{background:rgba(14,13,9,.9)}
           <p class="lead" style="font-size:15px">얼굴 전체가 나오는 사진은 올리지 않습니다. 사진을 누르면 크게 볼 수 있습니다.</p>
         </div>
         <div class="gal" data-reveal>
-          <figure>
-            <button type="button" data-lb="assets/eye-hero.jpg" data-cap="라운드 컬 · 눈매에 맞춰 말아 올린 결">
-              <img src="assets/eye-hero.jpg" alt="라운드 컬로 마무리한 속눈썹펌 시술 사진" loading="lazy" width="1240" height="1240">
-              <span class="zoom">크게 보기</span>
-            </button>
-            <figcaption><span class="lbl">01 / Round curl</span><p class="txt">라운드 컬 — 눈매에 맞춰 말아 올린 결</p></figcaption>
-          </figure>
           <figure class="crop">
             <button type="button" data-lb="assets/eye-detail.jpg" data-cap="결 디테일 · 뿌리부터 끝까지 한 올씩">
               <img src="assets/eye-detail.jpg" alt="속눈썹 뿌리부터 끝까지 컬이 올라간 결 확대 사진" loading="lazy" width="1000" height="873">
               <span class="zoom">크게 보기</span>
             </button>
-            <figcaption><span class="lbl">02 / Detail</span><p class="txt">결 디테일 — 뿌리부터 끝까지 한 올씩</p></figcaption>
+            <figcaption><span class="lbl">01 / Detail</span><p class="txt">결 디테일 — 뿌리부터 끝까지 한 올씩</p></figcaption>
           </figure>
           <figure>
             <button type="button" data-lb="assets/eye-remaining.jpg" data-cap="다음 방문 · 남아 있던 컬">
               <img src="assets/eye-remaining.jpg" alt="다음 방문 때 남아 있던 컬 — 서서 올라간 속눈썹" loading="lazy" width="1240" height="1240">
               <span class="zoom">크게 보기</span>
             </button>
-            <figcaption><span class="lbl">03 / Next visit</span><p class="txt">다음 방문 — 남아 있던 컬</p></figcaption>
+            <figcaption><span class="lbl">02 / Next visit</span><p class="txt">다음 방문 — 남아 있던 컬</p></figcaption>
           </figure>
         </div>
       </div>
@@ -1011,32 +1002,32 @@ dialog.lb::backdrop{background:rgba(14,13,9,.9)}
       <div class="carousel" id="revCarousel" tabindex="0" role="region" aria-label="네이버 방문자 리뷰 모음" data-reveal>
         <article class="review">
           <span class="q" aria-hidden="true">”</span>
-          <p>유지력이 좋아 두 달 만에 받은 시술이에요. 다른 샵에서 받을 때는 무조건 한 달에 한 번씩 받았는데, 원장님께 받으면 두 달에 한 번으로도 충분하니까 더 경제적인 것 같아요.</p>
+          <p>유지력이 좋아 두 달 만에 받은 시술~ 다른 샵에서 시술 받을 때는 무조건 한 달에 한 번씩 시술했었는데, 원장님께 시술 받으면 두 달에 한 번 시술로도 충분하니까 더 경제적인 것 같아요!!</p>
           <div class="meta"><span class="b"><i aria-hidden="true"></i>2026.11</span><span class="nth">19번째 방문</span></div>
         </article>
         <article class="review">
           <span class="q" aria-hidden="true">”</span>
-          <p>자연스럽고 유지력 좋고 눈이 편안해요. 요즘 트렌디한 자연스러움에 고급스러움까지 갖춰서 매번 만족하면서 방문하고 있어요.</p>
+          <p>자연스럽고 유지력 좋고 눈이 편안해요. 요즘 트렌디한 자연스러움+고급스러움까지 갖춰서 매번 만족하면서 방문하고 있어요.</p>
           <div class="meta"><span class="b"><i aria-hidden="true"></i>2026.11</span><span class="nth">30번째 방문</span></div>
         </article>
         <article class="review">
           <span class="q" aria-hidden="true">”</span>
-          <p>컬이 한 올 한 올 깔끔하게 올라가서 너무 만족해요. 뿌리부터 시원하게 올라가니까 눈이 훨씬 또렷하고 커 보여요. 아침에 뷰러 안 해도 돼서 너무 편해요.</p>
+          <p>컬이 한 올 한 올 깔끔하게 올라가서 너무 만족해요! 뿌리부터 시원하게 올라가니까 눈이 훨씬 또렷하고 커 보여요. 아침에 뷰러 안 해도 돼서 너무 편해요.</p>
           <div class="meta"><span class="b"><i aria-hidden="true"></i>2026.12</span><span class="nth">첫 방문</span></div>
         </article>
         <article class="review">
           <span class="q" aria-hidden="true">”</span>
-          <p>평소 속눈썹펌 할 때마다 눈 시림이 있었는데, 시술 시간도 30분밖에 안 걸리고 시림도 없어서 좋았습니다. 시술 후에도 컬이 바짝 올라가서 만족스러워요.</p>
+          <p>평소 속눈썹펌 할 때마다 눈 시림이 있었는데 시술 시간도 30분밖에 안 걸리고 시림도 없어서 좋았습니다. 시술 후에도 컬 바짝 올라가서 너무 만족스러워서 재방문 의사 100프로 입니다 :)</p>
           <div class="meta"><span class="b"><i aria-hidden="true"></i>2026.11</span><span class="nth">재방문 의사 100%</span></div>
         </article>
         <article class="review">
           <span class="q" aria-hidden="true">”</span>
-          <p>속눈썹이 짧은 사람도 결과물이 이 정도로 잘 나오다니 정말 감격했어요. 손도 진짜 빠르시고 눈 시림이 전혀 없어요. 위례 속눈썹펌은 여기로 정착하려고요.</p>
+          <p>속눈썹 짧은 사람도 결과물이 이 정도로 잘 나오다니 정말 감격.. 손 진짜 빠르시고 눈 시림 전혀 없어요. 위례 속눈썹펌은 여기로 정착..!!</p>
           <div class="meta"><span class="b"><i aria-hidden="true"></i>2026.11</span><span class="nth">첫 방문</span></div>
         </article>
         <article class="review">
           <span class="q" aria-hidden="true">”</span>
-          <p>오랜만에 한 속눈썹펌인데 눈 불편감도 없고 담요도 덮어주셔서 아주 편하게 받았어요. 다음 달에 재방문하겠습니다.</p>
+          <p>오랜만에 한 속눈썹펌! 아주 만족하고 갑니다. 눈 불편감도 없고 담요도 덮어주셔서 아주 편하게 시술받았어요. 다음 달에 재방문하겠습니다.</p>
           <div class="meta"><span class="b"><i aria-hidden="true"></i>2026.11</span><span class="nth">다음 달 재방문</span></div>
         </article>
       </div>
@@ -1232,7 +1223,7 @@ dialog.lb::backdrop{background:rgba(14,13,9,.9)}
               <span class="k">03</span>
               <div>
                 <h4>쩡원장</h4>
-                <p>2019년부터 속눈썹펌만 해 왔습니다. 국제대회 수석 심사위원, 초보 원장 대상 교육과 기준 정립. 지금은 4인 소수정예 오프라인 강의를 준비하고 있습니다.</p>
+                <p>2019년부터 속눈썹펌만 해 왔습니다. 국제대회 수석 심사위원, 초보 원장 대상 교육과 기준 정립. 지금은 소수정예 오프라인 강의를 준비하고 있습니다.</p>
               </div>
             </li>
           </ul>
