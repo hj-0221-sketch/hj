@@ -136,6 +136,12 @@ nav.links a[aria-current="true"]{color:var(--ink)}
 .menu-btn i{display:block;width:14px;height:1.5px;background:var(--ink);position:relative}
 .menu-btn i::before,.menu-btn i::after{content:"";position:absolute;left:0;width:14px;height:1.5px;background:var(--ink)}
 .menu-btn i::before{top:-4.5px}.menu-btn i::after{top:4.5px}
+@media(max-width:359px){
+  .brand-txt span{display:none}
+  .brand img{width:30px;height:30px}
+  .nav-in{gap:10px}
+  .menu-btn{padding:9px 12px}
+}
 @media(min-width:980px){
   :root{--nav-h:76px;--pad:40px}
   nav.links{display:flex}
