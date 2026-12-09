@@ -126,7 +126,7 @@ nav.links a{font-size:14.5px;font-weight:500;color:var(--sub);position:relative;
 nav.links a::after{content:"";position:absolute;left:0;right:100%;bottom:0;height:1.5px;background:var(--ink);transition:right .25s ease}
 nav.links a:hover::after,nav.links a[aria-current="true"]::after{right:0}
 nav.links a[aria-current="true"]{color:var(--ink)}
-.nav-cta{display:none;margin-left:8px}
+.nav-in .nav-cta{display:none;margin-left:8px}
 .nav-phone{display:none;margin-left:22px;font-size:14px;font-weight:600;color:var(--sub);letter-spacing:.01em;font-variant-numeric:tabular-nums}
 .menu-btn{
   margin-left:auto;display:inline-flex;align-items:center;gap:8px;
@@ -139,7 +139,7 @@ nav.links a[aria-current="true"]{color:var(--ink)}
 @media(min-width:980px){
   :root{--nav-h:76px;--pad:40px}
   nav.links{display:flex}
-  .nav-cta{display:inline-flex}
+  .nav-in .nav-cta{display:inline-flex}
   .nav-phone{display:inline-block}
   .menu-btn{display:none}
   .brand img{width:38px;height:38px}
