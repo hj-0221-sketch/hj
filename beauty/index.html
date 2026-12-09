@@ -308,11 +308,28 @@ h2.t em{
 /* ---------- gallery ---------- */
 .gal{display:grid;gap:12px;grid-template-columns:1fr}
 @media(min-width:760px){.gal{grid-template-columns:repeat(2,1fr);gap:16px}}
+@media(min-width:760px){.gal.gal-3{grid-template-columns:repeat(3,1fr)}}
 .gal button{display:block;width:100%;padding:0;position:relative;overflow:hidden;background:var(--paper-3);border-radius:2px}
 .gal img{width:100%;height:auto;aspect-ratio:1/1;object-fit:cover;transition:transform .55s cubic-bezier(.2,.7,.2,1)}
 .gal .crop img{object-position:50% 38%}
+.gal .eye img{object-position:50% 44%}
 .gal button:hover img{transform:scale(1.03)}
-.gal .zoom{
+
+/* 시술 영상(움직이는 GIF) */
+.gal-motion{display:grid;gap:12px;grid-template-columns:1fr}
+@media(min-width:760px){.gal-motion{grid-template-columns:repeat(2,1fr);gap:16px}}
+.gal-motion button{display:block;width:100%;padding:0;position:relative;overflow:hidden;border-radius:2px;background:#FBF7EC;border:1px solid var(--line-soft)}
+.gal-motion img{width:100%;height:auto;aspect-ratio:1/1;object-fit:cover;display:block}
+.gal-motion .live{
+  position:absolute;left:9px;top:9px;z-index:2;display:inline-flex;align-items:center;gap:6px;
+  font-size:10px;font-weight:700;letter-spacing:.06em;padding:5px 9px;border-radius:999px;
+  background:rgba(251,248,241,.94);color:#14130E;
+}
+.gal-motion .live i{display:block;width:6px;height:6px;border-radius:50%;background:#E0433B}
+.gal-motion figcaption{margin-top:10px}
+.gal-motion .lbl{font-size:11px;letter-spacing:.1em;color:var(--gold);font-weight:600;text-transform:uppercase}
+.gal-motion .txt{font-size:14.5px;color:var(--sub);line-height:1.5;margin-top:3px}
+.gal .zoom,.gal-motion .zoom{
   position:absolute;right:10px;bottom:10px;z-index:2;
   background:rgba(20,19,14,.62);color:#fff;font-size:11px;letter-spacing:.06em;
   padding:5px 9px;border-radius:999px;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);
@@ -386,6 +403,29 @@ h2.t em{
 .acad .lead{color:rgba(247,242,229,.72)}
 .acad .lead b{color:#fff}
 .acad-intro{max-width:62ch}
+
+/* 원장 소개 */
+.acad-who{display:grid;gap:22px;margin-top:40px}
+@media(min-width:860px){.acad-who{grid-template-columns:288px 1fr;gap:44px;align-items:center}}
+.acad-portrait{margin:0;position:relative;max-width:296px}
+@media(min-width:860px){.acad-portrait{max-width:none}}
+.acad-portrait img{width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;object-position:50% 16%;border-radius:2px;background:#F3E3DE;display:block}
+.acad-portrait figcaption{margin-top:11px;font-size:12px;color:rgba(247,242,229,.58);line-height:1.6}
+.acad-portrait figcaption b{color:#FBF7EC;font-weight:600}
+.acad-who-copy h3{font-family:var(--serif);font-size:clamp(23px,3.4vw,29px);font-weight:700;letter-spacing:-.03em;line-height:1.35;color:#FBF7EC}
+.acad-who-copy .role{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:rgba(247,242,229,.5);font-weight:600;margin-bottom:8px}
+.acad-who-copy p.who-p{font-size:15px;line-height:1.85;color:rgba(247,242,229,.78);margin-top:10px}
+.acad-who-copy p.who-p b{color:#fff;font-weight:600}
+.acad-credo{list-style:none;display:grid;gap:7px;margin:16px 0 0;padding:0}
+.acad-credo li{position:relative;padding-left:15px;font-size:14px;line-height:1.7;color:rgba(247,242,229,.72)}
+.acad-credo li::before{content:"";position:absolute;left:0;top:.65em;width:5px;height:5px;border-radius:50%;background:var(--yellow);opacity:.85}
+.acad-credo li b{color:#FBF7EC;font-weight:600}
+.acad-award{display:flex;align-items:center;gap:16px;margin:22px 0 0;padding:12px 14px 12px 12px;border:1px solid rgba(247,242,229,.16);border-radius:3px;background:rgba(255,255,255,.04)}
+.acad-award img{width:clamp(120px,30vw,190px);height:auto;display:block;border-radius:2px;flex:0 0 auto}
+.acad-award figcaption{display:grid;gap:3px}
+.acad-award .a-lbl{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--yellow);font-weight:600}
+.acad-award figcaption b{font-family:var(--serif);font-size:16.5px;font-weight:700;color:#FBF7EC;letter-spacing:-.02em;line-height:1.4}
+.acad-award .a-sub{font-size:12px;color:rgba(247,242,229,.55);line-height:1.5}
 .acad-cards{display:grid;gap:14px;margin-top:38px}
 @media(min-width:760px){.acad-cards{grid-template-columns:1fr 1fr;gap:18px}}
 .acad-course{
@@ -784,22 +824,48 @@ dialog.lb::backdrop{background:rgba(14,13,9,.9)}
         <div class="sec-head" style="margin-bottom:22px" data-reveal>
           <p class="eyebrow">📸 <em>시술 예시</em></p>
           <h3 style="font-family:var(--serif);font-size:clamp(22px,3.6vw,30px);letter-spacing:-.03em;line-height:1.4">직접 시술한 눈입니다.</h3>
-          <p class="lead" style="font-size:15px">얼굴 전체가 나오는 사진은 올리지 않습니다. 사진을 누르면 크게 볼 수 있습니다.</p>
+          <p class="lead" style="font-size:15px">얼굴 전체가 나오는 사진은 올리지 않습니다. 움직이는 시술 영상과 사진 모두 누르면 크게 볼 수 있습니다.</p>
         </div>
-        <div class="gal" data-reveal>
+        <div class="gal-motion" data-reveal>
+          <figure>
+            <button type="button" data-lb="assets/lash-gif-retention.gif" data-cap="움직이는 시술 영상 · 유지력 때문에 찾아오는 속눈썹펌">
+              <img src="assets/lash-gif-retention.gif" alt="시술 뒤 눈을 뜨고 감는 모습 — 유지력 때문에 다시 찾아오는 속눈썹펌 컬 (움직이는 이미지)" width="648" height="648" loading="lazy" decoding="async">
+              <span class="live"><i aria-hidden="true"></i>움직이는 시술</span>
+              <span class="zoom">크게 보기</span>
+            </button>
+            <figcaption><span class="lbl">Motion 01 / Retention</span><p class="txt">유지력 때문에 다시 찾아오는 컬</p></figcaption>
+          </figure>
+          <figure>
+            <button type="button" data-lb="assets/lash-gif-2month.gif" data-cap="움직이는 시술 영상 · 두 달 유지력">
+              <img src="assets/lash-gif-2month.gif" alt="위례 속눈썹펌 두 달 유지력 — 뿌리부터 서 있는 속눈썹 클로즈업 (움직이는 이미지)" width="648" height="648" loading="lazy" decoding="async">
+              <span class="live"><i aria-hidden="true"></i>움직이는 시술</span>
+              <span class="zoom">크게 보기</span>
+            </button>
+            <figcaption><span class="lbl">Motion 02 / 2-month hold</span><p class="txt">두 달 유지력 · 뷰티더영</p></figcaption>
+          </figure>
+        </div>
+
+        <div class="gal gal-3" style="margin-top:20px" data-reveal>
+          <figure class="eye">
+            <button type="button" data-lb="assets/lash-close.jpg" data-cap="오늘 시술한 눈 — 컬이 위로 서 있는 결">
+              <img src="assets/lash-close.jpg" alt="시술 직후의 눈 클로즈업 — 뿌리부터 위로 서 있는 속눈썹 컬" loading="lazy" width="900" height="1599">
+              <span class="zoom">크게 보기</span>
+            </button>
+            <figcaption><span class="lbl">01 / Just done</span><p class="txt">시술 직후 — 눈을 덮지 않고 위로 선 결</p></figcaption>
+          </figure>
           <figure class="crop">
             <button type="button" data-lb="assets/eye-detail.jpg" data-cap="결 디테일 · 뿌리부터 끝까지 한 올씩">
               <img src="assets/eye-detail.jpg" alt="속눈썹 뿌리부터 끝까지 컬이 올라간 결 확대 사진" loading="lazy" width="1000" height="873">
               <span class="zoom">크게 보기</span>
             </button>
-            <figcaption><span class="lbl">01 / Detail</span><p class="txt">결 디테일 — 뿌리부터 끝까지 한 올씩</p></figcaption>
+            <figcaption><span class="lbl">02 / Detail</span><p class="txt">결 디테일 — 뿌리부터 끝까지 한 올씩</p></figcaption>
           </figure>
           <figure>
             <button type="button" data-lb="assets/eye-remaining.jpg" data-cap="다음 방문 · 남아 있던 컬">
               <img src="assets/eye-remaining.jpg" alt="다음 방문 때 남아 있던 컬 — 서서 올라간 속눈썹" loading="lazy" width="1240" height="1240">
               <span class="zoom">크게 보기</span>
             </button>
-            <figcaption><span class="lbl">02 / Next visit</span><p class="txt">다음 방문 — 남아 있던 컬</p></figcaption>
+            <figcaption><span class="lbl">03 / Next visit</span><p class="txt">다음 방문 — 남아 있던 컬</p></figcaption>
           </figure>
         </div>
       </div>
@@ -969,7 +1035,32 @@ dialog.lb::backdrop{background:rgba(14,13,9,.9)}
       <div class="acad-intro" data-reveal>
         <p class="eyebrow"><span class="num">03</span> 🎓 <em>원장 교육</em> · Academy</p>
         <h2 class="t">속눈썹펌을<br><em>가르치는</em> 사람.</h2>
-        <p class="lead">2019년부터 속눈썹펌만 해 왔습니다. 국제대회 수석 심사위원으로, 지금은 초보 원장의 기준을 세우는 일을 함께하고 있습니다. 소수정예 오프라인 강의로, 속눈썹펌의 기준과 설계를 그대로 옮깁니다.</p>
+        <p class="lead">2019년부터 속눈썹펌만 해 왔습니다. 19th IBAC 국제대회 속눈썹펌 수석 심사위원으로, 지금은 초보 원장의 기준을 세우는 일을 함께하고 있습니다. 소수정예 오프라인 강의로, 속눈썹펌의 기준과 설계를 그대로 옮깁니다.</p>
+      </div>
+
+      <div class="acad-who" data-reveal>
+        <figure class="acad-portrait">
+          <img src="assets/director-jjung.jpg" alt="뷰티더영 위례본점 대표원장 김현정(쩡원장) 프로필 사진" width="1200" height="1200" loading="lazy">
+          <figcaption><b>김현정</b> · 대표원장<br>고객들에게는 ‘쩡원장’으로 불립니다.</figcaption>
+        </figure>
+        <div class="acad-who-copy">
+          <p class="role">Director · Kim Hyun-jung</p>
+          <h3>2019년부터<br>속눈썹펌만 해 온 원장.</h3>
+          <p class="who-p">위례에서 <b>2019년</b>부터 같은 일만 해 왔습니다. 한 분의 눈매와 모질을 보고 롯드와 약제를 고르는 일, 그 결과가 두 달을 버티는지를 현장에서 계속 확인해 왔습니다.</p>
+          <ul class="acad-credo">
+            <li><b>속눈썹펌 전문</b> — 2019년부터 속눈썹펌 한 가지에 집중</li>
+            <li><b>19th IBAC 속눈썹펌 수석 심사위원</b> — International Body Art Contest, 2025</li>
+            <li><b>초보 원장 교육</b> — 기준과 설계를 그대로 옮기는 소수정예 강의</li>
+          </ul>
+          <figure class="acad-award">
+            <img src="assets/ibac-19th-chief-judge.jpg" alt="19th IBAC(International Body Art Contest) 속눈썹펌 수석 심사위원 위촉 배너 — 김현정" width="850" height="850" loading="lazy">
+            <figcaption>
+              <span class="a-lbl">19th IBAC · 2025.04.20</span>
+              <b>속눈썹펌 수석 심사위원</b>
+              <span class="a-sub">International Body Art Contest<br>The Federation of K-Beauty Professionals</span>
+            </figcaption>
+          </figure>
+        </div>
       </div>
 
       <div class="acad-cards">
@@ -1257,7 +1348,7 @@ dialog.lb::backdrop{background:rgba(14,13,9,.9)}
               <span class="k">03</span>
               <div>
                 <h4>쩡원장</h4>
-                <p>2019년부터 속눈썹펌만 해 왔습니다. 국제대회 수석 심사위원, 초보 원장 대상 교육과 기준 정립. 지금은 소수정예 오프라인 강의를 준비하고 있습니다.</p>
+                <p>2019년부터 속눈썹펌만 해 왔습니다. <b>19th IBAC 속눈썹펌 수석 심사위원</b>(김현정), 초보 원장 대상 교육과 기준 정립. 지금은 소수정예 오프라인 강의를 준비하고 있습니다.</p>
               </div>
             </li>
           </ul>
