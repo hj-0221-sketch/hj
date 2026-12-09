@@ -289,6 +289,16 @@ h2.t em{
 .card .price .was{font-size:12.5px;color:var(--muted)}
 .card .go{font-size:13.5px;font-weight:600;border-bottom:1px solid var(--ink);padding-bottom:2px;white-space:nowrap}
 
+.cta-band{
+  display:grid;gap:14px;margin-top:30px;padding-top:22px;border-top:1px solid var(--line);
+}
+@media(min-width:760px){.cta-band{grid-template-columns:1fr auto;align-items:center;gap:24px}}
+.cta-band p b{display:block;font-size:15px;font-weight:600;letter-spacing:-.015em}
+.cta-band p span{display:block;font-size:13.5px;color:var(--muted);margin-top:3px}
+.cta-band-actions{display:flex;gap:8px;flex-wrap:wrap}
+.cta-band-actions .btn{flex:1 1 auto}
+@media(min-width:520px){.cta-band-actions .btn{flex:0 0 auto}}
+
 /* ---------- gallery ---------- */
 .gal{display:grid;gap:12px;grid-template-columns:1fr}
 @media(min-width:760px){.gal{grid-template-columns:repeat(2,1fr);gap:16px}}
@@ -684,7 +694,7 @@ dialog.lb::backdrop{background:rgba(14,13,9,.9)}
     <div class="wrap">
       <div class="hero-grid">
         <div class="hero-copy">
-          <p class="hero-eyebrow">위례 · 속눈썹펌 · 반영구 · 1인샵</p>
+          <p class="hero-eyebrow">뷰티더영 위례본점 · 속눈썹펌 · 반영구 · 1인샵</p>
           <h1>
             <span>자극은 덜고,</span>
             <span class="last">결은 살리다.</span>
@@ -890,6 +900,14 @@ dialog.lb::backdrop{background:rgba(14,13,9,.9)}
         <p class="price-note" data-reveal>
           <b>예약 안내</b> — 일반 고객은 예약 시 예약금 30,000원이 결제되고, 노쇼·당일 취소는 환불되지 않습니다. 변경은 하루 전까지 연락 주세요. 예약창에서 <b>‘더순한펌 5천원 할인’</b>, <b>‘12월 특가펌 1만원 할인’</b> 쿠폰을 함께 확인하실 수 있습니다. 성남사랑상품권 사용 가능.
         </p>
+
+        <div class="cta-band" data-reveal>
+          <p><b>어떤 컬이 맞을지 고민되시면 먼저 물어보세요.</b><span>상담에서 모질과 눈매를 보고 펌제를 정합니다.</span></p>
+          <div class="cta-band-actions">
+            <a class="btn btn-y btn-sm" href="https://m.booking.naver.com/booking/13/bizes/747769/items/4562603" target="_blank" rel="noopener">네이버 예약</a>
+            <a class="btn btn-o btn-sm" href="https://pf.kakao.com/_fxdWxob" target="_blank" rel="noopener">카톡 문의</a>
+          </div>
+        </div>
       </div>
     </div>
   </section>
@@ -1101,6 +1119,7 @@ dialog.lb::backdrop{background:rgba(14,13,9,.9)}
             <div class="cmp-side">
               <p class="cmp-note">컬이 풀려도 눈을 덮지 않고 <b>위로 서 있는 것</b>. 유지력은 이 차이에서 갈립니다.</p>
               <p class="cmp-note">모질과 생활 습관에 따라 개인차가 있어, 같은 시술도 6~8주 사이에서 다르게 유지됩니다.</p>
+              <p class="cmp-note" style="margin-top:4px"><a href="https://m.booking.naver.com/booking/13/bizes/747769/items/4562603" target="_blank" rel="noopener" style="font-weight:600;border-bottom:1px solid var(--ink);padding-bottom:2px">이 컬로 예약하기 →</a></p>
             </div>
           </div>
         </div>
@@ -1189,6 +1208,14 @@ dialog.lb::backdrop{background:rgba(14,13,9,.9)}
           <summary><span class="q">Q</span>반영구는 어떤 순서로 진행되나요?<span class="pm" aria-hidden="true"></span></summary>
           <div class="a">예약창의 <b>‘반영구’</b> 메뉴에서 부위(자연눈썹·아이라인·입술)를 고르시고, 요청사항에 원하는 느낌을 적어 주세요. 디자인과 회차, 가격은 상담에서 정합니다.</div>
         </details>
+      </div>
+
+      <div class="cta-band" data-reveal>
+        <p><b>예약은 네이버에서 바로 확정됩니다.</b><span>처음이라면 30분이면 끝납니다. 궁금한 점은 카카오톡으로 먼저 물어보셔도 됩니다.</span></p>
+        <div class="cta-band-actions">
+          <a class="btn btn-y btn-sm" href="https://m.booking.naver.com/booking/13/bizes/747769/items/4562603" target="_blank" rel="noopener">네이버 예약</a>
+          <a class="btn btn-o btn-sm" href="tel:01066654769">전화 문의</a>
+        </div>
       </div>
     </div>
   </section>
