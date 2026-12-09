@@ -378,26 +378,44 @@ h2.t em{
 .acad h2.t em{background-image:linear-gradient(var(--yellow),var(--yellow));opacity:1}
 .acad .lead{color:rgba(247,242,229,.72)}
 .acad .lead b{color:#fff}
-.acad-grid{display:grid;gap:26px;margin-top:36px}
-@media(min-width:820px){.acad-grid{grid-template-columns:1.15fr .85fr;gap:56px;align-items:start}}
-.acad-list{display:grid;gap:0;border-top:1px solid rgba(255,255,255,.16)}
-.acad-list li{padding:18px 0;border-bottom:1px solid rgba(255,255,255,.16);display:flex;gap:16px;align-items:baseline}
-.acad-list .k{font-family:var(--latin);font-style:italic;color:var(--yellow);font-size:16px;flex:0 0 26px}
-.acad-list b{font-family:var(--serif);font-size:19px;font-weight:700;letter-spacing:-.02em;flex:0 0 auto}
-.acad-list span{font-size:14px;color:rgba(247,242,229,.66);line-height:1.6}
-@media(max-width:560px){.acad-list li{flex-wrap:wrap;gap:4px 12px}.acad-list span{flex:1 1 100%}}
-.acad-card{
-  border:1px solid rgba(255,255,255,.22);padding:26px 22px;background:rgba(255,255,255,.04);
+.acad-intro{max-width:62ch}
+.acad-cards{display:grid;gap:14px;margin-top:38px}
+@media(min-width:760px){.acad-cards{grid-template-columns:1fr 1fr;gap:18px}}
+.acad-course{
+  position:relative;border:1px solid rgba(255,255,255,.2);
+  background:rgba(255,255,255,.04);padding:26px 22px 22px;
+  display:flex;flex-direction:column;gap:6px;min-height:240px;
 }
-.acad-card h3{font-family:var(--serif);font-size:22px;line-height:1.45;letter-spacing:-.02em}
-.acad-card p{font-size:14.5px;color:rgba(247,242,229,.7);line-height:1.8;margin-top:12px}
-.acad-card .kakao{
-  display:flex;align-items:center;justify-content:center;gap:8px;margin-top:20px;
-  height:50px;border-radius:999px;background:var(--yellow);color:var(--ink);
-  font-size:15px;font-weight:700;letter-spacing:-.01em;
+.acad-course.deep{
+  border-color:rgba(255,213,62,.5);
+  background:linear-gradient(180deg,rgba(255,213,62,.11),rgba(255,255,255,.03));
 }
-.acad-card .tel{display:block;text-align:center;margin-top:12px;font-size:14px;color:rgba(247,242,229,.8);font-variant-numeric:tabular-nums}
-.acad-card .tel b{color:#fff;font-weight:600;letter-spacing:.02em}
+.acad-course .flag{
+  position:absolute;top:16px;right:16px;background:var(--yellow);color:var(--ink);
+  font-size:10.5px;font-weight:700;letter-spacing:.06em;padding:4px 9px;border-radius:2px;
+}
+.acad-course .lbl{font-size:10.5px;letter-spacing:.16em;color:rgba(247,242,229,.45);font-weight:600;text-transform:uppercase}
+.acad-course h3{font-family:var(--serif);font-size:28px;font-weight:700;letter-spacing:-.03em;color:#FBF7EC;line-height:1.3}
+.acad-course .desc{font-size:14.5px;color:rgba(247,242,229,.68);line-height:1.75;margin-top:2px}
+.acad-course .amount{
+  margin-top:auto;padding-top:18px;border-top:1px solid rgba(255,255,255,.16);
+  display:flex;align-items:baseline;gap:5px;color:#FBF7EC;
+}
+.acad-course .amount b{font-family:var(--serif);font-size:clamp(30px,4.4vw,38px);font-weight:700;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
+.acad-course .amount span{font-size:15px;color:rgba(247,242,229,.6)}
+.acad-course .ask{font-size:12.5px;color:rgba(247,242,229,.5);margin-top:4px}
+.acad-cta{
+  margin-top:30px;padding-top:26px;border-top:1px solid rgba(255,255,255,.16);
+  display:grid;gap:20px;
+}
+@media(min-width:820px){.acad-cta{grid-template-columns:1fr auto;align-items:end;gap:40px}}
+.acad-cta .cta-t{font-family:var(--serif);font-size:23px;line-height:1.45;letter-spacing:-.025em;color:#FBF7EC;font-weight:700}
+.acad-cta .cta-p{font-size:14px;color:rgba(247,242,229,.65);line-height:1.8;margin-top:8px;max-width:44ch}
+.acad-actions{display:grid;gap:9px}
+@media(min-width:520px){.acad-actions{grid-template-columns:1fr 1fr}}
+.acad-actions .btn{white-space:nowrap}
+.btn-ghost{border:1px solid rgba(255,255,255,.35);color:#FBF7EC}
+.btn-ghost:hover{border-color:rgba(255,255,255,.7);background:rgba(255,255,255,.06)}
 
 /* ---------- reviews ---------- */
 .rev-top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:18px}
@@ -931,24 +949,38 @@ dialog.lb::backdrop{background:rgba(14,13,9,.9)}
   <!-- 03 교육 -->
   <section class="acad" id="academy">
     <div class="wrap">
-      <div class="acad-grid">
-        <div data-reveal>
-          <p class="eyebrow"><span class="num">03</span> 🎓 <em>원장 교육</em> · Academy</p>
-          <h2 class="t">속눈썹펌을<br><em>가르치는</em> 사람.</h2>
-          <p class="lead">2019년부터 속눈썹펌만 해 왔습니다. 국제대회 수석 심사위원으로, 지금은 초보 원장의 기준을 세우는 일을 함께하고 있습니다. <b>4인 소수정예 오프라인 강의</b>를 준비하고 있습니다.</p>
+      <div class="acad-intro" data-reveal>
+        <p class="eyebrow"><span class="num">03</span> 🎓 <em>원장 교육</em> · Academy</p>
+        <h2 class="t">속눈썹펌을<br><em>가르치는</em> 사람.</h2>
+        <p class="lead">2019년부터 속눈썹펌만 해 왔습니다. 국제대회 수석 심사위원으로, 지금은 초보 원장의 기준을 세우는 일을 함께하고 있습니다. 소수정예 오프라인 강의로, 속눈썹펌의 기준과 설계를 그대로 옮깁니다.</p>
+      </div>
 
-          <ul class="acad-list">
-            <li><span class="k">01</span><b>원데이</b><span>1:1 맞춤 레슨 · 모델 지원 · 수료증과 수강 가방</span></li>
-            <li><span class="k">02</span><b>마스터반</b><span>1:1 맞춤 레슨 · 모델 지원 · 수료증과 수강 가방 · 현장 컨설팅</span></li>
-            <li><span class="k">03</span><b>1:1 코칭</b><span>스킬업과 뷰티 마케팅. 원장님의 샵에 맞춰 진행</span></li>
-          </ul>
+      <div class="acad-cards">
+        <article class="acad-course" data-reveal>
+          <p class="lbl">Course 01</p>
+          <h3>원데이</h3>
+          <p class="desc">하루 집중 과정. 속눈썹펌의 기본을 하루에 정리합니다.</p>
+          <p class="amount"><b>1,200,000</b><span>원</span></p>
+          <p class="ask">일정 · 포함 내용은 문의</p>
+        </article>
+        <article class="acad-course deep" data-reveal>
+          <span class="flag">심화</span>
+          <p class="lbl">Course 02</p>
+          <h3>마스터반</h3>
+          <p class="desc">속눈썹펌의 기준과 설계부터 실습까지 깊이 다루는 과정.</p>
+          <p class="amount"><b>3,900,000</b><span>원</span></p>
+          <p class="ask">일정 · 포함 내용은 문의</p>
+        </article>
+      </div>
+
+      <div class="acad-cta" data-reveal>
+        <div>
+          <h3 class="cta-t">어느 과정이 맞을지<br>먼저 물어보세요.</h3>
+          <p class="cta-p">지금 하시는 일과 목표를 듣고 과정을 권해 드립니다. 일정과 포함 내용은 상담에서 정리해 안내합니다.</p>
         </div>
-
-        <div class="acad-card" data-reveal>
-          <h3>일정과 수강료는<br>상담으로 안내합니다.</h3>
-          <p>4인 소수정예 오프라인 강의는 날짜와 수강료를 정리하고 있습니다. 지금은 카카오톡 채널이나 전화로 문의를 받고, 원하시는 과정과 목표를 먼저 듣습니다.</p>
-          <a class="kakao" href="https://pf.kakao.com/_fxdWxob" target="_blank" rel="noopener">카카오톡 채널로 문의</a>
-          <a class="tel" href="tel:01066654769">전화 <b>010-6665-4769</b></a>
+        <div class="acad-actions">
+          <a class="btn btn-y" href="https://pf.kakao.com/_fxdWxob" target="_blank" rel="noopener">카카오톡 채널로 문의</a>
+          <a class="btn btn-ghost" href="tel:01066654769">전화 010-6665-4769</a>
         </div>
       </div>
     </div>
