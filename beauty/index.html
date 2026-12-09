@@ -252,11 +252,27 @@ h2.t em{
 .rating b{color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums}
 .rating a{border-bottom:1px solid var(--line);padding-bottom:1px}
 .hero-fig{margin:0;position:relative}
-.hero-fig img{
+.hero-frame{position:relative;border-radius:2px;overflow:hidden}
+.hero-mark{
+  position:absolute;right:12px;bottom:12px;z-index:2;display:flex;align-items:center;gap:8px;
+  padding:7px 13px 7px 7px;border-radius:999px;background:rgba(251,248,241,.92);
+  border:1px solid rgba(255,255,255,.75);box-shadow:0 6px 20px rgba(20,19,14,.18);
+  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+}
+.hero-mark img{width:30px;height:30px;display:block;border-radius:50%;flex:0 0 auto}
+.hero-mark b{display:block;font-family:var(--serif);font-size:13px;font-weight:700;letter-spacing:-.02em;color:var(--ink);line-height:1.15}
+.hero-mark i{display:block;font-style:normal;font-size:7.5px;letter-spacing:.1em;color:var(--muted);line-height:1;margin-top:3px}
+@media(max-width:420px){
+  .hero-mark{right:9px;bottom:9px;padding:6px 10px 6px 6px;gap:6px}
+  .hero-mark img{width:26px;height:26px}
+  .hero-mark b{font-size:11.5px}
+  .hero-mark i{font-size:7px}
+}
+.hero-frame > img{
   width:100%;height:auto;aspect-ratio:1/1;object-fit:cover;object-position:50% 48%;
   border-radius:2px;background:var(--paper-3);
 }
-@media(min-width:980px){.hero-fig img{aspect-ratio:4/5;max-height:620px}}
+@media(min-width:980px){.hero-frame > img{aspect-ratio:4/5;max-height:620px;width:100%}}
 .hero-fig figcaption{
   margin-top:12px;display:flex;align-items:center;gap:10px;
   font-size:10.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--muted);
@@ -313,6 +329,14 @@ h2.t em{
 .gal img{width:100%;height:auto;aspect-ratio:1/1;object-fit:cover;transition:transform .55s cubic-bezier(.2,.7,.2,1)}
 .gal .crop img{object-position:50% 38%}
 .gal .eye img{object-position:50% 44%}
+/* 비포·애프터 한 장 */
+.gal .ba-tag{
+  position:absolute;left:10px;z-index:2;font-size:10px;font-weight:700;letter-spacing:.1em;
+  padding:4px 9px;border-radius:2px;background:rgba(20,19,14,.62);color:#fff;
+  -webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);
+}
+.gal .ba-tag.b{top:10px}
+.gal .ba-tag.a{top:calc(34.5% + 10px);background:var(--yellow);color:var(--ink)}
 .gal button:hover img{transform:scale(1.03)}
 
 /* 시술 영상(움직이는 GIF) */
@@ -329,7 +353,7 @@ h2.t em{
 .gal-motion figcaption{margin-top:10px}
 .gal-motion .lbl{font-size:11px;letter-spacing:.1em;color:var(--gold);font-weight:600;text-transform:uppercase}
 .gal-motion .txt{font-size:14.5px;color:var(--sub);line-height:1.5;margin-top:3px}
-.gal .zoom,.gal-motion .zoom{
+.gal .zoom,.gal-motion .zoom,.trust .zoom{
   position:absolute;right:10px;bottom:10px;z-index:2;
   background:rgba(20,19,14,.62);color:#fff;font-size:11px;letter-spacing:.06em;
   padding:5px 9px;border-radius:999px;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);
@@ -602,6 +626,21 @@ h2.t em{
 .faq .a{padding:0 2px 22px 30px;font-size:15px;line-height:1.8;color:var(--sub)}
 .faq .a b{color:var(--ink);font-weight:600}
 
+/* trust card (위생·시술 기준) */
+.trust{
+  display:grid;gap:16px;margin:34px 0 0;padding:16px;
+  border:1px solid var(--line);background:rgba(255,255,255,.42);
+}
+@media(min-width:760px){.trust{grid-template-columns:300px 1fr;gap:28px;align-items:center;padding:18px}}
+.trust button{display:block;width:100%;padding:0;position:relative;overflow:hidden;border-radius:2px;background:var(--paper-3)}
+.trust img{width:100%;height:auto;aspect-ratio:1/1;object-fit:cover;display:block}
+.trust .hd{margin:0}
+.trust .eyebrow{margin-bottom:8px}
+.trust h3{font-family:var(--serif);font-size:clamp(19px,2.6vw,23px);font-weight:700;letter-spacing:-.03em;line-height:1.45}
+.trust p{font-size:15px;color:var(--sub);line-height:1.8;margin-top:8px}
+.trust p b{color:var(--ink);font-weight:600}
+.trust .note{font-size:12.5px;color:var(--muted);margin-top:10px}
+
 /* ---------- visit ---------- */
 .visit{background:var(--paper-2);border-top:1px solid var(--line)}
 .visit-grid{display:grid;gap:32px}
@@ -658,6 +697,13 @@ footer{background:var(--dark);color:rgba(247,242,229,.72);padding:44px 0 110px;f
 .f-brand span{font-size:10px;letter-spacing:.16em;color:rgba(247,242,229,.5)}
 .f-info{margin-top:14px;font-size:12.5px;line-height:1.95;color:rgba(247,242,229,.6)}
 .f-info b{color:rgba(247,242,229,.85);font-weight:500}
+.f-mark{
+  margin-top:13px;padding-top:13px;border-top:1px solid rgba(255,255,255,.12);
+  font-size:11.5px;line-height:1.85;color:rgba(247,242,229,.52);letter-spacing:.01em;
+}
+.f-mark span{display:inline-block;margin-right:4px;font-size:12px;color:rgba(247,242,229,.75)}
+.f-mark b{color:rgba(247,242,229,.88);font-weight:600}
+.f-mark .nw{white-space:nowrap}
 .f-col h4{font-size:11px;letter-spacing:.14em;color:rgba(247,242,229,.42);font-weight:600;margin-bottom:10px;text-transform:uppercase}
 .f-col ul{display:grid;gap:7px;font-size:13.5px}
 .f-col a{color:rgba(247,242,229,.78);border-bottom:1px solid rgba(255,255,255,.14);padding-bottom:1px}
@@ -789,7 +835,13 @@ dialog.lb::backdrop{background:rgba(14,13,9,.9)}
           </p>
         </div>
         <figure class="hero-fig">
-          <img src="assets/eye-hero.jpg" alt="뷰티더영에서 시술한 속눈썹펌 — 뿌리부터 올라간 컬의 눈 클로즈업" width="1240" height="1240" fetchpriority="high">
+          <div class="hero-frame">
+            <img src="assets/eye-hero.jpg" alt="뷰티더영에서 시술한 속눈썹펌 — 뿌리부터 올라간 컬의 눈 클로즈업" width="1240" height="1240" fetchpriority="high">
+            <span class="hero-mark">
+              <img src="assets/logo.png" alt="" width="30" height="30" aria-hidden="true">
+              <span><b>뷰티더영</b><i>BEAUTY THE YOUNG</i></span>
+            </span>
+          </div>
           <figcaption><i aria-hidden="true"></i>1:1 lash design · 라운드 컬</figcaption>
         </figure>
       </div>
@@ -891,6 +943,25 @@ dialog.lb::backdrop{background:rgba(14,13,9,.9)}
               <span class="zoom">크게 보기</span>
             </button>
             <figcaption><span class="lbl">03 / Next visit</span><p class="txt">다음 방문 — 남아 있던 컬</p></figcaption>
+          </figure>
+        </div>
+
+        <div class="gal" style="margin-top:20px" data-reveal>
+          <figure>
+            <button type="button" data-lb="assets/eye-before-after.jpg" data-cap="시술 전 · 시술 직후 (Before &amp; After)">
+              <img src="assets/eye-before-after.jpg" alt="같은 눈의 시술 전과 시술 직후를 한 장에 담은 비포·애프터 — 처진 결에서 뿌리부터 위로 서는 결로" loading="lazy" width="1500" height="1500">
+              <span class="ba-tag b">BEFORE</span>
+              <span class="ba-tag a">AFTER</span>
+              <span class="zoom">크게 보기</span>
+            </button>
+            <figcaption><span class="lbl">04 / Before &amp; After</span><p class="txt">시술 전 · 시술 직후 (Before &amp; After)</p></figcaption>
+          </figure>
+          <figure class="eye">
+            <button type="button" data-lb="assets/eye-both-sides.jpg" data-cap="양쪽 눈 · 같은 컬로 마무리한 날">
+              <img src="assets/eye-both-sides.jpg" alt="양쪽 눈을 함께 찍은 시술 사진 — 두 눈 모두 뿌리부터 올라간 속눈썹 컬" loading="lazy" width="1281" height="1281">
+              <span class="zoom">크게 보기</span>
+            </button>
+            <figcaption><span class="lbl">05 / Both eyes</span><p class="txt">양쪽 눈 — 같은 각도로 맞춘 컬</p></figcaption>
           </figure>
         </div>
       </div>
@@ -1368,6 +1439,19 @@ dialog.lb::backdrop{background:rgba(14,13,9,.9)}
         </details>
       </div>
 
+      <figure class="trust" data-reveal>
+        <button type="button" data-lb="assets/hygiene-distilled-water.jpg" data-cap="속눈썹펌, 쓰는 물부터 다릅니다 — 멸균된 증류수 사용">
+          <img src="assets/hygiene-distilled-water.jpg" alt="속눈썹펌에 쓰는 물부터 다릅니다 — 멸균된 증류수 사용으로 건강과 위생을 가장 중요하게 생각합니다 (뷰티더영 안내 카드)" loading="lazy" width="1080" height="1080">
+          <span class="zoom">크게 보기</span>
+        </button>
+        <figcaption>
+          <p class="eyebrow">💧 <em>위생 · 시술 기준</em></p>
+          <h3>속눈썹펌, 쓰는 물부터 다릅니다.</h3>
+          <p>약제가 눈 가까이 닿는 시술입니다. 그래서 <b>멸균된 증류수</b>를 쓰고, 일회용 시트와 수건, 도구 소독을 기본으로 지킵니다. 건강과 위생을 가장 먼저 보는 것이 저의 기준입니다.</p>
+          <p class="note">사진을 누르면 안내 카드를 크게 볼 수 있습니다.</p>
+        </figcaption>
+      </figure>
+
       <div class="cta-band" data-reveal>
         <p><b>예약은 네이버에서 바로 확정됩니다.</b><span>처음이라면 30분이면 끝납니다. 궁금한 점은 카카오톡으로 먼저 물어보셔도 됩니다.</span></p>
         <div class="cta-band-actions">
@@ -1491,6 +1575,10 @@ dialog.lb::backdrop{background:rgba(14,13,9,.9)}
           경기도 성남시 수정구 위례서일로 26 라크리움 L층 B104호<br>
           <a href="tel:01066654769" style="color:inherit;border-bottom:1px solid rgba(255,255,255,.2)">010-6665-4769</a> · 매일 10:00–22:00 (예약제)
         </p>
+        <p class="f-mark">
+          <span aria-hidden="true">®</span> 상표권 등록 · <b>Beauty The Young Total Beauty Shop</b><br>
+          <span class="nw">제35류 4020250015423</span> <span class="nw">· 제41류 4020250015424</span> <span class="nw">· 제44류 4020250015425</span>
+        </p>
       </div>
       <div class="f-col">
         <h4>바로가기</h4>
@@ -1507,7 +1595,7 @@ dialog.lb::backdrop{background:rgba(14,13,9,.9)}
         <ul>
           <li><a href="https://www.instagram.com/beauty_the_young_/" target="_blank" rel="noopener">인스타그램 @beauty_the_young_</a></li>
           <li><a href="https://pf.kakao.com/_fxdWxob" target="_blank" rel="noopener">카카오톡 채널</a></li>
-          <li><a href="https://youtube.com/@솔직한쩡" target="_blank" rel="noopener">유튜브 @솔직한쩡</a></li>
+          <li><a href="https://www.youtube.com/@beauty_the_young_" target="_blank" rel="noopener">유튜브 @beauty_the_young_</a></li>
         </ul>
       </div>
     </div>
