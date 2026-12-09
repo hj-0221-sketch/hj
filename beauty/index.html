@@ -310,9 +310,8 @@ h2.t em{
 .gal{display:grid;gap:12px;grid-template-columns:1fr}
 @media(min-width:760px){.gal{grid-template-columns:repeat(2,1fr);gap:16px}}
 @media(min-width:760px){.gal.gal-3{grid-template-columns:repeat(3,1fr)}}
-@media(min-width:760px){.gal.gal-ba{grid-template-columns:repeat(3,1fr)}}
-.gal .ba{grid-column:1/-1}
-.gal .ba img{aspect-ratio:2/1}
+/* 갤러리 항목이 홀수로 남을 때 마지막 카드를 가운데 정렬 */
+@media(min-width:760px){.gal.gal-lone-center > figure:nth-child(odd):last-child{grid-column:1/-1;width:100%;max-width:calc(50% - 8px);justify-self:center}}
 .gal button{display:block;width:100%;padding:0;position:relative;overflow:hidden;background:var(--paper-3);border-radius:2px}
 .gal img{width:100%;height:auto;aspect-ratio:1/1;object-fit:cover;transition:transform .55s cubic-bezier(.2,.7,.2,1)}
 .gal .crop img{object-position:50% 38%}
@@ -323,8 +322,8 @@ h2.t em{
   padding:4px 9px;border-radius:2px;background:rgba(20,19,14,.62);color:#fff;
   -webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);
 }
-.gal .ba-tag.b{top:10px;left:10px}
-.gal .ba-tag.a{top:10px;right:10px;left:auto;background:var(--yellow);color:var(--ink)}
+.gal .ba-tag.b{top:10px}
+.gal .ba-tag.a{top:calc(34.5% + 10px);background:var(--yellow);color:var(--ink)}
 .gal button:hover img{transform:scale(1.03)}
 
 /* 시술 영상(움직이는 GIF) */
@@ -907,36 +906,29 @@ dialog.lb::backdrop{background:rgba(14,13,9,.9)}
           </figure>
         </div>
 
-        <div class="gal gal-ba" style="margin-top:20px" data-reveal>
-          <figure class="ba">
-            <button type="button" data-lb="assets/eye-before-after.jpg?v=1209b" data-cap="시술 전 · 시술 직후 (Before &amp; After)">
-              <img src="assets/eye-before-after.jpg?v=1209b" alt="한 장에 왼쪽은 시술 전, 오른쪽은 시술 직후 — 처진 결에서 뿌리부터 위로 서는 결로" loading="lazy" width="1600" height="800">
+        <div class="gal gal-lone-center" style="margin-top:20px" data-reveal>
+          <figure>
+            <button type="button" data-lb="assets/eye-before-after.jpg?v=1209c" data-cap="시술 전 · 시술 직후 (Before &amp; After)">
+              <img src="assets/eye-before-after.jpg?v=1209c" alt="같은 눈의 시술 전과 시술 직후를 한 장에 담은 비포·애프터 — 처진 결에서 뿌리부터 위로 서는 결로" loading="lazy" width="1500" height="1500">
               <span class="ba-tag b">BEFORE</span>
               <span class="ba-tag a">AFTER</span>
               <span class="zoom">크게 보기</span>
             </button>
             <figcaption><span class="lbl">01 / Before &amp; After</span><p class="txt">시술 전 · 시술 직후 — 같은 눈, 한 장에</p></figcaption>
           </figure>
-          <figure class="crop">
-            <button type="button" data-lb="assets/eye-detail-natural.jpg?v=1209b" data-cap="결 디테일 · 뿌리부터 끝까지 한 올씩">
-              <img src="assets/eye-detail-natural.jpg?v=1209b" alt="속눈썹 뿌리부터 끝까지 컬이 올라간 결 — 눈 전체로 본 시술 후 사진" loading="lazy" width="1000" height="1000">
-              <span class="zoom">크게 보기</span>
-            </button>
-            <figcaption><span class="lbl">02 / Detail</span><p class="txt">결 디테일 — 뿌리부터 끝까지 한 올씩</p></figcaption>
-          </figure>
           <figure>
             <button type="button" data-lb="assets/eye-remaining.jpg?v=1209" data-cap="다음 방문 · 남아 있던 컬">
               <img src="assets/eye-remaining.jpg?v=1209" alt="다음 방문 때 남아 있던 컬 — 서서 올라간 속눈썹" loading="lazy" width="1240" height="1240">
               <span class="zoom">크게 보기</span>
             </button>
-            <figcaption><span class="lbl">03 / Remaining</span><p class="txt">다음 방문 — 남아 있던 컬</p></figcaption>
+            <figcaption><span class="lbl">02 / Remaining</span><p class="txt">다음 방문 — 남아 있던 컬</p></figcaption>
           </figure>
           <figure class="eye">
             <button type="button" data-lb="assets/eye-both-sides.jpg?v=1209" data-cap="양쪽 눈 · 같은 컬로 마무리한 날">
               <img src="assets/eye-both-sides.jpg?v=1209" alt="양쪽 눈을 함께 찍은 시술 사진 — 두 눈 모두 뿌리부터 올라간 속눈썹 컬" loading="lazy" width="1281" height="1281">
               <span class="zoom">크게 보기</span>
             </button>
-            <figcaption><span class="lbl">04 / Both eyes</span><p class="txt">양쪽 눈 — 같은 컬로 마무리한 날</p></figcaption>
+            <figcaption><span class="lbl">03 / Both eyes</span><p class="txt">양쪽 눈 — 같은 컬로 마무리한 날</p></figcaption>
           </figure>
         </div>
       </div>
