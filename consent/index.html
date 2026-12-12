@@ -709,6 +709,7 @@
 
     <div class="btn-row">
       <button type="button" class="btn-primary" onclick="downloadReceiptPng()">🖼️ 동의서 이미지(PNG) 저장</button>
+      <a id="smsAftercareBtn" href="#" class="btn-gold" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;">📩 주의사항 문자 보내기</a>
       <button type="button" class="btn-secondary" onclick="window.print()">🖨️ 인쇄 / PDF</button>
       <button type="button" class="btn-secondary" onclick="resetCurrentForm()">새 동의서 작성</button>
     </div>
@@ -1143,6 +1144,10 @@ function submitForm() {
   ].map(([k, v]) => `<div class="sum-row"><span class="sum-k">${esc(k)}</span><span class="sum-v">${esc(v)}</span></div>`).join('');
 
   document.getElementById('doneSummary').innerHTML = sumHtml;
+  const digits = phone.replace(/\D/g, '');
+  const noticeText = currentTab === 'treat' ? CAT_DATA[currentCat].notice : `${shopName} ${title} 안내사항을 확인해 주셔서 감사합니다.`;
+  const smsBody = `[${shopName}] ${name}님, 오늘 방문 감사드립니다.\n\n${noticeText}`;
+  document.getElementById('smsAftercareBtn').href = `sms:${digits}?&body=${encodeURIComponent(smsBody)}`;
   document.getElementById('viewTreat').classList.add('hidden');
   document.getElementById('viewTicket').classList.add('hidden');
   document.getElementById('viewExp').classList.add('hidden');
