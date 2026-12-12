@@ -380,6 +380,48 @@
       </div>
 
       <div style="margin-top:16px;padding-top:14px;border-top:1px dashed var(--line);">
+        <div style="font-size:13.5px;font-weight:800;color:var(--ink);margin-bottom:4px;">💎 우리 샵 전용 맞춤 제작 신청 <span style="font-size:11px;background:#FEF2F2;color:#B91C1C;padding:2px 7px;border-radius:999px;margin-left:4px;">오픈 특가</span></div>
+        <p style="margin:0 0 10px;font-size:12px;color:var(--ink-sub);line-height:1.5;">월 고정비 없이 평생 소장! 우리 샵 로고·컬러·메뉴·주의사항 맞춤 반영 및 하단 워터마크 제거를 원하시면 아래에서 신청해 주세요. (손님 화면에는 보이지 않습니다)</p>
+
+        <div style="display:grid;grid-template-columns:1fr;gap:8px;margin-bottom:10px;">
+          <button type="button" class="cat-btn selected" id="ordPlanBasic" onclick="pickOrderPlan('basic')">
+            <span class="cat-name">✨ 기본 맞춤 세팅 · <span style="text-decoration:line-through;color:var(--ink-muted);font-weight:500;">150,000원</span> → <span style="color:#B91C1C;">99,000원</span></span>
+            <span class="cat-sub">샵 로고·브랜드 컬러·시술 메뉴/특약 맞춤 반영 + 워터마크 제거</span>
+          </button>
+          <button type="button" class="cat-btn" id="ordPlanPro" onclick="pickOrderPlan('pro')">
+            <span class="cat-name">🚀 프리미엄 실시간 연동 · <span style="text-decoration:line-through;color:var(--ink-muted);font-weight:500;">200,000원</span> → <span style="color:#B91C1C;">149,000원</span></span>
+            <span class="cat-sub">기본 맞춤 전체 + 고객 태블릿 ↔ 원장님 폰 실시간 DB 연동</span>
+          </button>
+        </div>
+
+        <div class="grid-2">
+          <div class="field" style="margin-bottom:8px;">
+            <label>매장명 <span class="req">*</span></label>
+            <input type="text" id="ordShop" placeholder="예: 라온뷰티 위례점">
+          </div>
+          <div class="field" style="margin-bottom:8px;">
+            <label>입금자명 (원장님 성함) <span class="req">*</span></label>
+            <input type="text" id="ordDepositor" placeholder="계좌이체 시 확인용 성함">
+          </div>
+        </div>
+        <div class="field" style="margin-bottom:8px;">
+          <label>연락처 또는 카톡 ID <span class="req">*</span></label>
+          <input type="text" id="ordContact" placeholder="010-0000-0000">
+        </div>
+        <div class="field" style="margin-bottom:8px;">
+          <label>원하시는 컬러 · 요청사항 (선택)</label>
+          <textarea id="ordNote" placeholder="예: 핑크/화이트 톤 원해요, 속눈썹+반영구 위주로 맞추고 싶어요." style="min-height:58px;"></textarea>
+        </div>
+        <button type="button" class="btn-primary" style="padding:11px 14px;font-size:13.5px;" onclick="submitCustomOrder()">오픈 특가 맞춤 제작 신청하기</button>
+
+        <div id="ordDoneBox" class="hidden" style="margin-top:10px;background:#F0FDF4;border:1px solid #BBF7D0;border-radius:12px;padding:12px 14px;">
+          <div style="font-size:13px;font-weight:800;color:#15803D;margin-bottom:4px;">✅ 맞춤 제작 신청이 접수되었습니다!</div>
+          <p style="margin:0 0 10px;font-size:12px;color:#166534;line-height:1.5;">아래 카카오톡 채널로 <strong>'맞춤 제작 신청했습니다'</strong>라고 메시지 주시면 계좌 안내 후 바로 제작 진행해 드려요.</p>
+          <a href="https://pf.kakao.com/_fxdWxob/chat" target="_blank" rel="noopener" style="display:block;text-align:center;background:#FEE500;color:#191919;font-weight:800;font-size:13px;padding:10px;border-radius:10px;text-decoration:none;">💬 뷰티더영 카톡으로 계좌 안내받기</a>
+        </div>
+      </div>
+
+      <div style="margin-top:16px;padding-top:14px;border-top:1px dashed var(--line);">
         <div style="font-size:13px;font-weight:800;color:var(--ink);margin-bottom:4px;">💬 제작자(뷰티더영 쩡원장)에게 후기 · 아이디어 보내기</div>
         <p style="margin:0 0 8px;font-size:12px;color:var(--ink-sub);">사용하시면서 좋았던 점, 추가되었으면 하는 시술 종목이나 기능이 있다면 편하게 남겨주세요. (손님 화면에는 보이지 않습니다)</p>
         <textarea id="fbMessage" placeholder="예: 왁싱 동의서 너무 잘 쓰고 있어요! 브라질리언 사후관리 문구도 이런 게 있으면 좋겠어요." style="min-height:68px;margin-bottom:8px;"></textarea>
@@ -914,6 +956,28 @@ function handleWatermarkTap() {
     document.getElementById('gearBtn').classList.remove('hidden');
     showToast('원장님 설정 버튼이 열렸습니다');
   }
+}
+
+let ordPlan = 'basic';
+function pickOrderPlan(p) {
+  ordPlan = p;
+  document.getElementById('ordPlanBasic').classList.toggle('selected', p === 'basic');
+  document.getElementById('ordPlanPro').classList.toggle('selected', p === 'pro');
+}
+
+async function submitCustomOrder() {
+  const shop = (document.getElementById('ordShop').value || '').trim();
+  const depositor = (document.getElementById('ordDepositor').value || '').trim();
+  const contact = (document.getElementById('ordContact').value || '').trim();
+  const note = (document.getElementById('ordNote').value || '').trim();
+  if (!shop || !depositor || !contact) {
+    showToast('매장명, 입금자명, 연락처를 모두 입력해 주세요');
+    return;
+  }
+  const planLabel = ordPlan === 'pro' ? '프리미엄 실시간 연동 (오픈특가 149,000원)' : '기본 맞춤 세팅 (오픈특가 99,000원)';
+  await logConsentEvent('custom_order', shop, JSON.stringify({ plan: planLabel, depositor, contact, note }));
+  document.getElementById('ordDoneBox').classList.remove('hidden');
+  showToast('맞춤 제작 신청이 접수되었습니다!');
 }
 
 async function sendOwnerFeedback() {

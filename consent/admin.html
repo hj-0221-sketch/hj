@@ -100,6 +100,11 @@
     </div>
 
     <div class="card">
+      <h2 style="margin:0 0 12px;font-size:16px;">💎 맞춤 제작 신청 · 입금 확인</h2>
+      <div id="orderList"><p class="sub">불러오는 중...</p></div>
+    </div>
+
+    <div class="card">
       <h2 style="margin:0 0 12px;font-size:16px;">💬 원장님들이 보낸 후기 · 아이디어</h2>
       <div id="fbList"><p class="sub">불러오는 중...</p></div>
     </div>
@@ -136,6 +141,33 @@ async function loadStats() {
     document.getElementById('cSubmit').textContent = rows.filter(r => r.event_type === 'submit').length;
     document.getElementById('cPng').textContent = rows.filter(r => r.event_type === 'download_png').length;
 
+    const statuses = {};
+    rows.filter(r => r.event_type === 'order_status').forEach(s => {
+      if (s.shop_name && !(s.shop_name in statuses)) statuses[s.shop_name] = s.message;
+    });
+    const orders = rows.filter(r => r.event_type === 'custom_order');
+    const ordEl = document.getElementById('orderList');
+    if (!orders.length) {
+      ordEl.innerHTML = '<p class="sub">아직 들어온 맞춤 제작 신청이 없습니다.</p>';
+    } else {
+      ordEl.innerHTML = orders.map(o => {
+        let info = {};
+        try { info = JSON.parse(o.message || '{}'); } catch (e) {}
+        const st = statuses[String(o.id)] || '입금대기';
+        const stColor = st === '제작완료' ? '#15803D' : (st === '입금확인' ? '#1D4ED8' : '#B91C1C');
+        const dt = new Date(o.created_at).toLocaleString('ko-KR');
+        return `<div class="fb-item">
+          <div class="fb-head"><span class="fb-shop">${esc(o.shop_name)} · <strong style="color:${stColor};">[${esc(st)}]</strong></span><span>${esc(dt)}</span></div>
+          <div class="fb-msg" style="font-size:13px;">• <strong>플랜:</strong> ${esc(info.plan || '-')}
+• <strong>입금자명:</strong> ${esc(info.depositor || '-')} · <strong>연락처:</strong> ${esc(info.contact || '-')}${info.note ? '\n• <strong>요청:</strong> ' + esc(info.note) : ''}</div>
+          <div style="display:flex;gap:6px;margin-top:8px;">
+            <button type="button" class="btn-sub" onclick="setOrderStatus(${o.id}, '입금확인')">입금확인</button>
+            <button type="button" class="btn-sub" onclick="setOrderStatus(${o.id}, '제작완료')">제작완료</button>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
     const fbs = rows.filter(r => r.event_type === 'feedback');
     const fbEl = document.getElementById('fbList');
     if (!fbs.length) {
@@ -152,6 +184,15 @@ async function loadStats() {
   } catch (e) {
     document.getElementById('fbList').innerHTML = '<p class="sub">불러오기 오류가 발생했습니다.</p>';
   }
+}
+
+async function setOrderStatus(orderId, status) {
+  await fetch(`${SB_URL}/rest/v1/consent_logs`, {
+    method: 'POST',
+    headers: { 'apikey': SB_KEY, 'Authorization': `Bearer ${SB_KEY}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ event_type: 'order_status', shop_name: String(orderId), message: status })
+  });
+  loadStats();
 }
 
 function esc(s) {
