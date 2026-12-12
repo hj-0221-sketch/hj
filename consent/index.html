@@ -415,9 +415,14 @@
         <button type="button" class="btn-primary" style="padding:11px 14px;font-size:13.5px;" onclick="submitCustomOrder()">오픈 특가 맞춤 제작 신청하기</button>
 
         <div id="ordDoneBox" class="hidden" style="margin-top:10px;background:#F0FDF4;border:1px solid #BBF7D0;border-radius:12px;padding:12px 14px;">
-          <div style="font-size:13px;font-weight:800;color:#15803D;margin-bottom:4px;">✅ 맞춤 제작 신청이 접수되었습니다!</div>
-          <p style="margin:0 0 10px;font-size:12px;color:#166534;line-height:1.5;">아래 카카오톡 채널로 <strong>'맞춤 제작 신청했습니다'</strong>라고 메시지 주시면 계좌 안내 후 바로 제작 진행해 드려요.</p>
-          <a href="https://pf.kakao.com/_fxdWxob/chat" target="_blank" rel="noopener" style="display:block;text-align:center;background:#FEE500;color:#191919;font-weight:800;font-size:13px;padding:10px;border-radius:10px;text-decoration:none;">💬 뷰티더영 카톡으로 계좌 안내받기</a>
+          <div style="font-size:13px;font-weight:800;color:#15803D;margin-bottom:6px;">✅ 맞춤 제작 신청이 접수되었습니다!</div>
+          <div style="background:#fff;border:1px solid #BBF7D0;border-radius:10px;padding:10px 12px;margin-bottom:10px;font-size:12.5px;color:#1C1B18;line-height:1.6;">
+            <div><strong>입금 금액:</strong> <span id="ordDoneAmt" style="color:#B91C1C;font-weight:800;">99,000원</span></div>
+            <div><strong>입금 계좌:</strong> 카카오뱅크 <strong>3333-34-8970179</strong> (김현정)</div>
+            <button type="button" class="btn-secondary" style="margin-top:6px;padding:5px 10px;font-size:11.5px;" onclick="copyBankAcct()">📋 계좌번호 복사</button>
+          </div>
+          <p style="margin:0 0 10px;font-size:12px;color:#166534;line-height:1.5;">입금 후 아래 카카오톡 채널로 <strong>'맞춤 제작 입금했습니다'</strong>라고 톡 주시면 확인 후 바로 제작 진행해 드려요.</p>
+          <a href="https://pf.kakao.com/_fxdWxob/chat" target="_blank" rel="noopener" style="display:block;text-align:center;background:#FEE500;color:#191919;font-weight:800;font-size:13px;padding:10px;border-radius:10px;text-decoration:none;">💬 뷰티더영 카톡으로 입금 확인하기</a>
         </div>
       </div>
 
@@ -976,8 +981,18 @@ async function submitCustomOrder() {
   }
   const planLabel = ordPlan === 'pro' ? '프리미엄 실시간 연동 (오픈특가 149,000원)' : '기본 맞춤 세팅 (오픈특가 99,000원)';
   await logConsentEvent('custom_order', shop, JSON.stringify({ plan: planLabel, depositor, contact, note }));
+  document.getElementById('ordDoneAmt').textContent = ordPlan === 'pro' ? '149,000원' : '99,000원';
   document.getElementById('ordDoneBox').classList.remove('hidden');
   showToast('맞춤 제작 신청이 접수되었습니다!');
+}
+
+function copyBankAcct() {
+  const txt = '3333348970179';
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(() => showToast('계좌번호가 복사되었습니다!'));
+  } else {
+    showToast('3333-34-8970179 카카오뱅크 김현정');
+  }
 }
 
 async function sendOwnerFeedback() {
