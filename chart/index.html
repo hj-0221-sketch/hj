@@ -1,0 +1,2506 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>뷰티더영 고객 상담·관리 차트</title>
+<style>
+  :root {
+    --bg: #FAF8F4;
+    --surface: #FFFFFF;
+    --surface-sub: #F4F1EA;
+    --ink: #141413;
+    --ink-sub: #5A5852;
+    --ink-muted: #8C887E;
+    --border: #E6E1D6;
+    --yellow: #F5C518;
+    --yellow-soft: #FFF7D6;
+    --yellow-deep: #9A7400;
+    --danger: #C93B3B;
+    --danger-soft: #FDF0F0;
+    --ok: #1E7A4C;
+    --ok-soft: #EAF6EF;
+    --kakao: #FEE500;
+    --shadow: 0 4px 16px rgba(20, 20, 19, 0.06);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #161614;
+      --surface: #21211E;
+      --surface-sub: #2B2A26;
+      --ink: #F5F3EE;
+      --ink-sub: #C8C4BA;
+      --ink-muted: #8E8A80;
+      --border: #363530;
+      --yellow: #F5C518;
+      --yellow-soft: rgba(245, 197, 24, 0.14);
+      --yellow-deep: #FFD94D;
+      --danger: #F06A6A;
+      --danger-soft: rgba(240, 106, 106, 0.14);
+      --ok: #4AC282;
+      --ok-soft: rgba(74, 194, 130, 0.14);
+      --shadow: 0 4px 16px rgba(0, 0, 0, 0.28);
+    }
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 15px;
+    line-height: 1.5;
+    overflow-x: hidden;
+  }
+
+  .app {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 16px 16px calc(122px + env(safe-area-inset-bottom));
+  }
+
+  /* Header */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 16px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .brand-badge {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--yellow);
+    color: #141413;
+    display: grid;
+    place-items: center;
+    font-family: 'Hahmlet', serif;
+    font-weight: 700;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+
+  .brand-text h1 {
+    margin: 0;
+    font-family: 'Hahmlet', serif;
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  .brand-text p {
+    margin: 0;
+    font-size: 11px;
+    color: var(--ink-muted);
+    letter-spacing: 0.04em;
+  }
+
+  .mode-tabs {
+    display: flex;
+    background: var(--surface-sub);
+    padding: 4px;
+    border-radius: 12px;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+
+  .mode-btn {
+    border: 0;
+    background: transparent;
+    color: var(--ink-sub);
+    padding: 7px 12px;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+  }
+
+  .mode-btn.active {
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+  }
+
+  .count-pill {
+    background: var(--yellow);
+    color: #141413;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 999px;
+  }
+
+  .section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 18px 16px;
+    margin-bottom: 14px;
+    box-shadow: var(--shadow);
+  }
+
+  .step-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--yellow-deep);
+    letter-spacing: 0.06em;
+  }
+
+  .step-title {
+    margin: 2px 0 0;
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  .step-sub {
+    margin: 4px 0 14px;
+    font-size: 13px;
+    color: var(--ink-sub);
+  }
+
+  .group-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink-sub);
+    margin: 16px 0 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .group-title:first-of-type { margin-top: 4px; }
+
+  .rec-suggest-box {
+    margin-top: 12px;
+    padding: 13px 14px;
+    border-radius: 14px;
+    background: var(--yellow-soft);
+    border: 1.5px solid var(--yellow);
+  }
+
+  .rec-suggest-title {
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--yellow-deep);
+    margin-bottom: 8px;
+  }
+
+  .rec-suggest-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 0;
+    border-top: 1px dashed var(--border);
+  }
+
+  .rec-suggest-item:first-of-type { border-top: 0; padding-top: 2px; }
+
+  .rec-apply-btn {
+    border: 0;
+    background: var(--yellow);
+    color: #141413;
+    font-size: 12px;
+    font-weight: 800;
+    padding: 7px 11px;
+    border-radius: 9px;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .service-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  @media (min-width: 600px) {
+    .service-grid.two-col { grid-template-columns: 1fr 1fr; }
+  }
+
+  .service-card {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 13px 14px;
+    border-radius: 14px;
+    border: 1.5px solid var(--border);
+    background: var(--surface);
+    cursor: pointer;
+    text-align: left;
+  }
+
+  .service-card.selected {
+    border-color: var(--yellow);
+    background: var(--yellow-soft);
+  }
+
+  .service-left {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    min-width: 0;
+    flex: 1;
+  }
+
+  .check-box {
+    width: 20px;
+    height: 20px;
+    border-radius: 6px;
+    border: 1.5px solid var(--ink-muted);
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    margin-top: 2px;
+    background: var(--surface);
+    font-size: 12px;
+    font-weight: 800;
+    color: #141413;
+  }
+
+  .service-card.selected .check-box,
+  .consent-item.checked .check-box {
+    background: var(--yellow);
+    border-color: var(--yellow);
+  }
+
+  .service-name {
+    font-size: 14.5px;
+    font-weight: 700;
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .badge {
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 6px;
+    background: var(--surface-sub);
+    color: var(--ink-sub);
+  }
+
+  .badge.hot { background: var(--yellow); color: #141413; }
+  .badge.ok { background: var(--ok-soft); color: var(--ok); }
+  .badge.warn { background: var(--danger-soft); color: var(--danger); }
+
+  .service-desc {
+    margin: 3px 0 0;
+    font-size: 12.5px;
+    color: var(--ink-sub);
+    line-height: 1.4;
+  }
+
+  .service-price { text-align: right; flex-shrink: 0; }
+
+  .price-now {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+
+  .price-orig {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--ink-muted);
+    text-decoration: line-through;
+  }
+
+  .curl-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .curl-card {
+    border: 1.5px solid var(--border);
+    background: var(--surface);
+    border-radius: 14px;
+    padding: 12px;
+    text-align: left;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .curl-card.selected {
+    border-color: var(--yellow);
+    background: var(--yellow-soft);
+  }
+
+  .curl-top { display: flex; align-items: center; justify-content: space-between; }
+  .curl-name { font-size: 14px; font-weight: 700; color: var(--ink); }
+  .curl-desc { font-size: 12px; color: var(--ink-sub); line-height: 1.35; }
+
+  .chip-row { display: flex; flex-wrap: wrap; gap: 8px; }
+
+  .chip {
+    border: 1.5px solid var(--border);
+    background: var(--surface);
+    color: var(--ink);
+    border-radius: 999px;
+    padding: 8px 14px;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .chip.selected {
+    border-color: var(--yellow);
+    background: var(--yellow-soft);
+    color: var(--ink);
+  }
+
+  .field { margin-top: 14px; }
+
+  .field label {
+    display: block;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink-sub);
+    margin-bottom: 6px;
+  }
+
+  .req { color: var(--danger); }
+
+  input[type="text"],
+  input[type="tel"],
+  input[type="search"],
+  input[type="password"],
+  textarea {
+    width: 100%;
+    border: 1.5px solid var(--border);
+    background: var(--bg);
+    color: var(--ink);
+    border-radius: 12px;
+    padding: 11px 13px;
+    font-family: inherit;
+    font-size: 15px;
+    outline: none;
+  }
+
+  input:focus, textarea:focus { border-color: var(--yellow); }
+
+  .car-box {
+    margin-top: 10px;
+    padding: 12px;
+    border-radius: 12px;
+    background: var(--surface-sub);
+    display: none;
+  }
+
+  .car-box.show { display: block; }
+
+  .car-input {
+    font-family: 'JetBrains Mono', monospace !important;
+    font-size: 18px !important;
+    font-weight: 700;
+    letter-spacing: 0.25em;
+    text-align: center;
+    max-width: 180px;
+  }
+
+  .consent-card {
+    background: var(--surface-sub);
+    border-radius: 14px;
+    padding: 12px;
+    margin-top: 12px;
+  }
+
+  .consent-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 8px 4px;
+    cursor: pointer;
+    text-align: left;
+    border: 0;
+    background: transparent;
+    width: 100%;
+    color: var(--ink);
+  }
+
+  .consent-title { font-size: 13.5px; font-weight: 700; }
+  .consent-detail { font-size: 11.5px; color: var(--ink-sub); margin-top: 3px; line-height: 1.45; }
+
+  /* Signature Pad */
+  .sig-wrap {
+    margin-top: 12px;
+    border-top: 1px solid var(--border);
+    padding-top: 12px;
+  }
+
+  .sig-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--ink-sub);
+  }
+
+  .sig-canvas {
+    width: 100%;
+    height: 110px;
+    background: var(--surface);
+    border: 1.5px dashed var(--border);
+    border-radius: 12px;
+    touch-action: none;
+    display: block;
+    cursor: crosshair;
+  }
+
+  /* Photo Upload */
+  .photo-pair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 10px;
+  }
+
+  .photo-slot {
+    border: 1.5px dashed var(--border);
+    border-radius: 12px;
+    background: var(--surface-sub);
+    padding: 10px;
+    text-align: center;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    min-height: 110px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+  }
+
+  .photo-slot img {
+    width: 100%;
+    height: 110px;
+    object-fit: cover;
+    border-radius: 8px;
+    display: block;
+  }
+
+  .photo-slot input { display: none; }
+  .photo-tag { font-size: 11.5px; font-weight: 700; color: var(--ink-sub); }
+
+  /* Owner Chart Inputs */
+  .chart-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 10px;
+    padding: 10px;
+    border-radius: 12px;
+    background: var(--surface-sub);
+  }
+
+  .chart-cell label {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--ink-muted);
+    margin-bottom: 4px;
+  }
+
+  .chart-cell input {
+    padding: 7px 9px;
+    font-size: 13px;
+    border-radius: 8px;
+  }
+
+  .chart-cell.full { grid-column: 1 / -1; }
+
+  /* Sticky Footer */
+  .sticky-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+    z-index: 50;
+    box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.08);
+  }
+
+  .sticky-inner {
+    max-width: 800px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .est-label { font-size: 11.5px; color: var(--ink-muted); }
+
+  .est-price {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 19px;
+    font-weight: 800;
+    color: var(--ink);
+  }
+
+  .est-note { font-size: 11.5px; color: var(--yellow-deep); font-weight: 600; }
+
+  .submit-btn {
+    border: 0;
+    background: var(--yellow);
+    color: #141413;
+    font-size: 15px;
+    font-weight: 800;
+    padding: 13px 20px;
+    border-radius: 13px;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .hidden { display: none !important; }
+
+  .done-hero { text-align: center; padding: 24px 16px; }
+
+  .done-icon {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: var(--yellow);
+    color: #141413;
+    display: grid;
+    place-items: center;
+    font-size: 26px;
+    font-weight: 800;
+    margin: 0 auto 12px;
+  }
+
+  .summary-box {
+    background: var(--surface-sub);
+    border-radius: 14px;
+    padding: 12px 14px;
+    text-align: left;
+    margin: 14px 0;
+  }
+
+  .sum-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 6px 0;
+    border-bottom: 1px dashed var(--border);
+    font-size: 13px;
+  }
+
+  .sum-row:last-child { border-bottom: 0; }
+  .sum-k { color: var(--ink-muted); flex-shrink: 0; }
+  .sum-v { font-weight: 700; text-align: right; word-break: keep-all; }
+
+  .btn-row { display: flex; gap: 8px; margin-top: 14px; }
+
+  .btn-secondary {
+    flex: 1;
+    border: 1.5px solid var(--border);
+    background: var(--surface);
+    color: var(--ink);
+    padding: 12px;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .btn-primary {
+    flex: 1;
+    border: 0;
+    background: var(--yellow);
+    color: #141413;
+    padding: 12px;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .kakao-cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+    margin-top: 10px;
+    padding: 12px;
+    border-radius: 12px;
+    background: var(--kakao);
+    color: #191919;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 800;
+  }
+
+  .owner-toolbar { display: grid; gap: 10px; margin-bottom: 14px; }
+
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+
+  @media (max-width: 560px) {
+    .stats-row { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  .stat-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 12px;
+  }
+
+  .stat-k { font-size: 11px; color: var(--ink-muted); }
+
+  .stat-v {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 15px;
+    font-weight: 800;
+    margin-top: 2px;
+  }
+
+  .record-card {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 16px;
+    padding: 15px;
+    margin-bottom: 12px;
+    box-shadow: var(--shadow);
+  }
+
+  .record-card.unread { border-color: var(--yellow); }
+
+  .rec-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+
+  .rec-name { font-size: 16px; font-weight: 800; }
+  .rec-meta { font-size: 12px; color: var(--ink-muted); margin-top: 2px; }
+
+  .rec-price {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--yellow-deep);
+    text-align: right;
+  }
+
+  .status-pill {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    margin-left: 4px;
+  }
+
+  .status-pill.wait { background: var(--yellow-soft); color: var(--yellow-deep); }
+  .status-pill.done { background: var(--ok-soft); color: var(--ok); }
+
+  .alert-tag {
+    display: inline-block;
+    background: var(--danger-soft);
+    color: var(--danger);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 6px;
+    margin-top: 4px;
+  }
+
+  .msg-tools { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+
+  .msg-btn {
+    border: 1px solid var(--border);
+    background: var(--surface-sub);
+    color: var(--ink);
+    padding: 6px 10px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .msg-btn.kakao { background: var(--kakao); color: #191919; border-color: #E5CE00; }
+
+  .rec-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+  }
+
+  .rec-btn {
+    border: 1px solid var(--border);
+    background: var(--surface-sub);
+    color: var(--ink);
+    padding: 7px 12px;
+    border-radius: 9px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .rec-btn.del { color: var(--danger); }
+
+  .empty-box {
+    text-align: center;
+    padding: 36px 20px;
+    color: var(--ink-muted);
+    background: var(--surface);
+    border: 1px dashed var(--border);
+    border-radius: 16px;
+  }
+
+  .error-banner {
+    background: var(--danger-soft);
+    color: var(--danger);
+    padding: 10px 13px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 12px;
+    display: none;
+  }
+
+  .error-banner.show { display: block; }
+
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(84px + env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    background: #141413;
+    color: #FFFFFF;
+    padding: 9px 16px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+    z-index: 99;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+  }
+
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">B</div>
+      <div class="brand-text">
+        <h1>뷰티더영 위례본점</h1>
+        <p>1:1 맞춤 상담 · 전자차트 · SINCE 2019</p>
+      </div>
+    </div>
+    <div class="mode-tabs">
+      <button type="button" class="mode-btn active" id="tabClient" onclick="switchMode('client')">손님</button>
+      <button type="button" class="mode-btn" id="tabTicket" onclick="switchMode('ticket')">티켓팅 동의서</button>
+      <button type="button" class="mode-btn" id="tabOwner" onclick="switchMode('owner')">
+        원장님 <span class="count-pill" id="ownerCount">0</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- CLIENT FORM VIEW -->
+  <div id="clientView">
+    <div class="error-banner" id="formError"></div>
+
+    <!-- VISIT KIND SPLIT -->
+    <section class="section" style="padding:14px 16px;">
+      <div class="step-label">VISIT TYPE</div>
+      <h2 class="step-title" style="margin-bottom:10px;">뷰티더영 방문이 처음이신가요?</h2>
+      <div class="chip-row" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <button type="button" class="chip selected" id="visitFirstBtn" style="padding:12px 10px;font-size:14px;font-weight:800;" onclick="setVisitKind('first')">✨ 첫방문 (신규)</button>
+        <button type="button" class="chip" id="visitRevisitBtn" style="padding:12px 10px;font-size:14px;font-weight:800;" onclick="setVisitKind('revisit')">💛 재방문 (기존·티켓팅)</button>
+      </div>
+      <div id="visitKindHint" class="summary-box" style="margin:10px 0 0;padding:10px 12px;font-size:12.5px;color:var(--ink-sub);">
+        🎉 <strong>신규 고객 첫방문 이벤트 50,000원</strong> 혜택을 바로 선택하실 수 있어요!
+      </div>
+    </section>
+
+    <!-- LASH CHECK -->
+    <section class="section">
+      <div class="step-label">LASH CHECK</div>
+      <h2 class="step-title" id="lashCheckTitle">현재 속눈썹 상태를 체크해 주세요</h2>
+      <p class="step-sub">해당되는 항목을 누르시면 내 눈매·모질에 딱 맞는 시술을 추천해 드려요.</p>
+      <div class="chip-row" id="lashCondChips"></div>
+      <div id="lashRecommendBox" class="rec-suggest-box hidden"></div>
+    </section>
+
+    <!-- STEP 1 -->
+    <section class="section">
+      <div class="step-label">STEP 01</div>
+      <h2 class="step-title" id="step1Title">오늘 받으실 시술을 확인해 주세요</h2>
+      <p class="step-sub" id="step1Sub">첫방문 이벤트 50,000원 또는 네이버 예약과 동일한 시술을 선택해 주세요.</p>
+
+      <!-- 첫방문 전용 이벤트 빠른 선택 -->
+      <div id="firstVisitBox" style="margin-bottom:12px;">
+        <div class="service-grid" id="firstEventService"></div>
+      </div>
+
+      <!-- 재방문 전용 티켓팅 빠른 선택 -->
+      <div id="revisitTicketBox" class="hidden" style="margin-bottom:12px;">
+        <button type="button" class="service-card" id="ticketQuickCard" onclick="toggleTicketQuick()" style="width:100%;">
+          <div class="service-left">
+            <div class="check-box" id="ticketQuickChk"></div>
+            <div>
+              <div class="service-name">🎁 티켓팅 고객 (기존 회차권 1회 차감) <span class="badge ok">회원</span></div>
+              <div class="service-desc">보유하신 회차권에서 1회 차감 진행 + 아래 추가 시술 선택 가능</div>
+            </div>
+          </div>
+          <div class="service-price"><div class="price-now" style="font-size:12.5px;color:var(--yellow-deep);">티켓 차감</div></div>
+        </button>
+      </div>
+
+      <div class="chip-row" style="margin-bottom:14px;">
+        <button type="button" class="chip selected" id="modeBooked" onclick="setBookingMode('booked')">✓ 네이버 예약과 동일</button>
+        <button type="button" class="chip" id="modePick" onclick="setBookingMode('pick')">직접 시술 고르기 / 변경</button>
+      </div>
+
+      <div id="bookedHint" class="summary-box" style="margin:0 0 12px;font-size:13px;color:var(--ink-sub);">
+        네이버 예약하신 시술 그대로 진행할게요! 아래에서 <strong>추가 시술 항목</strong>이 필요하시면 골라 주세요. (없으면 바로 STEP 02로 넘어가시면 됩니다.)
+      </div>
+
+      <div id="mainServicesWrap" class="hidden">
+        <div class="group-title">속눈썹펌 대표 시술</div>
+        <div class="service-grid" id="mainServices"></div>
+      </div>
+
+      <div class="group-title">추가 시술 항목 <span style="font-weight:500;font-size:12px;">(선택 · 케어 추가)</span></div>
+      <div class="service-grid two-col" id="addonServices"></div>
+
+      <div class="group-title">반영구 시술 상담 <span style="font-weight:500;font-size:12px;">(상담 후 가격 안내)</span></div>
+      <div class="service-grid two-col" id="semiServices"></div>
+    </section>
+
+    <!-- STEP 2 -->
+    <section class="section">
+      <div class="step-label">STEP 02</div>
+      <h2 class="step-title">원하는 컬 디자인을 골라 주세요</h2>
+      <div class="curl-grid" id="curlGrid" style="margin-top:12px;"></div>
+    </section>
+
+    <!-- STEP 3 -->
+    <section class="section">
+      <div class="step-label">STEP 03</div>
+      <h2 class="step-title">시술 전 안전 &amp; 눈 상태 체크</h2>
+
+      <div class="group-title">아래 해당되는 항목이 있나요? <span style="font-weight:500;font-size:12px;">(중복 선택)</span></div>
+      <div class="chip-row" id="safetyChips"></div>
+
+      <div class="group-title">평소 눈과 눈 주위 피부는 어떠신가요? <span style="font-weight:500;font-size:12px;">(중복 선택)</span></div>
+      <div class="chip-row" id="eyeSkinChips"></div>
+
+      <div class="group-title">내 눈매 타입 <span style="font-weight:500;font-size:12px;">(선택)</span></div>
+      <div class="chip-row" id="eyelidChips"></div>
+
+      <div class="group-title">마지막 속눈썹펌 시술은 언제였나요?</div>
+      <div class="chip-row" id="lastPermChips"></div>
+
+      <div id="pastPermBox" class="hidden">
+        <div class="group-title">이전 속눈썹 펌은 어떠셨나요? <span style="font-weight:500;font-size:12px;">(중복 선택)</span></div>
+        <div class="chip-row" id="pastPermChips"></div>
+      </div>
+
+      <div class="group-title">속눈썹 영양제 사용 여부 <span style="font-weight:500;font-size:12px;">(보습·탄력 케어용)</span></div>
+      <div class="chip-row" id="nutrientChips"></div>
+
+      <div class="group-title">속눈썹 생장제 사용 여부 <span style="font-weight:500;font-size:12px;">(길이·굵기 촉진용)</span></div>
+      <div class="chip-row" id="growthChips"></div>
+
+      <div class="group-title">눈 시림 · 알러지 경험이 있으신가요?</div>
+      <div class="chip-row" id="allergyChips"></div>
+      <div class="field hidden" id="allergyDetailBox">
+        <label>어떤 증상이나 알러지인지 간단히 적어 주세요</label>
+        <input type="text" id="allergyDetail" placeholder="예: 펌 후 눈이 따가웠어요 / 테이프 알러지">
+      </div>
+
+      <div class="group-title">콘택트렌즈 착용 여부</div>
+      <div class="chip-row" id="lensChips"></div>
+      <div id="lensHint" class="summary-box hidden" style="margin:8px 0 0;padding:12px;">
+        <div style="font-size:12.5px;font-weight:700;color:var(--ink-sub);margin-bottom:8px;">시술 시 렌즈를 어떻게 진행할까요?</div>
+        <div class="chip-row" id="lensPlanChips"></div>
+        <div id="lensKeepWarn" class="hidden" style="margin-top:8px;font-size:12px;color:var(--danger);font-weight:600;">
+          ⚠ 착용 상태로 시술 시 건조감·시림이 있을 수 있으며, 불편하시면 시술 중 말씀해 주세요.
+        </div>
+      </div>
+
+      <div class="group-title">라크리움 주차권이 필요하신가요? (1시간 무료)</div>
+      <div class="chip-row" id="parkingChips"></div>
+      <div class="car-box" id="carBox">
+        <label style="display:block;font-size:13px;font-weight:700;margin-bottom:6px;">차량번호 뒤 4자리를 적어 주세요</label>
+        <input type="tel" maxlength="4" class="car-input" id="carNumber" placeholder="1234" inputmode="numeric">
+      </div>
+    </section>
+
+    <!-- STEP 4 -->
+    <section class="section">
+      <div class="step-label">STEP 04</div>
+      <h2 class="step-title">고객님 정보 · 주의사항 및 시술동의서</h2>
+
+      <div class="group-title" style="margin-top:4px;">회원 구분</div>
+      <div class="chip-row" id="memberTypeChips"></div>
+
+      <div class="group-title">방문 경로</div>
+      <div class="chip-row" id="visitRouteChips"></div>
+      <div class="field hidden" id="referrerBox" style="margin-top:8px;">
+        <label>소개해 주신 분 성함 <span style="font-weight:500;color:var(--ink-muted);">(선택)</span></label>
+        <input type="text" id="referrerName" placeholder="예: 김OO 님 소개">
+      </div>
+
+      <div class="field" style="margin-top:12px;">
+        <label>성함 <span class="req">*</span></label>
+        <input type="text" id="custName" placeholder="성함을 입력해 주세요">
+      </div>
+
+      <div class="field">
+        <label>전화번호 <span class="req">*</span></label>
+        <input type="tel" id="custPhone" placeholder="010-0000-0000" inputmode="tel">
+      </div>
+
+      <div class="field">
+        <label>생년월일 6자리 <span style="font-weight:500;color:var(--ink-muted);">(선택 · 생일 혜택 안내용)</span></label>
+        <input type="tel" maxlength="6" id="custBirth" placeholder="예: 900221" inputmode="numeric">
+      </div>
+
+      <div class="field">
+        <label>원장님께 전하고 싶은 말 <span style="font-weight:500;color:var(--ink-muted);">(선택)</span></label>
+        <textarea id="custMemo" rows="2" placeholder="예: 왼쪽 속눈썹이 더 잘 풀려요 / 자연스럽게 해주세요"></textarea>
+      </div>
+
+      <div class="summary-box" style="margin:14px 0;padding:12px 14px;border:1px solid #FDE047;background:#FEFCE8;">
+        <div style="font-size:13px;font-weight:800;color:#854D0E;margin-bottom:6px;">✓ 시술 후 주의사항 안내 (평균 유지 3~8주)</div>
+        <div style="font-size:12px;color:#713F12;line-height:1.55;">
+          • 당일 세안은 최소 4시간 이후, 미온수로 해주세요.<br>
+          • 3일간 사우나 및 목욕탕, 수영장은 삼가주세요.<br>
+          • 엎드려 자거나 눈을 비비는 행동은 자제해주세요.<br>
+          • 당일 마스카라·아이메이크업은 가능하나, 뷰러 사용은 자제해주세요.<br>
+          • 시술 후 속눈썹이 자라면서 컬 흐트러짐과 꺾임이 보일 수 있습니다.<br>
+          • 영양제를 사용하면 건강한 속눈썹과 컬을 더 예쁘게 오래 유지할 수 있어요.
+        </div>
+      </div>
+
+      <div class="consent-card">
+        <button type="button" class="consent-item" id="btnConsentPrivacy" onclick="toggleConsent('privacy')">
+          <div class="check-box" id="chkPrivacy"></div>
+          <div>
+            <div class="consent-title">[필수] 시술 안내·특이체질 및 개인정보 수집·활용 동의 <span class="req">*</span></div>
+            <div class="consent-detail">
+              본인은 본 샵에서 제공하는 서비스로부터 본인이 알지 못하는 특이체질 반응, 관리 부주의로 인해 발생할 수 있는 알러지 및 후유증에 대한 설명을 충분히 듣고 이해하였으며, 관리사로부터 속눈썹 펌에 대해 충분히 상담하여 시술에 동의합니다.<br>
+              수집 항목: 성함, 연락처, 생년월일(선택), 차량번호(주차 시), 상담·시술 내역 (보유 기간: 법령 기준 준수)
+            </div>
+          </div>
+        </button>
+
+        <button type="button" class="consent-item" id="btnConsentPhoto" onclick="toggleConsent('photo')" style="border-top:1px solid var(--border);margin-top:6px;padding-top:10px;">
+          <div class="check-box" id="chkPhoto"></div>
+          <div>
+            <div class="consent-title">[선택] 시술 전·후 눈매 사진 촬영본 SNS 게시 및 활용 동의</div>
+            <div class="consent-detail">
+              눈매만 촬영(얼굴 전체 미노출)하여 시술 이력 확인, 비포·애프터 안내 및 SNS 게시에 활용하는 데 동의합니다.
+            </div>
+          </div>
+        </button>
+
+        <button type="button" class="consent-item" id="btnConsentMarketing" onclick="toggleConsent('marketing')" style="border-top:1px solid var(--border);margin-top:6px;padding-top:10px;">
+          <div class="check-box" id="chkMarketing"></div>
+          <div>
+            <div class="consent-title">[선택] 재방문 시기(6~8주) 및 할인 소식 안내 동의</div>
+            <div class="consent-detail">
+              시술 후 유지력 케어 안내, 재방문 권장 시기 및 월간 특가 소식을 받아보는 데 동의합니다.
+            </div>
+          </div>
+        </button>
+
+        <button type="button" class="consent-item" id="btnConsentReview" onclick="toggleConsent('review')" style="border-top:1px solid var(--border);margin-top:6px;padding-top:10px;">
+          <div class="check-box" id="chkReview"></div>
+          <div>
+            <div class="consent-title">[첫방문·이벤트 필수] 네이버 리뷰 작성 조건 동의</div>
+            <div class="consent-detail">
+              첫방문 이벤트·특가 혜택 적용 시 시술 후 네이버 리뷰 작성이 필수 조건임을 확인하고 동의합니다. (이벤트 미해당 고객은 선택)
+            </div>
+          </div>
+        </button>
+
+        <div class="sig-wrap">
+          <div class="sig-head">
+            <span>고객 서명 <span style="font-weight:500;color:var(--ink-muted);">(손가락으로 서명해 주세요 · 선택)</span></span>
+            <button type="button" class="rec-btn" style="padding:3px 9px;font-size:11.5px;" onclick="clearSig()">지우기</button>
+          </div>
+          <canvas id="sigCanvas" class="sig-canvas"></canvas>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- COMPLETE VIEW -->
+  <div id="doneView" class="hidden">
+    <section class="section done-hero">
+      <div class="done-icon">✓</div>
+      <h2 style="margin:0 0 6px;font-size:20px;">상담 차트 작성이 완료되었습니다!</h2>
+      <p style="margin:0;color:var(--ink-sub);font-size:14px;">잠시만 기다려 주시면 원장님이 확인 후 맞춤 시술을 도와드릴게요.</p>
+
+      <div class="summary-box" id="doneSummary"></div>
+
+      <a class="kakao-cta" href="https://pf.kakao.com/_fxdWxob/chat" target="_blank" rel="noopener">
+        💬 뷰티더영 카톡 1:1 상담 바로가기
+      </a>
+
+      <div class="btn-row">
+        <button type="button" class="btn-secondary" onclick="resetForm()">처음으로</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- TICKET CONSENT VIEW -->
+  <div id="ticketView" class="hidden">
+    <div class="error-banner" id="ticketError"></div>
+
+    <section class="section" id="ticketFormBox">
+      <div class="step-label">TICKETING AGREEMENT</div>
+      <h2 class="step-title">뷰티더영 티켓팅 이용 안내 및 동의서</h2>
+      <p class="step-sub">뷰티더영 위례본점 티켓팅을 이용해 주셔서 진심으로 감사드립니다. 원활한 예약 관리와 혜택을 위해 아래 안내 사항을 확인해 주세요.</p>
+
+      <div class="group-title">구매하시는 티켓팅 권종을 선택해 주세요 <span class="req">*</span></div>
+      <div class="service-grid" style="margin-bottom:14px;">
+        <button type="button" class="service-card selected" id="tkOpt3" onclick="pickTicketPlan('3')">
+          <div class="service-left">
+            <div class="check-box" id="tkChk3">✓</div>
+            <div>
+              <div class="service-name">🎫 속눈썹펌 티켓팅 3회권</div>
+              <div class="service-desc">유효기간: 구매일로부터 <strong>6개월</strong> · 가족/지인 함께 사용 가능</div>
+            </div>
+          </div>
+          <div class="service-price"><div class="price-now">165,000원</div></div>
+        </button>
+
+        <button type="button" class="service-card" id="tkOpt5" onclick="pickTicketPlan('5')">
+          <div class="service-left">
+            <div class="check-box" id="tkChk5"></div>
+            <div>
+              <div class="service-name">💎 속눈썹펌 티켓팅 5회권</div>
+              <div class="service-desc">유효기간: 구매일로부터 <strong>1년</strong> · 가족/지인 함께 사용 가능</div>
+            </div>
+          </div>
+          <div class="service-price"><div class="price-now">275,000원</div></div>
+        </button>
+
+        <button type="button" class="service-card" id="tkOpt10" onclick="pickTicketPlan('10')">
+          <div class="service-left">
+            <div class="check-box" id="tkChk10"></div>
+            <div>
+              <div class="service-name">👑 속눈썹펌 티켓팅 10회권 <span class="badge hot">VIP</span></div>
+              <div class="service-desc">유효기간: 구매일로부터 <strong>15개월</strong> · <strong>틴팅 5회 + 수분 5회 무료 업그레이드 포함</strong> · 가족/지인 공용</div>
+            </div>
+          </div>
+          <div class="service-price"><div class="price-now">550,000원</div></div>
+        </button>
+      </div>
+
+      <div class="summary-box" style="margin:0 0 14px;padding:14px;border:1px solid #FDE047;background:#FEFCE8;">
+        <div style="font-size:13.5px;font-weight:800;color:#854D0E;margin-bottom:8px;">💛 티켓팅 이용 정중 안내</div>
+        <div style="font-size:12.5px;color:#713F12;line-height:1.65;">
+          <strong>1. 유효기간 및 혜택 안내</strong><br>
+          • 3회권은 구매일로부터 <strong>6개월</strong>, 5회권은 <strong>1년</strong>, 10회권은 <strong>15개월</strong> 동안 사용하실 수 있으며, 유효기간 경과 시 잔여 회차는 자동 소멸됩니다.<br>
+          • 10회권 구매 시 <strong>틴팅 5회 + 수분 5회 무료 업그레이드 시술</strong>이 포함됩니다.<br><br>
+          <strong>2. 예약금 및 현장 환불 안내</strong><br>
+          • 노쇼 방지와 소중한 예약 시간 보호를 위해 예약 시 <strong>예약금 1,000원</strong>을 받고 있으며, 정상 방문해 주시면 <strong>현장에서 전액 환불</strong>해 드립니다.<br><br>
+          <strong>3. 당일 취소·변경 및 노쇼 규정</strong><br>
+          • <strong>당일 예약 취소 및 변경, 노쇼(No-Show) 시에는 부득이하게 티켓팅 1회가 차감</strong>되는 점 너그러이 양해 부탁드립니다. (변경은 최소 하루 전까지 부탁드려요.)<br><br>
+          <strong>4. 가족 · 지인 공동 사용 가능</strong><br>
+          • 구매하신 티켓팅은 <strong>가족 및 지인분과 함께 사용 가능</strong>합니다. (함께 또는 대신 방문하실 경우 예약자 성함을 말씀해 주세요.)
+        </div>
+      </div>
+
+      <div class="field">
+        <label>구매 고객 성함 <span class="req">*</span></label>
+        <input type="text" id="tkName" placeholder="성함을 입력해 주세요">
+      </div>
+      <div class="field">
+        <label>연락처 <span class="req">*</span></label>
+        <input type="tel" id="tkPhone" placeholder="010-0000-0000" inputmode="tel">
+      </div>
+
+      <div class="consent-card" style="margin-top:14px;">
+        <button type="button" class="consent-item" id="btnTkConsent" onclick="toggleTkConsent()">
+          <div class="check-box" id="chkTkConsent"></div>
+          <div>
+            <div class="consent-title">[필수] 티켓팅 유효기간·예약금(1천원 현장환불)·당일취소/노쇼 1회 차감 규정을 충분히 확인하였으며 이에 동의합니다. <span class="req">*</span></div>
+          </div>
+        </button>
+
+        <div class="sig-wrap">
+          <div class="sig-head">
+            <span>고객 서명 <span style="font-weight:500;color:var(--ink-muted);">(손가락으로 서명해 주세요)</span></span>
+            <button type="button" class="rec-btn" style="padding:3px 9px;font-size:11.5px;" onclick="clearTkSig()">지우기</button>
+          </div>
+          <canvas id="tkSigCanvas" class="sig-canvas"></canvas>
+        </div>
+      </div>
+
+      <div class="btn-row" style="margin-top:14px;">
+        <button type="button" class="btn-primary" onclick="submitTicketConsent()">티켓팅 동의서 제출하기</button>
+      </div>
+    </section>
+
+    <section class="section done-hero hidden" id="ticketDoneBox">
+      <div class="done-icon">✓</div>
+      <h2 style="margin:0 0 6px;font-size:20px;">티켓팅 동의서가 완료되었습니다!</h2>
+      <p style="margin:0;color:var(--ink-sub);font-size:14px;">감사합니다. 소중하게 관리해 드릴게요.</p>
+      <div class="summary-box" id="ticketDoneSummary"></div>
+      <div class="btn-row">
+        <button type="button" class="btn-secondary" onclick="resetTicketForm()">새 동의서 작성</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- OWNER PIN LOCK VIEW -->
+  <div id="ownerLockView" class="hidden">
+    <section class="section" style="text-align:center;padding:28px 18px;">
+      <div style="font-size:28px;margin-bottom:8px;">🔒</div>
+      <h2 style="margin:0 0 6px;font-size:18px;">원장님 전용 관리 화면</h2>
+      <p style="margin:0 0 16px;font-size:13px;color:var(--ink-sub);">다른 고객님의 개인정보 보호를 위해 비밀번호 4자리를 입력해 주세요.</p>
+      <input type="password" id="pinInput" maxlength="4" inputmode="numeric" placeholder="••••" style="max-width:160px;text-align:center;font-size:22px;letter-spacing:0.35em;margin:0 auto;display:block;">
+      <div id="pinError" style="color:var(--danger);font-size:12.5px;font-weight:700;margin-top:8px;min-height:18px;"></div>
+      <div class="btn-row" style="max-width:280px;margin:10px auto 0;">
+        <button type="button" class="btn-secondary" onclick="switchMode('client')">손님 화면</button>
+        <button type="button" class="btn-primary" onclick="unlockOwner()">잠금 해제</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- OWNER VIEW -->
+  <div id="ownerView" class="hidden">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;">
+      <button type="button" class="rec-btn" onclick="changePin()">🔑 비밀번호 변경</button>
+      <button type="button" class="btn-primary" style="flex:0 0 auto;padding:8px 14px;font-size:13px;" onclick="lockAndToClient()">🔒 잠그고 손님 화면으로</button>
+    </div>
+
+    <div id="pinChangeBox" class="section hidden" style="padding:14px;margin-bottom:12px;">
+      <div style="font-size:13px;font-weight:700;margin-bottom:8px;">새 4자리 비밀번호 설정</div>
+      <div style="display:flex;gap:8px;">
+        <input type="password" id="newPinInput" maxlength="4" inputmode="numeric" placeholder="새 숫자 4자리" style="max-width:160px;">
+        <button type="button" class="btn-primary" style="flex:0 0 auto;padding:0 16px;" onclick="saveNewPin()">저장</button>
+        <button type="button" class="btn-secondary" style="flex:0 0 auto;padding:0 12px;" onclick="document.getElementById('pinChangeBox').classList.add('hidden')">취소</button>
+      </div>
+    </div>
+
+    <div class="owner-toolbar">
+      <div class="stats-row">
+        <div class="stat-box">
+          <div class="stat-k">상담 대기</div>
+          <div class="stat-v" id="statWait">0명</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-k">오늘 예상 매출</div>
+          <div class="stat-v" id="statTodayRev">0원</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-k">이번 달 누적</div>
+          <div class="stat-v" id="statMonthRev">0원</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-k">리터치 시기(42일+)</div>
+          <div class="stat-v" id="statRetouch">0명</div>
+        </div>
+      </div>
+
+      <input type="search" id="ownerSearch" placeholder="고객 성함 · 전화번호 뒷자리 · 차량번호 검색..." oninput="renderOwnerList()">
+
+      <div class="chip-row">
+        <button type="button" class="chip selected" id="fAll" onclick="setFilter('all')">전체</button>
+        <button type="button" class="chip" id="fWait" onclick="setFilter('wait')">상담 대기</button>
+        <button type="button" class="chip" id="fDone" onclick="setFilter('done')">시술 완료</button>
+        <button type="button" class="chip" id="fRetouch" onclick="setFilter('retouch')">🔔 리터치 대상</button>
+      </div>
+    </div>
+
+    <div id="ownerList"></div>
+  </div>
+</div>
+
+<div class="sticky-bar" id="stickyBar">
+  <div class="sticky-inner">
+    <div>
+      <div class="est-label" id="estCount">네이버 예약과 동일</div>
+      <div class="est-price" id="estPrice">예약 시술가</div>
+      <div class="est-note hidden" id="estNote"></div>
+    </div>
+    <button type="button" class="submit-btn" onclick="submitChart()">동의 후 작성 완료</button>
+  </div>
+</div>
+
+<div class="toast" id="toast">저장되었습니다</div>
+
+<script>
+const FIRST_EVENT_SERVICES = [
+  { id: 'first_full', name: '🎉 신규 첫방문 이벤트 속눈썹펌', desc: '첫방문 고객 특가 50,000원 (네이버 리뷰 작성 조건)', price: 50000, orig: 85000, badge: '첫방문 특가' }
+];
+
+const MAIN_SERVICES = [
+  { id: 'mild', name: '💛 더순한펌 [12월 특가]', desc: '눈 시림·모 손상을 줄인 순한 저자극 펌제 (리뷰 작성 시)', price: 50000, orig: 55000, badge: '인기' },
+  { id: 'premium', name: '🥇 긴유지력 프리미엄', desc: '약 30분 · 눈매 맞춤 롯드로 뿌리부터 탄탄한 기본 펌', price: 55000 },
+  { id: 'prem_pkg', name: '✨ 프리미엄펌 패키지', desc: '프리미엄 펌 + 수분 + 영양 + 틴팅 풀케어', price: 90000 },
+  { id: 'dec_boost', name: '👍 12월 특가 · 영양+탄력 부스터', desc: '단백질 + 수분 + 영양 케어를 한 번에', price: 70000, badge: '12월 한정' },
+  { id: 'student', name: '🎓 수험생 EVENT 풀케어', desc: '수험표 지참 시 적용 (~12.20까지)', price: 39000, orig: 80000 },
+  { id: 'moisture', name: '💧 수분/탱글/틴팅 케어펌', desc: '촉촉 저손상·손상모·마스카라 효과 중 모질 맞춰 선택', price: 65000 },
+  { id: 'repair', name: '💎 복구펌 (손상모 복구)', desc: '약해진 모질에 단백질·영양 복구 케어', price: 70000 },
+  { id: 'revital', name: '🌟 리바이탈 재생펌', desc: '극손상 · 과펌으로 컬 유지가 어려운 분 전용', price: 80000 },
+  { id: 'brow', name: '🌿 브로우펌 (눈썹 결 정리)', desc: '지저분한 눈썹 결을 깔끔하게 정돈', price: 40000 },
+  { id: 'under', name: '👁️ 언더펌 (아랫속눈썹)', desc: '아랫속눈썹 컬로 눈매를 더 또렷하게', price: 40000 },
+  { id: 'ticket', name: '🎁 기존 회차권(티켓) 사용', desc: '보유하신 회차권에서 1회 차감 진행', price: 0, ticket: true }
+];
+
+const ADDON_SERVICES = [
+  { id: 'add_boost', name: '탄력 부스터', desc: '유지력·모 탄력 강화', price: 15000 },
+  { id: 'add_tint', name: '틴팅 추가', desc: '또렷한 블랙 마스카라 효과', price: 10000 },
+  { id: 'add_moist', name: '촉촉 수분 케어', desc: '건조한 속눈썹 보습', price: 10000 },
+  { id: 'add_tangle', name: '탱글 영양 케어', desc: '윤기·탄력 집중 영양', price: 10000 }
+];
+
+const SEMI_SERVICES = [
+  { id: 'semi_brow', name: '자연눈썹 반영구', desc: '결을 살린 맞춤 디자인 · 가격 상담', price: 0, consult: true },
+  { id: 'semi_line', name: '아이라인 반영구', desc: '또렷한 눈매 라인 · 가격 상담', price: 0, consult: true },
+  { id: 'semi_lip', name: '입술 반영구', desc: '생기 있는 립 톤 · 가격 상담', price: 0, consult: true }
+];
+
+const EYE_BASE_SVG = '<path d="M6 27Q17 20 26.5 17.5C27.8 17.2 28.5 18.2 27.6 19.3C24 19.6 16 22.8 6 27Z" fill="#3F3A36"/><path d="M12 24.5Q19 21 25 19.5" stroke="#9E978E" stroke-width="0.7" stroke-linecap="round"/><path d="M27.5 18.8Q30.2 24.5 26.5 31.5" stroke="#57534E" stroke-width="1" stroke-linecap="round"/><ellipse cx="23.5" cy="25.2" rx="3.1" ry="5.2" fill="#292524"/><circle cx="22.4" cy="22.8" r="0.9" fill="#FFFFFF"/><circle cx="24.5" cy="23.6" r="0.6" fill="#FFFFFF"/><path d="M13.5 30Q20 32.5 26.8 32" stroke="#3F3A36" stroke-width="1.4" stroke-linecap="round"/>';
+
+const CURLS = [
+  { id: 'C컬 · 자연스럽게', desc: '과하지 않고 동그랗게 올라가는 데일리 라운드 컬', svg: `<svg width="68" height="40" viewBox="0 0 68 40" fill="none">${EYE_BASE_SVG}<path d="M26.2 18.1C35 18.2 42 14 47 7C43.2 15.2 35.5 19.8 27.4 19.2Z" fill="currentColor"/><path d="M24.5 18.6C33 18.8 39.5 15.2 44 9.2" stroke="currentColor" stroke-width="0.95" stroke-linecap="round" opacity="0.65"/></svg>` },
+  { id: 'L컬 · 바짝 올라간', desc: '뿌리부터 시원하게 직선으로 올라가 눈이 커 보이는 컬', svg: `<svg width="68" height="40" viewBox="0 0 68 40" fill="none">${EYE_BASE_SVG}<path d="M26.2 18.1L30.2 18.2L39 3.5L31.6 19.4L27.4 19.2Z" fill="currentColor"/><path d="M24.5 18.6L28.5 18.7L36 6" stroke="currentColor" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" opacity="0.65"/></svg>` },
+  { id: 'U컬 · 끝까지 또렷', desc: '눈두덩에 닿지 않게 부드럽고 길어 보이게 올라가는 컬', svg: `<svg width="68" height="40" viewBox="0 0 68 40" fill="none">${EYE_BASE_SVG}<path d="M26.2 18.1C33.5 19.2 37.5 12.5 36.2 3.5C38.8 12.5 34.8 20.6 27.4 19.2Z" fill="currentColor"/><path d="M24.5 18.6C31 19.6 34.5 13.5 33.5 5.5" stroke="currentColor" stroke-width="0.95" stroke-linecap="round" opacity="0.65"/></svg>` },
+  { id: '원장님 추천대로', desc: '오늘 눈매·모질 상태를 보고 가장 잘 어울리게 맞춤 설계', svg: `<svg width="68" height="40" viewBox="0 0 68 40" fill="none">${EYE_BASE_SVG}<path d="M26.8 18.6C34 18.6 39 14 42 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-dasharray="2.8 2.2"/><path d="M51 7L52.6 10.4L56 12L52.6 13.6L51 17L49.4 13.6L46 12L49.4 10.4L51 7Z" fill="currentColor"/></svg>` }
+];
+
+const LASH_CONDITIONS = [
+  { id: 'sensitive', label: '👀 눈이 예민·시린 편', recIds: ['mild'], reason: '자극을 줄인 저자극 펌제 [더순한펌]이 편안해요.' },
+  { id: 'straight', label: '📏 직모·처진 속눈썹', recIds: ['premium', 'add_boost'], reason: '뿌리부터 탄탄하게 올리는 [긴유지력 프리미엄 + 탄력 부스터]를 추천해요.' },
+  { id: 'dry', label: '🍂 가늘고 건조·손상모', recIds: ['moisture', 'add_moist', 'add_tangle'], reason: '수분·영양을 채워주는 [수분/탱글 케어펌]이나 [촉촉·탱글 케어 추가]가 좋아요.' },
+  { id: 'overperm', label: '🩹 잦은 펌·극손상/금방 풀림', recIds: ['repair', 'revital', 'add_boost'], reason: '손상 모질 회복을 돕는 [복구펌 / 리바이탈 재생펌]이 적합해요.' },
+  { id: 'mascara', label: '🖤 또렷한 마스카라 효과 원함', recIds: ['add_tint', 'first_full'], reason: '블랙 컬러감을 더하는 [틴팅 추가]나 [첫방문 풀패키지]가 예뻐요.' },
+  { id: 'normal', label: '✨ 건강한 편·오래 유지 원함', recIds: ['premium', 'dec_boost'], reason: '기본 [긴유지력 프리미엄] 또는 [영양+탄력 부스터]로 2달 유지를 노려보세요.' }
+];
+
+const SAFETY_OPTS = ['해당 없음', '현재 눈 질환 있음', '1개월 내 눈·이마 수술', '제거할 연장 모 있음'];
+const EYE_SKIN_OPTS = ['보통이다', '눈물이 잘 난다', '눈꼽이 잘 낀다', '민감하다'];
+const EYELID_OPTS = ['무쌍꺼풀', '속쌍꺼풀', '겉쌍꺼풀', '잘 모르겠어요'];
+const PAST_PERM_OPTS = ['컬이 잘 나오는 편이다', '속눈썹 끝이 꼬불했다', '빨리 풀렸다', '속눈썹이 상했다', '눈이 아팠다'];
+const MEMBER_TYPE_OPTS = ['신규', '기존', '회원(회차권)'];
+const VISIT_ROUTE_OPTS = ['SNS', '검색', '블로그', '자체방문', '지인소개'];
+
+const LAST_PERM_OPTS = ['처음이에요', '1개월 이내', '1~2개월 전', '2개월 이상'];
+const NUTRIENT_OPTS = ['사용 안 함', '영양제 사용 중'];
+const GROWTH_OPTS = ['사용 안 함', '생장제 사용 중'];
+const ALLERGY_OPTS = ['없음', '눈 시림 있는 편', '알러지 경험 있음'];
+const LENS_OPTS = ['미착용', '착용 중'];
+const LENS_PLAN_OPTS = ['시술 전 뺄게요', '착용한 상태로 시술 원해요'];
+const PARKING_OPTS = ['필요 없음', '주차권 필요 (1시간 무료)'];
+
+let state = {
+  visitKind: 'first',
+  bookingMode: 'booked',
+  lashConds: new Set(),
+  services: new Set(),
+  curl: '원장님 추천대로',
+  safety: new Set(['해당 없음']),
+  eyeSkin: new Set(['보통이다']),
+  eyelid: '',
+  lastPerm: '처음이에요',
+  pastPerm: new Set(),
+  nutrient: '사용 안 함',
+  growth: '사용 안 함',
+  allergy: '없음',
+  lens: '미착용',
+  lensPlan: '착용한 상태로 시술 원해요',
+  parking: '필요 없음',
+  memberType: '신규',
+  visitRoute: '검색',
+  consentPrivacy: false,
+  consentPhoto: false,
+  consentMarketing: false,
+  consentReview: false
+};
+
+let ownerFilter = 'all';
+let sigDrawn = false;
+
+/* Signature Canvas */
+const sigCanvas = document.getElementById('sigCanvas');
+const sigCtx = sigCanvas.getContext('2d');
+let drawing = false;
+
+function initSigCanvas() {
+  const ratio = Math.max(window.devicePixelRatio || 1, 1);
+  const w = sigCanvas.clientWidth || 300;
+  const h = 110;
+  sigCanvas.width = w * ratio;
+  sigCanvas.height = h * ratio;
+  sigCtx.scale(ratio, ratio);
+  sigCtx.lineWidth = 2.2;
+  sigCtx.lineCap = 'round';
+  sigCtx.lineJoin = 'round';
+  sigCtx.strokeStyle = '#141413';
+}
+
+function sigPos(e) {
+  const rect = sigCanvas.getBoundingClientRect();
+  const pt = e.touches ? e.touches[0] : e;
+  return { x: pt.clientX - rect.left, y: pt.clientY - rect.top };
+}
+
+sigCanvas.addEventListener('pointerdown', (e) => {
+  drawing = true;
+  sigDrawn = true;
+  const p = sigPos(e);
+  sigCtx.beginPath();
+  sigCtx.moveTo(p.x, p.y);
+});
+
+sigCanvas.addEventListener('pointermove', (e) => {
+  if (!drawing) return;
+  const p = sigPos(e);
+  sigCtx.lineTo(p.x, p.y);
+  sigCtx.stroke();
+});
+
+window.addEventListener('pointerup', () => { drawing = false; });
+
+function clearSig() {
+  sigCtx.clearRect(0, 0, sigCanvas.width, sigCanvas.height);
+  sigDrawn = false;
+}
+
+function fmtWon(n) { return n.toLocaleString('ko-KR') + '원'; }
+function allServiceList() { return [...FIRST_EVENT_SERVICES, ...MAIN_SERVICES, ...ADDON_SERVICES, ...SEMI_SERVICES]; }
+
+function setVisitKind(kind) {
+  state.visitKind = kind;
+  const isFirst = kind === 'first';
+  document.getElementById('visitFirstBtn').classList.toggle('selected', isFirst);
+  document.getElementById('visitRevisitBtn').classList.toggle('selected', !isFirst);
+  document.getElementById('firstVisitBox').classList.toggle('hidden', !isFirst);
+  document.getElementById('revisitTicketBox').classList.toggle('hidden', isFirst);
+
+  document.getElementById('visitKindHint').innerHTML = isFirst
+    ? '🎉 <strong>신규 고객 첫방문 이벤트 50,000원</strong> 혜택을 바로 선택하실 수 있어요!'
+    : '💛 <strong>재방문 고객</strong>은 아래에서 <strong>티켓팅 차감</strong>과 <strong>추가 시술 항목</strong>을 편하게 골라 주세요.';
+
+  document.getElementById('lashCheckTitle').textContent = isFirst
+    ? '현재 속눈썹 상태를 체크해 주세요'
+    : '오늘 현 속눈썹 상태를 체크해 주세요';
+
+  if (isFirst) {
+    state.memberType = '신규';
+    state.services.delete('ticket');
+    if (state.lastPerm === '1~2개월 전') state.lastPerm = '처음이에요';
+  } else {
+    state.memberType = state.services.has('ticket') ? '회원(회차권)' : '기존';
+    state.services.delete('first_full');
+    if (state.lastPerm === '처음이에요') state.lastPerm = '1~2개월 전';
+  }
+  renderServices();
+  renderCurls();
+  renderChips();
+  updateEstimate();
+}
+
+function toggleTicketQuick() {
+  if (state.services.has('ticket')) {
+    state.services.delete('ticket');
+    state.memberType = '기존';
+  } else {
+    state.services.add('ticket');
+    state.memberType = '회원(회차권)';
+    if (state.bookingMode === 'booked') setBookingMode('pick');
+  }
+  renderServices();
+  renderChips();
+  updateEstimate();
+}
+
+function renderLashConds() {
+  document.getElementById('lashCondChips').innerHTML = LASH_CONDITIONS.map(c =>
+    `<button type="button" class="chip ${state.lashConds.has(c.id) ? 'selected' : ''}" onclick="toggleLashCond('${c.id}')">${c.label}</button>`
+  ).join('');
+
+  const box = document.getElementById('lashRecommendBox');
+  if (state.lashConds.size === 0) {
+    box.classList.add('hidden');
+    box.innerHTML = '';
+    return;
+  }
+
+  const allSvc = allServiceList();
+  const pickedConds = LASH_CONDITIONS.filter(c => state.lashConds.has(c.id));
+  const recMap = new Map();
+  pickedConds.forEach(c => {
+    c.recIds.forEach(sid => {
+      const svc = allSvc.find(s => s.id === sid);
+      if (svc && !recMap.has(sid)) recMap.set(sid, { svc, reason: c.reason });
+    });
+  });
+
+  const rows = Array.from(recMap.values()).map(({ svc, reason }) => {
+    const added = state.services.has(svc.id);
+    return `
+      <div class="rec-suggest-item">
+        <div style="min-width:0;">
+          <div style="font-size:13.5px;font-weight:800;">${svc.name} <span style="font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--yellow-deep);">${fmtWon(svc.price)}</span></div>
+          <div style="font-size:12px;color:var(--ink-sub);margin-top:2px;">${reason}</div>
+        </div>
+        <button type="button" class="rec-apply-btn" onclick="applyRecommended('${svc.id}')">${added ? '✓ 담김' : '+ 담기'}</button>
+      </div>
+    `;
+  }).join('');
+
+  box.innerHTML = `<div class="rec-suggest-title">💛 체크하신 상태에 맞는 추천 시술</div>${rows}`;
+  box.classList.remove('hidden');
+}
+
+function toggleLashCond(id) {
+  if (state.lashConds.has(id)) state.lashConds.delete(id);
+  else state.lashConds.add(id);
+  renderLashConds();
+}
+
+function applyRecommended(sid) {
+  const isMain = MAIN_SERVICES.some(s => s.id === sid);
+  if (isMain && state.bookingMode === 'booked') setBookingMode('pick');
+  if (state.services.has(sid)) state.services.delete(sid);
+  else state.services.add(sid);
+  renderServices();
+  renderLashConds();
+  updateEstimate();
+}
+
+function setBookingMode(mode) {
+  state.bookingMode = mode;
+  document.getElementById('modeBooked').classList.toggle('selected', mode === 'booked');
+  document.getElementById('modePick').classList.toggle('selected', mode === 'pick');
+  document.getElementById('bookedHint').classList.toggle('hidden', mode !== 'booked');
+  document.getElementById('mainServicesWrap').classList.toggle('hidden', mode === 'booked');
+  if (mode === 'booked') {
+    MAIN_SERVICES.forEach(s => state.services.delete(s.id));
+    renderServices();
+  }
+  updateEstimate();
+}
+
+function renderServices() {
+  const renderGroup = (list, elId) => {
+    document.getElementById(elId).innerHTML = list.map(s => {
+      const sel = state.services.has(s.id);
+      const priceHtml = s.consult
+        ? '<div class="price-now" style="font-size:12px;color:var(--ink-sub);">상담 안내</div>'
+        : s.ticket
+          ? '<div class="price-now" style="font-size:12.5px;">회차 차감</div>'
+          : `<div class="price-now">${fmtWon(s.price)}</div>${s.orig ? `<div class="price-orig">${fmtWon(s.orig)}</div>` : ''}`;
+      return `
+        <button type="button" class="service-card ${sel ? 'selected' : ''}" onclick="toggleService('${s.id}')">
+          <div class="service-left">
+            <div class="check-box">${sel ? '✓' : ''}</div>
+            <div>
+              <div class="service-name">${s.name}${s.badge ? `<span class="badge hot">${s.badge}</span>` : ''}</div>
+              <div class="service-desc">${s.desc}</div>
+            </div>
+          </div>
+          <div class="service-price">${priceHtml}</div>
+        </button>
+      `;
+    }).join('');
+  };
+  renderGroup(FIRST_EVENT_SERVICES, 'firstEventService');
+  renderGroup(MAIN_SERVICES, 'mainServices');
+  renderGroup(ADDON_SERVICES, 'addonServices');
+  renderGroup(SEMI_SERVICES, 'semiServices');
+  const tSel = state.services.has('ticket');
+  const tCard = document.getElementById('ticketQuickCard');
+  const tChk = document.getElementById('ticketQuickChk');
+  if (tCard && tChk) {
+    tCard.classList.toggle('selected', tSel);
+    tChk.textContent = tSel ? '✓' : '';
+  }
+}
+
+function renderCurls() {
+  const list = state.visitKind === 'revisit'
+    ? [
+        { id: '저번 시술과 동일하게', desc: '지난번 받으셨던 컬 디자인·롯드 그대로 진행해 드려요', svg: `<svg width="68" height="40" viewBox="0 0 68 40" fill="none">${EYE_BASE_SVG}<path d="M26.8 18.6C34 18.6 39 14 42 7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="51" cy="12" r="6" stroke="currentColor" stroke-width="1.6"/><path d="M48.5 12L50.3 13.8L53.8 10.3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>` },
+        ...CURLS
+      ]
+    : CURLS;
+  if (state.visitKind === 'first' && state.curl === '저번 시술과 동일하게') {
+    state.curl = '원장님 추천대로';
+  }
+  document.getElementById('curlGrid').innerHTML = list.map(c => `
+    <button type="button" class="curl-card ${state.curl === c.id ? 'selected' : ''}" onclick="pickCurl('${c.id}')">
+      <div class="curl-top">
+        <span class="curl-name">${c.id}</span>
+        <span style="color:var(--yellow-deep);">${c.svg}</span>
+      </div>
+      <div class="curl-desc">${c.desc}</div>
+    </button>
+  `).join('');
+}
+
+function renderChips() {
+  document.getElementById('safetyChips').innerHTML = SAFETY_OPTS.map(o =>
+    `<button type="button" class="chip ${state.safety.has(o) ? 'selected' : ''}" onclick="toggleMultiSet('safety','${o}','해당 없음')">${o}</button>`
+  ).join('');
+
+  document.getElementById('eyeSkinChips').innerHTML = EYE_SKIN_OPTS.map(o =>
+    `<button type="button" class="chip ${state.eyeSkin.has(o) ? 'selected' : ''}" onclick="toggleMultiSet('eyeSkin','${o}','보통이다')">${o}</button>`
+  ).join('');
+
+  document.getElementById('eyelidChips').innerHTML = EYELID_OPTS.map(o =>
+    `<button type="button" class="chip ${state.eyelid === o ? 'selected' : ''}" onclick="pickOpt('eyelid','${o}')">${o}</button>`
+  ).join('');
+
+  document.getElementById('lastPermChips').innerHTML = LAST_PERM_OPTS.map(o =>
+    `<button type="button" class="chip ${state.lastPerm === o ? 'selected' : ''}" onclick="pickOpt('lastPerm','${o}')">${o}</button>`
+  ).join('');
+
+  document.getElementById('pastPermBox').classList.toggle('hidden', state.lastPerm === '처음이에요');
+  document.getElementById('pastPermChips').innerHTML = PAST_PERM_OPTS.map(o =>
+    `<button type="button" class="chip ${state.pastPerm.has(o) ? 'selected' : ''}" onclick="togglePlainSet('pastPerm','${o}')">${o}</button>`
+  ).join('');
+
+  document.getElementById('memberTypeChips').innerHTML = MEMBER_TYPE_OPTS.map(o =>
+    `<button type="button" class="chip ${state.memberType === o ? 'selected' : ''}" onclick="pickOpt('memberType','${o}')">${o}</button>`
+  ).join('');
+
+  document.getElementById('visitRouteChips').innerHTML = VISIT_ROUTE_OPTS.map(o =>
+    `<button type="button" class="chip ${state.visitRoute === o ? 'selected' : ''}" onclick="pickOpt('visitRoute','${o}')">${o}</button>`
+  ).join('');
+  document.getElementById('referrerBox').classList.toggle('hidden', state.visitRoute !== '지인소개');
+
+  document.getElementById('nutrientChips').innerHTML = NUTRIENT_OPTS.map(o =>
+    `<button type="button" class="chip ${state.nutrient === o ? 'selected' : ''}" onclick="pickOpt('nutrient','${o}')">${o}</button>`
+  ).join('');
+
+  document.getElementById('growthChips').innerHTML = GROWTH_OPTS.map(o =>
+    `<button type="button" class="chip ${state.growth === o ? 'selected' : ''}" onclick="pickOpt('growth','${o}')">${o}</button>`
+  ).join('');
+
+  document.getElementById('allergyChips').innerHTML = ALLERGY_OPTS.map(o =>
+    `<button type="button" class="chip ${state.allergy === o ? 'selected' : ''}" onclick="pickOpt('allergy','${o}')">${o}</button>`
+  ).join('');
+
+  document.getElementById('allergyDetailBox').classList.toggle('hidden', state.allergy === '없음');
+
+  document.getElementById('lensChips').innerHTML = LENS_OPTS.map(o =>
+    `<button type="button" class="chip ${state.lens === o ? 'selected' : ''}" onclick="pickOpt('lens','${o}')">${o}</button>`
+  ).join('');
+  document.getElementById('lensHint').classList.toggle('hidden', state.lens !== '착용 중');
+  document.getElementById('lensPlanChips').innerHTML = LENS_PLAN_OPTS.map(o =>
+    `<button type="button" class="chip ${state.lensPlan === o ? 'selected' : ''}" onclick="pickOpt('lensPlan','${o}')">${o}</button>`
+  ).join('');
+  document.getElementById('lensKeepWarn').classList.toggle('hidden', state.lensPlan !== '착용한 상태로 시술 원해요');
+
+  document.getElementById('parkingChips').innerHTML = PARKING_OPTS.map(o =>
+    `<button type="button" class="chip ${state.parking === o ? 'selected' : ''}" onclick="pickOpt('parking','${o}')">${o}</button>`
+  ).join('');
+
+  document.getElementById('carBox').classList.toggle('show', state.parking.startsWith('주차권 필요'));
+}
+
+function renderConsents() {
+  const map = [
+    ['btnConsentPrivacy', 'chkPrivacy', state.consentPrivacy],
+    ['btnConsentPhoto', 'chkPhoto', state.consentPhoto],
+    ['btnConsentMarketing', 'chkMarketing', state.consentMarketing],
+    ['btnConsentReview', 'chkReview', state.consentReview]
+  ];
+  map.forEach(([btnId, chkId, val]) => {
+    document.getElementById(btnId).classList.toggle('checked', val);
+    document.getElementById(chkId).textContent = val ? '✓' : '';
+  });
+}
+
+function toggleConsent(type) {
+  if (type === 'privacy') state.consentPrivacy = !state.consentPrivacy;
+  if (type === 'photo') state.consentPhoto = !state.consentPhoto;
+  if (type === 'marketing') state.consentMarketing = !state.consentMarketing;
+  if (type === 'review') state.consentReview = !state.consentReview;
+  renderConsents();
+}
+
+function toggleMultiSet(key, val, noneOpt) {
+  const s = state[key];
+  if (val === noneOpt) {
+    state[key] = new Set([noneOpt]);
+  } else {
+    s.delete(noneOpt);
+    if (s.has(val)) s.delete(val);
+    else s.add(val);
+    if (s.size === 0) s.add(noneOpt);
+  }
+  renderChips();
+}
+
+function togglePlainSet(key, val) {
+  const s = state[key];
+  if (s.has(val)) s.delete(val);
+  else s.add(val);
+  renderChips();
+}
+
+function toggleService(id) {
+  if (state.services.has(id)) {
+    state.services.delete(id);
+  } else {
+    state.services.add(id);
+    if (id === 'first_full' && state.bookingMode === 'booked') {
+      state.bookingMode = 'pick';
+      document.getElementById('modeBooked').classList.remove('selected');
+      document.getElementById('modePick').classList.add('selected');
+      document.getElementById('bookedHint').classList.add('hidden');
+      document.getElementById('mainServicesWrap').classList.remove('hidden');
+    }
+  }
+  renderServices();
+  renderLashConds();
+  updateEstimate();
+}
+
+function pickCurl(id) { state.curl = id; renderCurls(); }
+function pickOpt(key, val) { state[key] = val; renderChips(); }
+
+function updateEstimate() {
+  const list = allServiceList().filter(s => state.services.has(s.id));
+  const total = list.reduce((acc, s) => acc + s.price, 0);
+  const hasConsult = list.some(s => s.consult);
+  const hasTicket = list.some(s => s.ticket);
+
+  const countEl = document.getElementById('estCount');
+  const priceEl = document.getElementById('estPrice');
+  const noteEl = document.getElementById('estNote');
+
+  if (state.bookingMode === 'booked') {
+    countEl.textContent = list.length === 0 ? '네이버 예약과 동일' : `네이버 예약 + 추가 ${list.length}개`;
+    priceEl.textContent = total === 0 ? '예약 시술가' : `+ ${fmtWon(total)}`;
+    noteEl.textContent = hasConsult ? '반영구 상담 포함' : '';
+    noteEl.classList.toggle('hidden', !hasConsult);
+    return;
+  }
+
+  if (list.length === 0) {
+    countEl.textContent = '시술을 선택해 주세요';
+    priceEl.textContent = '0원';
+    noteEl.classList.add('hidden');
+    return;
+  }
+
+  countEl.textContent = `선택한 시술 ${list.length}개 · 예상 금액`;
+  priceEl.textContent = hasTicket && total === 0 ? '회차권 사용' : fmtWon(total);
+  const notes = [];
+  if (hasConsult) notes.push('반영구 상담 포함');
+  if (hasTicket && total > 0) notes.push('회차권 1회 + 추가 시술');
+  noteEl.textContent = notes.join(' · ');
+  noteEl.classList.toggle('hidden', notes.length === 0);
+}
+
+document.getElementById('custPhone').addEventListener('input', (e) => {
+  const digits = e.target.value.replace(/\D/g, '').slice(0, 11);
+  let out = digits;
+  if (digits.length > 3 && digits.length <= 7) out = digits.slice(0, 3) + '-' + digits.slice(3);
+  else if (digits.length > 7) out = digits.slice(0, 3) + '-' + digits.slice(3, 7) + '-' + digits.slice(7);
+  e.target.value = out;
+});
+
+function showError(msg) {
+  const el = document.getElementById('formError');
+  el.textContent = msg;
+  el.classList.add('show');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function clearError() { document.getElementById('formError').classList.remove('show'); }
+
+function submitChart() {
+  clearError();
+  const picked = allServiceList().filter(s => state.services.has(s.id));
+  if (state.bookingMode !== 'booked' && picked.length === 0) {
+    return showError('시술을 최소 1개 이상 선택해 주세요.');
+  }
+
+  const name = document.getElementById('custName').value.trim();
+  const phone = document.getElementById('custPhone').value.trim();
+  const needParking = state.parking.startsWith('주차권 필요');
+  const carNumber = document.getElementById('carNumber').value.trim();
+
+  if (needParking && !/^\d{4}$/.test(carNumber)) {
+    return showError('주차권 신청을 위해 차량번호 뒤 4자리 숫자를 입력해 주세요.');
+  }
+  if (!name) return showError('고객님 성함을 입력해 주세요.');
+  if (phone.replace(/\D/g, '').length < 9) {
+    return showError('연락 가능한 전화번호를 정확히 입력해 주세요.');
+  }
+  if (!state.consentPrivacy) {
+    return showError('[필수] 개인정보 수집·이용 동의에 체크해 주세요.');
+  }
+  if (picked.some(s => s.id === 'first_full') && !state.consentReview) {
+    return showError('[첫방문·이벤트 필수] 네이버 리뷰 작성 조건 동의에 체크해 주세요.');
+  }
+
+  const total = picked.reduce((acc, s) => acc + s.price, 0);
+  const hasConsult = picked.some(s => s.consult);
+  const hasTicket = picked.some(s => s.ticket);
+  const now = new Date();
+  const id = 'consult_' + now.getTime();
+  const svcItems = state.bookingMode === 'booked'
+    ? [{ id: 'booked', name: '네이버 예약과 동일', price: 0, booked: true }, ...picked.map(s => ({ id: s.id, name: s.name, price: s.price, consult: !!s.consult, ticket: !!s.ticket }))]
+    : picked.map(s => ({ id: s.id, name: s.name, price: s.price, consult: !!s.consult, ticket: !!s.ticket }));
+
+  const record = {
+    id,
+    createdAt: now.toISOString(),
+    dateKey: now.toISOString().slice(0, 10),
+    timeText: now.toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }),
+    bookingMode: state.bookingMode,
+    lashConds: LASH_CONDITIONS.filter(c => state.lashConds.has(c.id)).map(c => c.label),
+    services: svcItems,
+    totalPrice: total,
+    hasConsult,
+    hasTicket,
+    curl: state.curl,
+    safety: state.safety.size ? [...state.safety] : ['해당 없음'],
+    eyeSkin: state.eyeSkin.size ? [...state.eyeSkin] : ['보통이다'],
+    eyelid: state.eyelid,
+    lastPerm: state.lastPerm,
+    pastPerm: state.lastPerm === '처음이에요' ? [] : [...state.pastPerm],
+    nutrient: state.nutrient,
+    growth: state.growth,
+    allergy: state.allergy,
+    allergyDetail: state.allergy === '없음' ? '' : document.getElementById('allergyDetail').value.trim(),
+    lens: state.lens === '착용 중' ? `착용 중 (${state.lensPlan})` : '미착용',
+    parking: needParking,
+    carNumber: needParking ? carNumber : '',
+    memberType: state.memberType,
+    visitRoute: state.visitRoute,
+    referrerName: state.visitRoute === '지인소개' ? document.getElementById('referrerName').value.trim() : '',
+    birth: document.getElementById('custBirth').value.trim(),
+    name,
+    phone,
+    memo: document.getElementById('custMemo').value.trim(),
+    consents: {
+      privacy: state.consentPrivacy,
+      photo: state.consentPhoto,
+      marketing: state.consentMarketing,
+      review: state.consentReview,
+      signature: sigDrawn ? sigCanvas.toDataURL('image/png') : '',
+      agreedAt: now.toISOString()
+    },
+    beforePhoto: '',
+    afterPhoto: '',
+    chartRod: '',
+    chartTime1: '',
+    chartTime2: '',
+    chartTicketLeft: '',
+    ownerNote: '',
+    status: 'wait'
+  };
+
+  localStorage.setItem(id, JSON.stringify(record));
+  sbUpsert(record);
+  renderDoneSummary(record);
+  updateOwnerCount();
+
+  document.getElementById('clientView').classList.add('hidden');
+  document.getElementById('stickyBar').classList.add('hidden');
+  document.getElementById('doneView').classList.remove('hidden');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function renderDoneSummary(r) {
+  const isBooked = r.bookingMode === 'booked';
+  const priceLabel = isBooked
+    ? (r.totalPrice > 0 ? `예약 시술 + 추가 ${fmtWon(r.totalPrice)}` : '예약 시술가') + (r.hasConsult ? ' (+반영구 상담)' : '')
+    : (r.hasTicket && r.totalPrice === 0 ? '회차권 사용' : fmtWon(r.totalPrice)) + (r.hasConsult ? ' (+반영구 상담)' : '');
+  const svcNames = r.services.map(s => s.name).join(', ');
+  const allergyText = r.allergy + (r.allergyDetail ? ` (${r.allergyDetail})` : '');
+  const parkText = r.parking ? `필요 · 차량 ${r.carNumber}` : '필요 없음';
+
+  document.getElementById('doneSummary').innerHTML = `
+    <div class="sum-row"><span class="sum-k">성함 / 연락처</span><span class="sum-v">${esc(r.name)} (${esc(r.memberType || '신규')}) · ${esc(r.phone)}</span></div>
+    <div class="sum-row"><span class="sum-k">방문 경로</span><span class="sum-v">${esc(r.visitRoute || '-')}${r.referrerName ? ` (${esc(r.referrerName)})` : ''}</span></div>
+    <div class="sum-row"><span class="sum-k">선택 시술</span><span class="sum-v">${esc(svcNames)}</span></div>
+    ${r.lashConds && r.lashConds.length ? `<div class="sum-row"><span class="sum-k">속눈썹 상태</span><span class="sum-v">${esc(r.lashConds.join(', '))}</span></div>` : ''}
+    <div class="sum-row"><span class="sum-k">예상 시술 금액</span><span class="sum-v" style="color:var(--yellow-deep);">${esc(priceLabel)}</span></div>
+    <div class="sum-row"><span class="sum-k">원하는 컬</span><span class="sum-v">${esc(r.curl)}</span></div>
+    <div class="sum-row"><span class="sum-k">안전 체크</span><span class="sum-v">${esc((r.safety || ['해당 없음']).join(', '))}</span></div>
+    <div class="sum-row"><span class="sum-k">눈 피부 / 눈매</span><span class="sum-v">${esc((r.eyeSkin || ['보통이다']).join(', '))}${r.eyelid ? ` · ${esc(r.eyelid)}` : ''}</span></div>
+    <div class="sum-row"><span class="sum-k">마지막 시술</span><span class="sum-v">${esc(r.lastPerm)}${r.pastPerm && r.pastPerm.length ? ` (${esc(r.pastPerm.join(', '))})` : ''}</span></div>
+    <div class="sum-row"><span class="sum-k">영양제 / 생장제</span><span class="sum-v">영양제 ${esc(r.nutrient || '사용 안 함')} · 생장제 ${esc(r.growth || '사용 안 함')}</span></div>
+    <div class="sum-row"><span class="sum-k">시림 / 알러지</span><span class="sum-v">${esc(allergyText)}</span></div>
+    <div class="sum-row"><span class="sum-k">렌즈 착용</span><span class="sum-v">${esc(r.lens || '미착용')}</span></div>
+    <div class="sum-row"><span class="sum-k">주차권</span><span class="sum-v">${esc(parkText)}</span></div>
+    <div class="sum-row"><span class="sum-k">동의 내역</span><span class="sum-v">필수 O${r.consents.review ? ' · 리뷰동의' : ''}${r.consents.photo ? ' · 사진' : ''}${r.consents.marketing ? ' · 소식' : ''}${r.consents.signature ? ' · 서명완료' : ''}</span></div>
+    ${r.memo ? `<div class="sum-row"><span class="sum-k">요청 메모</span><span class="sum-v">${esc(r.memo)}</span></div>` : ''}
+  `;
+}
+
+function resetForm() {
+  state = {
+    visitKind: 'first',
+    bookingMode: 'booked',
+    lashConds: new Set(),
+    services: new Set(),
+    curl: '원장님 추천대로',
+    safety: new Set(['해당 없음']),
+    eyeSkin: new Set(['보통이다']),
+    eyelid: '',
+    lastPerm: '처음이에요',
+    pastPerm: new Set(),
+    nutrient: '사용 안 함',
+    growth: '사용 안 함',
+    allergy: '없음',
+    lens: '미착용',
+    lensPlan: '착용한 상태로 시술 원해요',
+    parking: '필요 없음',
+    memberType: '신규',
+    visitRoute: '검색',
+    consentPrivacy: false,
+    consentPhoto: false,
+    consentMarketing: false,
+    consentReview: false
+  };
+  document.getElementById('allergyDetail').value = '';
+  document.getElementById('carNumber').value = '';
+  document.getElementById('referrerName').value = '';
+  document.getElementById('custBirth').value = '';
+  document.getElementById('custName').value = '';
+  document.getElementById('custPhone').value = '';
+  document.getElementById('custMemo').value = '';
+  clearSig();
+  clearError();
+  setVisitKind('first');
+  setBookingMode('booked');
+  renderLashConds();
+  renderServices();
+  renderCurls();
+  renderChips();
+  renderConsents();
+  updateEstimate();
+  switchMode('client');
+}
+
+const SB_URL = 'https://kjavwewsnhvdbfieofcj.supabase.co';
+const SB_KEY = 'sb_publishable_NIrVQBVcDcpcZz9l7dlLGw_OFfOW9_3';
+
+async function sbUpsert(record) {
+  if (!record || !record.id) return;
+  try {
+    await fetch(`${SB_URL}/rest/v1/consult_records?on_conflict=id`, {
+      method: 'POST',
+      headers: {
+        'apikey': SB_KEY,
+        'Authorization': `Bearer ${SB_KEY}`,
+        'Content-Type': 'application/json',
+        'Prefer': 'resolution=merge-duplicates'
+      },
+      body: JSON.stringify({
+        id: record.id,
+        created_at: record.createdAt || new Date().toISOString(),
+        updated_at: new Date().toISOString(),
+        payload: record
+      })
+    });
+  } catch (e) {}
+}
+
+async function sbDelete(id) {
+  try {
+    await fetch(`${SB_URL}/rest/v1/consult_records?id=eq.${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+      headers: { 'apikey': SB_KEY, 'Authorization': `Bearer ${SB_KEY}` }
+    });
+  } catch (e) {}
+}
+
+async function sbSyncAll() {
+  try {
+    const res = await fetch(`${SB_URL}/rest/v1/consult_records?select=id,payload&order=created_at.desc&limit=300`, {
+      headers: { 'apikey': SB_KEY, 'Authorization': `Bearer ${SB_KEY}` }
+    });
+    if (!res.ok) return;
+    const rows = await res.json();
+    if (!Array.isArray(rows)) return;
+    const remoteIds = new Set();
+    rows.forEach(row => {
+      if (row && row.id && row.payload) {
+        remoteIds.add(row.id);
+        try { localStorage.setItem(row.id, JSON.stringify(row.payload)); } catch (e) {}
+      }
+    });
+    updateOwnerCount();
+    if (!document.getElementById('ownerView').classList.contains('hidden')) {
+      renderOwnerList();
+    }
+  } catch (e) {}
+}
+
+function loadRecords() {
+  const items = [];
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i);
+    if (k && k.startsWith('consult_')) {
+      try { items.push(JSON.parse(localStorage.getItem(k))); } catch (e) {}
+    }
+  }
+  items.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+  return items;
+}
+
+function daysSince(iso) {
+  return Math.floor((Date.now() - new Date(iso).getTime()) / (1000 * 60 * 60 * 24));
+}
+
+function isRetouchDue(r, latestByPhone) {
+  const digits = (r.phone || '').replace(/\D/g, '');
+  if (!digits || latestByPhone[digits] !== r.id) return false;
+  return daysSince(r.createdAt) >= 42;
+}
+
+function updateOwnerCount() {
+  const waitCount = loadRecords().filter(r => r.status !== 'done').length;
+  document.getElementById('ownerCount').textContent = waitCount;
+}
+
+function setFilter(f) {
+  ownerFilter = f;
+  ['fAll', 'fWait', 'fDone', 'fRetouch'].forEach(id => document.getElementById(id).classList.remove('selected'));
+  if (f === 'all') document.getElementById('fAll').classList.add('selected');
+  if (f === 'wait') document.getElementById('fWait').classList.add('selected');
+  if (f === 'done') document.getElementById('fDone').classList.add('selected');
+  if (f === 'retouch') document.getElementById('fRetouch').classList.add('selected');
+  renderOwnerList();
+}
+
+function renderOwnerList() {
+  const all = loadRecords();
+  const todayKey = new Date().toISOString().slice(0, 10);
+  const monthKey = todayKey.slice(0, 7);
+
+  const visitCounts = {};
+  const totalSpent = {};
+  const latestByPhone = {};
+  const prevByPhone = {};
+
+  all.forEach(r => {
+    const key = (r.phone || '').replace(/\D/g, '');
+    if (!key) return;
+    visitCounts[key] = (visitCounts[key] || 0) + 1;
+    totalSpent[key] = (totalSpent[key] || 0) + (r.totalPrice || 0);
+    if (!latestByPhone[key]) latestByPhone[key] = r.id;
+    else if (!prevByPhone[key]) prevByPhone[key] = r;
+  });
+
+  const waitList = all.filter(r => r.status !== 'done');
+  const todayRev = all.filter(r => r.dateKey === todayKey).reduce((acc, r) => acc + (r.totalPrice || 0), 0);
+  const monthRev = all.filter(r => (r.dateKey || '').startsWith(monthKey)).reduce((acc, r) => acc + (r.totalPrice || 0), 0);
+  const retouchList = all.filter(r => isRetouchDue(r, latestByPhone));
+
+  document.getElementById('statWait').textContent = waitList.length + '명';
+  document.getElementById('statTodayRev').textContent = fmtWon(todayRev);
+  document.getElementById('statMonthRev').textContent = fmtWon(monthRev);
+  document.getElementById('statRetouch').textContent = retouchList.length + '명';
+
+  const q = (document.getElementById('ownerSearch').value || '').trim().toLowerCase();
+  const filtered = all.filter(r => {
+    if (ownerFilter === 'wait' && r.status === 'done') return false;
+    if (ownerFilter === 'done' && r.status !== 'done') return false;
+    if (ownerFilter === 'retouch' && !isRetouchDue(r, latestByPhone)) return false;
+    if (q) {
+      const hay = `${r.name} ${r.phone} ${r.carNumber} ${r.chartRod || ''}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  const el = document.getElementById('ownerList');
+  if (filtered.length === 0) {
+    el.innerHTML = '<div class="empty-box">조건에 맞는 상담 차트가 없어요.</div>';
+    return;
+  }
+
+  el.innerHTML = filtered.map(r => {
+    const isBooked = r.bookingMode === 'booked';
+    const priceLabel = isBooked
+      ? (r.totalPrice > 0 ? `예약 + ${fmtWon(r.totalPrice)}` : '예약과 동일') + (r.hasConsult ? ' + 상담' : '')
+      : (r.hasTicket && r.totalPrice === 0 ? '회차권' : fmtWon(r.totalPrice)) + (r.hasConsult ? ' + 상담' : '');
+    const isWait = r.status !== 'done';
+    const digits = (r.phone || '').replace(/\D/g, '');
+    const visits = digits ? (visitCounts[digits] || 1) : 1;
+    const spent = digits ? (totalSpent[digits] || r.totalPrice || 0) : (r.totalPrice || 0);
+    const elapsed = daysSince(r.createdAt);
+    const prev = digits ? prevByPhone[digits] : null;
+
+    const allergyAlert = r.allergy !== '없음'
+      ? `<div class="alert-tag">⚠ ${esc(r.allergy)}${r.allergyDetail ? ' · ' + esc(r.allergyDetail) : ''}</div>`
+      : '';
+    const photoAgree = r.consents && r.consents.photo;
+
+    const preSms = encodeURIComponent(`[뷰티더영 위례본점] ${r.name}님, 예약하신 시술 전 안내드려요 😊 아이라이너·마스카라는 지우고 오시면 더 깔끔해요. 라크리움 주차 1시간 무료입니다!`);
+    const afterSms = encodeURIComponent(`[뷰티더영 위례본점] ${r.name}님, 오늘 시술 감사드려요 💛 24시간 동안 물·스팀·사우나는 피해 주시고, 약 6~8주 뒤 리터치 시기에 맞춰 편하게 연락 주세요!`);
+    const retouchSms = encodeURIComponent(`[뷰티더영 위례본점] ${r.name}님, 지난 시술 후 ${elapsed}일이 지났어요 💛 컬 정리·영양 리터치 받으시기 딱 좋은 시기라 안부 인사드려요!`);
+
+    return `
+      <div class="record-card ${isWait ? 'unread' : ''}">
+        <div class="rec-top">
+          <div>
+            <div class="rec-name">
+              ${esc(r.name)}
+              <span class="status-pill ${isWait ? 'wait' : 'done'}">${isWait ? '상담 대기' : '시술 완료'}</span>
+              ${r.memberType ? `<span class="badge ok">${esc(r.memberType)}</span>` : ''}
+              ${visits > 1 ? `<span class="badge hot">${visits}회차 · 누적 ${fmtWon(spent)}</span>` : ''}
+              ${elapsed >= 42 ? `<span class="badge warn">D+${elapsed} 리터치 시기</span>` : `<span class="badge ok">D+${elapsed}</span>`}
+            </div>
+            <div class="rec-meta">${esc(r.phone)}${r.birth ? ` · 생년 ${esc(r.birth)}` : ''} · ${esc(r.visitRoute || '-')}${r.referrerName ? `(${esc(r.referrerName)})` : ''} · ${esc(r.timeText)}</div>
+            ${allergyAlert}
+            ${(r.safety && r.safety.some(s => s !== '해당 없음')) ? `<div class="allergy-alert">🚨 안전 체크: ${esc(r.safety.filter(s => s !== '해당 없음').join(' · '))}</div>` : ''}
+          </div>
+          <div class="rec-price">${esc(priceLabel)}</div>
+        </div>
+
+        <div class="summary-box" style="margin:8px 0 0;padding:10px 12px;">
+          <div class="sum-row"><span class="sum-k">시술</span><span class="sum-v">${esc(r.services.map(s => s.name).join(', '))}</span></div>
+          ${r.lashConds && r.lashConds.length ? `<div class="sum-row"><span class="sum-k">속눈썹 상태</span><span class="sum-v">${esc(r.lashConds.join(', '))}</span></div>` : ''}
+          <div class="sum-row"><span class="sum-k">컬 / 마지막</span><span class="sum-v">${esc(r.curl)} · ${esc(r.lastPerm)}${r.pastPerm && r.pastPerm.length ? ` (${esc(r.pastPerm.join(', '))})` : ''}</span></div>
+          <div class="sum-row"><span class="sum-k">눈매 / 피부</span><span class="sum-v">${esc(r.eyelid || '미기재')} · ${esc((r.eyeSkin || ['보통이다']).join(', '))}</span></div>
+          <div class="sum-row"><span class="sum-k">홈케어 (영양/생장)</span><span class="sum-v">영양제 ${esc(r.nutrient || '미기재')} · ${r.growth === '생장제 사용 중' ? '<strong style="color:var(--danger);">⚠ 생장제 사용 중</strong>' : '생장제 ' + esc(r.growth || '미기재')}</span></div>
+          <div class="sum-row"><span class="sum-k">렌즈 / 주차</span><span class="sum-v">${(r.lens || '').startsWith('착용 중') ? '⚠ ' + esc(r.lens) : '렌즈 X'} · ${r.parking ? '주차 ' + esc(r.carNumber) : '주차 X'}</span></div>
+          <div class="sum-row"><span class="sum-k">동의</span><span class="sum-v">필수 O · 리뷰 ${r.consents && r.consents.review ? 'O' : 'X'} · 사진 ${photoAgree ? 'O' : 'X'} · 소식 ${r.consents && r.consents.marketing ? 'O' : 'X'}</span></div>
+          ${r.memo ? `<div class="sum-row"><span class="sum-k">고객 메모</span><span class="sum-v">${esc(r.memo)}</span></div>` : ''}
+        </div>
+
+        ${prev ? `
+        <div class="summary-box" style="margin:8px 0 0;padding:8px 12px;border:1px solid var(--border);background:var(--surface);">
+          <div style="font-size:11.5px;font-weight:800;color:var(--yellow-deep);margin-bottom:4px;">🕒 직전 방문 기록 (${esc(prev.timeText)})</div>
+          <div style="font-size:12px;color:var(--ink-sub);">
+            롯드: <strong>${esc(prev.chartRod || '-')}</strong> · 1제/2제: <strong>${esc(prev.chartTime1 || '-')} / ${esc(prev.chartTime2 || '-')}</strong><br>
+            메모: ${esc(prev.ownerNote || '기록 없음')}
+          </div>
+        </div>` : ''}
+
+        <!-- 원장님 전용 펌 차트 (롯드·연화시간·회차권·결과메모) -->
+        <div class="chart-grid">
+          <div class="chart-cell">
+            <label>사용 롯드 (좌/우)</label>
+            <input type="text" value="${esc(r.chartRod || '')}" placeholder="예: 실리콘 M / 눈꼬리 S" onchange="saveChartField('${r.id}', 'chartRod', this.value)">
+          </div>
+          <div class="chart-cell">
+            <label>회차권 잔여 (선택)</label>
+            <input type="text" value="${esc(r.chartTicketLeft || '')}" placeholder="예: 3회권 중 2회 남음" onchange="saveChartField('${r.id}', 'chartTicketLeft', this.value)">
+          </div>
+          <div class="chart-cell">
+            <label>1제 방치 (분)</label>
+            <input type="text" value="${esc(r.chartTime1 || '')}" placeholder="예: 8분" onchange="saveChartField('${r.id}', 'chartTime1', this.value)">
+          </div>
+          <div class="chart-cell">
+            <label>2제 방치 (분)</label>
+            <input type="text" value="${esc(r.chartTime2 || '')}" placeholder="예: 6분" onchange="saveChartField('${r.id}', 'chartTime2', this.value)">
+          </div>
+          <div class="chart-cell full">
+            <label>시술 결과 · 다음 방문 시 바꿀 점</label>
+            <input type="text" value="${esc(r.ownerNote || '')}" placeholder="예: 컬 깔끔함, 다음엔 눈꼬리 S롯드로" onchange="saveChartField('${r.id}', 'ownerNote', this.value)">
+          </div>
+        </div>
+
+        <!-- 시술 전/후 눈매 사진 기록 -->
+        <div class="photo-pair">
+          <label class="photo-slot">
+            ${r.beforePhoto ? `<img src="${r.beforePhoto}" alt="시술 전">` : '<span style="font-size:20px;">📷</span><span class="photo-tag">시술 전 눈매 추가</span>'}
+            <input type="file" accept="image/*" onchange="handlePhoto(event, '${r.id}', 'beforePhoto')">
+          </label>
+          <label class="photo-slot">
+            ${r.afterPhoto ? `<img src="${r.afterPhoto}" alt="시술 후">` : '<span style="font-size:20px;">✨</span><span class="photo-tag">시술 후 눈매 추가</span>'}
+            <input type="file" accept="image/*" onchange="handlePhoto(event, '${r.id}', 'afterPhoto')">
+          </label>
+        </div>
+
+        <div class="msg-tools">
+          <a class="msg-btn kakao" href="https://pf.kakao.com/_fxdWxob/chat" target="_blank" rel="noopener">💬 카톡 1:1 열기</a>
+          <a class="msg-btn" href="sms:${esc(digits)}?body=${preSms}">📩 시술 전 안내</a>
+          <a class="msg-btn" href="sms:${esc(digits)}?body=${afterSms}">💛 시술 후 케어</a>
+          <a class="msg-btn" href="sms:${esc(digits)}?body=${retouchSms}">🔔 리터치 안내</a>
+          <button type="button" class="msg-btn" onclick="toggleCareText('${r.id}')">📝 안내문 보기</button>
+        </div>
+
+        <div id="care_${r.id}" class="summary-box hidden" style="margin-top:8px;font-size:12.5px;user-select:text;-webkit-user-select:text;white-space:pre-line;">[뷰티더영 위례본점] ${esc(r.name)}님, 오늘 ${esc(r.curl)} 시술 받으시느라 수고하셨어요 💛
+- 24시간은 물·스팀·사우나를 피해 주세요.
+- 약 6~8주 뒤 리터치 시기에 맞춰 편하게 카톡 주세요!
+카톡 채널: https://pf.kakao.com/_fxdWxob</div>
+
+        ${r.consents && r.consents.signature ? `<div style="margin-top:8px;font-size:11px;color:var(--ink-muted);">고객 서명: <img src="${r.consents.signature}" alt="서명" style="height:32px;vertical-align:middle;border:1px solid var(--border);border-radius:4px;background:#fff;"></div>` : ''}
+
+        <div class="rec-actions">
+          <button type="button" class="rec-btn" onclick="toggleStatus('${r.id}')">${isWait ? '✓ 시술·확인 완료 처리' : '대기로 되돌리기'}</button>
+          <button type="button" class="rec-btn del" onclick="deleteRecord('${r.id}')">삭제</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function saveChartField(id, field, val) {
+  const raw = localStorage.getItem(id);
+  if (!raw) return;
+  const r = JSON.parse(raw);
+  r[field] = val;
+  localStorage.setItem(id, JSON.stringify(r));
+  sbUpsert(r);
+  showToast('차트 기록 저장');
+}
+
+function handlePhoto(event, id, field) {
+  const file = event.target.files && event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    const img = new Image();
+    img.onload = () => {
+      const maxW = 540;
+      const scale = Math.min(1, maxW / img.width);
+      const w = Math.round(img.width * scale);
+      const h = Math.round(img.height * scale);
+      const canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = h;
+      canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+      const compressed = canvas.toDataURL('image/jpeg', 0.72);
+      const raw = localStorage.getItem(id);
+      if (!raw) return;
+      const r = JSON.parse(raw);
+      r[field] = compressed;
+      try {
+        localStorage.setItem(id, JSON.stringify(r));
+        sbUpsert(r);
+        renderOwnerList();
+        showToast('사진이 저장되었습니다');
+      } catch (err) {
+        showToast('저장 공간이 부족해 오래된 기록을 정리해 주세요');
+      }
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function toggleCareText(id) {
+  const el = document.getElementById('care_' + id);
+  if (el) el.classList.toggle('hidden');
+}
+
+function toggleStatus(id) {
+  const raw = localStorage.getItem(id);
+  if (!raw) return;
+  const r = JSON.parse(raw);
+  r.status = r.status === 'done' ? 'wait' : 'done';
+  localStorage.setItem(id, JSON.stringify(r));
+  sbUpsert(r);
+  updateOwnerCount();
+  renderOwnerList();
+}
+
+function deleteRecord(id) {
+  localStorage.removeItem(id);
+  sbDelete(id);
+  updateOwnerCount();
+  renderOwnerList();
+}
+
+function getOwnerPin() { return localStorage.getItem('beauty_owner_pin') || '4769'; }
+function isOwnerUnlocked() { return sessionStorage.getItem('beauty_owner_unlocked') === '1'; }
+
+function unlockOwner() {
+  const val = (document.getElementById('pinInput').value || '').trim();
+  const err = document.getElementById('pinError');
+  if (val === getOwnerPin()) {
+    sessionStorage.setItem('beauty_owner_unlocked', '1');
+    document.getElementById('pinInput').value = '';
+    err.textContent = '';
+    switchMode('owner');
+  } else {
+    err.textContent = '비밀번호가 맞지 않습니다.';
+  }
+}
+
+document.getElementById('pinInput').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') unlockOwner();
+});
+
+function changePin() { document.getElementById('pinChangeBox').classList.toggle('hidden'); }
+
+function saveNewPin() {
+  const val = (document.getElementById('newPinInput').value || '').trim();
+  if (!/^\d{4}$/.test(val)) return showToast('숫자 4자리를 입력해 주세요');
+  localStorage.setItem('beauty_owner_pin', val);
+  document.getElementById('newPinInput').value = '';
+  document.getElementById('pinChangeBox').classList.add('hidden');
+  showToast('원장님 비밀번호가 변경되었습니다');
+}
+
+function lockAndToClient() {
+  sessionStorage.removeItem('beauty_owner_unlocked');
+  resetForm();
+}
+
+function switchMode(mode) {
+  const clientView = document.getElementById('clientView');
+  const ticketView = document.getElementById('ticketView');
+  const doneView = document.getElementById('doneView');
+  const ownerLockView = document.getElementById('ownerLockView');
+  const ownerView = document.getElementById('ownerView');
+  const stickyBar = document.getElementById('stickyBar');
+  const tabClient = document.getElementById('tabClient');
+  const tabTicket = document.getElementById('tabTicket');
+  const tabOwner = document.getElementById('tabOwner');
+
+  tabClient.classList.remove('active');
+  tabTicket.classList.remove('active');
+  tabOwner.classList.remove('active');
+  clientView.classList.add('hidden');
+  ticketView.classList.add('hidden');
+  doneView.classList.add('hidden');
+  ownerLockView.classList.add('hidden');
+  ownerView.classList.add('hidden');
+  stickyBar.classList.add('hidden');
+
+  if (mode === 'owner') {
+    tabOwner.classList.add('active');
+    if (isOwnerUnlocked()) {
+      ownerView.classList.remove('hidden');
+      renderOwnerList();
+      sbSyncAll();
+    } else {
+      ownerLockView.classList.remove('hidden');
+      document.getElementById('pinError').textContent = '';
+      setTimeout(() => document.getElementById('pinInput').focus(), 100);
+    }
+  } else if (mode === 'ticket') {
+    sessionStorage.removeItem('beauty_owner_unlocked');
+    tabTicket.classList.add('active');
+    ticketView.classList.remove('hidden');
+    setTimeout(initTkSigCanvas, 50);
+  } else {
+    sessionStorage.removeItem('beauty_owner_unlocked');
+    tabClient.classList.add('active');
+    clientView.classList.remove('hidden');
+    stickyBar.classList.remove('hidden');
+    setTimeout(initSigCanvas, 50);
+  }
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+let tkPlan = '3';
+let tkConsent = false;
+let tkSigDrawn = false;
+let tkDrawing = false;
+const tkSigCanvas = document.getElementById('tkSigCanvas');
+const tkSigCtx = tkSigCanvas.getContext('2d');
+
+function initTkSigCanvas() {
+  const ratio = Math.max(window.devicePixelRatio || 1, 1);
+  const w = tkSigCanvas.clientWidth || 300;
+  const h = 110;
+  tkSigCanvas.width = w * ratio;
+  tkSigCanvas.height = h * ratio;
+  tkSigCtx.setTransform(1, 0, 0, 1, 0, 0);
+  tkSigCtx.scale(ratio, ratio);
+  tkSigCtx.lineWidth = 2.2;
+  tkSigCtx.lineCap = 'round';
+  tkSigCtx.lineJoin = 'round';
+  tkSigCtx.strokeStyle = '#141413';
+}
+tkSigCanvas.addEventListener('pointerdown', (e) => {
+  tkDrawing = true;
+  tkSigDrawn = true;
+  const rect = tkSigCanvas.getBoundingClientRect();
+  const pt = e.touches ? e.touches[0] : e;
+  tkSigCtx.beginPath();
+  tkSigCtx.moveTo(pt.clientX - rect.left, pt.clientY - rect.top);
+});
+tkSigCanvas.addEventListener('pointermove', (e) => {
+  if (!tkDrawing) return;
+  const rect = tkSigCanvas.getBoundingClientRect();
+  const pt = e.touches ? e.touches[0] : e;
+  tkSigCtx.lineTo(pt.clientX - rect.left, pt.clientY - rect.top);
+  tkSigCtx.stroke();
+});
+window.addEventListener('pointerup', () => { tkDrawing = false; });
+
+function clearTkSig() {
+  tkSigCtx.clearRect(0, 0, tkSigCanvas.width, tkSigCanvas.height);
+  tkSigDrawn = false;
+}
+
+function pickTicketPlan(p) {
+  tkPlan = p;
+  document.getElementById('tkOpt3').classList.toggle('selected', p === '3');
+  document.getElementById('tkOpt5').classList.toggle('selected', p === '5');
+  document.getElementById('tkOpt10').classList.toggle('selected', p === '10');
+  document.getElementById('tkChk3').textContent = p === '3' ? '✓' : '';
+  document.getElementById('tkChk5').textContent = p === '5' ? '✓' : '';
+  document.getElementById('tkChk10').textContent = p === '10' ? '✓' : '';
+}
+
+function toggleTkConsent() {
+  tkConsent = !tkConsent;
+  document.getElementById('btnTkConsent').classList.toggle('checked', tkConsent);
+  document.getElementById('chkTkConsent').textContent = tkConsent ? '✓' : '';
+}
+
+function submitTicketConsent() {
+  const name = document.getElementById('tkName').value.trim();
+  const phone = document.getElementById('tkPhone').value.trim();
+  const errEl = document.getElementById('ticketError');
+  errEl.classList.remove('show');
+
+  if (!name) { errEl.textContent = '구매 고객 성함을 입력해 주세요.'; errEl.classList.add('show'); return; }
+  if (phone.replace(/\D/g, '').length < 9) { errEl.textContent = '연락처를 정확히 입력해 주세요.'; errEl.classList.add('show'); return; }
+  if (!tkConsent) { errEl.textContent = '티켓팅 이용 규정 필수 동의에 체크해 주세요.'; errEl.classList.add('show'); return; }
+
+  const price = tkPlan === '10' ? 550000 : (tkPlan === '5' ? 275000 : 165000);
+  const label = tkPlan === '10'
+    ? '티켓팅 10회권 (유효기간 15개월 · 틴팅5+수분5 무료 포함)'
+    : (tkPlan === '5' ? '티켓팅 5회권 (유효기간 1년)' : '티켓팅 3회권 (유효기간 6개월)');
+  const now = new Date();
+  const id = 'consult_tk_' + now.getTime();
+  const record = {
+    id,
+    createdAt: now.toISOString(),
+    timeText: now.toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }),
+    status: 'wait',
+    bookingMode: 'pick',
+    memberType: '회원(회차권)',
+    visitRoute: '티켓팅 구매',
+    services: [{ id: 'ticket_' + tkPlan, name: label, price }],
+    totalPrice: price,
+    hasConsult: false,
+    hasTicket: true,
+    curl: '티켓팅 구매 동의서',
+    lastPerm: '-',
+    nutrient: '-',
+    growth: '-',
+    allergy: '없음',
+    lens: '-',
+    parking: false,
+    carNumber: '',
+    name,
+    phone,
+    memo: '예약금 1천원 현장환불 · 당일취소/노쇼 1회차감 · 가족/지인 공용 동의',
+    consents: { privacy: true, photo: false, marketing: false, review: false, signature: tkSigDrawn ? tkSigCanvas.toDataURL('image/png') : null },
+    chart: { rod: '', t1: '', t2: '', ownerMemo: '' }
+  };
+
+  try {
+    localStorage.setItem(id, JSON.stringify(record));
+  } catch (e) {}
+  sbUpsert(record);
+
+  document.getElementById('ticketDoneSummary').innerHTML = `
+    <div class="sum-row"><span class="sum-k">구매 고객</span><span class="sum-v">${esc(name)} · ${esc(phone)}</span></div>
+    <div class="sum-row"><span class="sum-k">구매 권종</span><span class="sum-v">${esc(label)}</span></div>
+    <div class="sum-row"><span class="sum-k">결제 금액</span><span class="sum-v" style="color:var(--yellow-deep);">${fmtWon(price)}</span></div>
+    <div class="sum-row"><span class="sum-k">동의 완료</span><span class="sum-v">유효기간 · 예약금 1천원 환불 · 당일취소/노쇼 차감 · 가족/지인 사용</span></div>
+  `;
+  document.getElementById('ticketFormBox').classList.add('hidden');
+  document.getElementById('ticketDoneBox').classList.remove('hidden');
+  updateOwnerCount();
+  showToast('티켓팅 동의서가 저장되었습니다!');
+}
+
+function resetTicketForm() {
+  tkPlan = '3';
+  tkConsent = false;
+  clearTkSig();
+  document.getElementById('tkName').value = '';
+  document.getElementById('tkPhone').value = '';
+  document.getElementById('ticketError').classList.remove('show');
+  pickTicketPlan('3');
+  document.getElementById('btnTkConsent').classList.remove('checked');
+  document.getElementById('chkTkConsent').textContent = '';
+  document.getElementById('ticketDoneBox').classList.add('hidden');
+  document.getElementById('ticketFormBox').classList.remove('hidden');
+  setTimeout(initTkSigCanvas, 50);
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+function esc(str) {
+  return String(str || '').replace(/[&<>"']/g, m => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[m]));
+}
+
+setVisitKind('first');
+renderLashConds();
+renderServices();
+renderCurls();
+renderChips();
+renderConsents();
+updateEstimate();
+updateOwnerCount();
+setTimeout(initSigCanvas, 80);
+sbSyncAll();
+setInterval(sbSyncAll, 15000);
+</script>
+</body>
+</html>
