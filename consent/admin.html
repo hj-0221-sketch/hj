@@ -77,7 +77,7 @@
     <div style="font-size:28px;margin-bottom:8px;">🔒</div>
     <h1>뷰티더영 쩡원장 전용 현황판</h1>
     <p class="sub" style="margin-bottom:16px;">배포된 전자동의서 사용 카운트와 원장님들의 후기·아이디어를 확인합니다.</p>
-    <input type="password" id="pin" maxlength="4" inputmode="numeric" placeholder="••••">
+    <input type="password" id="pin" maxlength="7" inputmode="numeric" placeholder="•••••••">
     <div id="err" style="color:#B91C1C;font-size:12.5px;font-weight:700;margin:8px 0;min-height:18px;"></div>
     <button type="button" class="btn" onclick="unlock()">확인하기</button>
   </div>
@@ -117,7 +117,7 @@ const SB_KEY = 'sb_publishable_NIrVQBVcDcpcZz9l7dlLGw_OFfOW9_3';
 
 function unlock() {
   const v = document.getElementById('pin').value.trim();
-  if (v === '4769') {
+  if (v === '7487661') {
     document.getElementById('lockCard').classList.add('hidden');
     document.getElementById('dashCard').classList.remove('hidden');
     loadStats();
