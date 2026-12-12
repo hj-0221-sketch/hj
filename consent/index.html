@@ -709,6 +709,7 @@
 
     <div class="btn-row">
       <button type="button" class="btn-primary" onclick="downloadReceiptPng()">🖼️ 동의서 이미지(PNG) 저장</button>
+      <a id="smsAftercareBtn" href="#" class="btn-gold hidden" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;">📩 시술 후 주의사항 문자 보내기</a>
       <button type="button" class="btn-secondary" onclick="window.print()">🖨️ 인쇄 / PDF</button>
       <button type="button" class="btn-secondary" onclick="resetCurrentForm()">새 동의서 작성</button>
     </div>
@@ -1039,6 +1040,11 @@ function resetShopSettings() {
   showToast('설정이 초기화되었습니다');
 }
 
+const IS_PRO_DEMO = new URLSearchParams(location.search).get('pro') === '1';
+if (IS_PRO_DEMO) {
+  document.querySelector('.watermark').classList.add('hidden');
+}
+
 function loadSettingsFromUrl() {
   try {
     const sp = new URLSearchParams(location.search);
@@ -1143,6 +1149,16 @@ function submitForm() {
   ].map(([k, v]) => `<div class="sum-row"><span class="sum-k">${esc(k)}</span><span class="sum-v">${esc(v)}</span></div>`).join('');
 
   document.getElementById('doneSummary').innerHTML = sumHtml;
+  const smsBtn = document.getElementById('smsAftercareBtn');
+  if (IS_PRO_DEMO && currentTab === 'treat') {
+    const digits = phone.replace(/\D/g, '');
+    const catNames = { lash: '속눈썹펌·연장', pmu: '반영구 시술', esthe: '에스테틱', nail: '네일·패디', wax: '왁싱' };
+    const smsBody = `[${shopName}] ${name}님, 오늘 ${catNames[currentCat]} 시술 감사드립니다 💛\n\n[시술 후 주의사항]\n${CAT_DATA[currentCat].notice}`;
+    smsBtn.href = `sms:${digits}?&body=${encodeURIComponent(smsBody)}`;
+    smsBtn.classList.remove('hidden');
+  } else {
+    smsBtn.classList.add('hidden');
+  }
   document.getElementById('viewTreat').classList.add('hidden');
   document.getElementById('viewTicket').classList.add('hidden');
   document.getElementById('viewExp').classList.add('hidden');
