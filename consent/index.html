@@ -378,6 +378,13 @@
         <button type="button" class="btn-gold" onclick="copyShopLink()">🔗 내 샵 전용 링크 복사</button>
         <button type="button" class="btn-secondary" style="padding:9px 12px;font-size:12.5px;" onclick="resetShopSettings()">초기화</button>
       </div>
+
+      <div style="margin-top:16px;padding-top:14px;border-top:1px dashed var(--line);">
+        <div style="font-size:13px;font-weight:800;color:var(--ink);margin-bottom:4px;">💬 제작자(뷰티더영 쩡원장)에게 후기 · 아이디어 보내기</div>
+        <p style="margin:0 0 8px;font-size:12px;color:var(--ink-sub);">사용하시면서 좋았던 점, 추가되었으면 하는 시술 종목이나 기능이 있다면 편하게 남겨주세요. (손님 화면에는 보이지 않습니다)</p>
+        <textarea id="fbMessage" placeholder="예: 왁싱 동의서 너무 잘 쓰고 있어요! 브라질리언 사후관리 문구도 이런 게 있으면 좋겠어요." style="min-height:68px;margin-bottom:8px;"></textarea>
+        <button type="button" class="btn-primary" style="padding:10px 14px;font-size:13px;" onclick="sendOwnerFeedback()">쩡원장님께 후기·아이디어 보내기</button>
+      </div>
     </div>
   </header>
 
@@ -636,7 +643,7 @@
     </div>
   </section>
 
-  <footer class="watermark">
+  <footer class="watermark" onclick="handleWatermarkTap()">
     Created by <strong>뷰티더영 쩡원장</strong> · SINCE 2019 · All Beauty Owners Edition
   </footer>
 </div>
@@ -854,6 +861,46 @@ function decodeUtf8B64(b64) {
   return new TextDecoder().decode(bytes);
 }
 
+const SB_URL = 'https://kjavwewsnhvdbfieofcj.supabase.co';
+const SB_KEY = 'sb_publishable_NIrVQBVcDcpcZz9l7dlLGw_OFfOW9_3';
+
+async function logConsentEvent(eventType, shopName, message) {
+  try {
+    await fetch(`${SB_URL}/rest/v1/consent_logs`, {
+      method: 'POST',
+      headers: {
+        'apikey': SB_KEY,
+        'Authorization': `Bearer ${SB_KEY}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        event_type: eventType,
+        shop_name: (shopName || '').slice(0, 80) || null,
+        message: message ? String(message).slice(0, 1000) : null
+      })
+    });
+  } catch (e) {}
+}
+
+let wmTaps = 0;
+function handleWatermarkTap() {
+  wmTaps++;
+  if (wmTaps >= 5) {
+    wmTaps = 0;
+    document.getElementById('gearBtn').classList.remove('hidden');
+    showToast('원장님 설정 버튼이 열렸습니다');
+  }
+}
+
+async function sendOwnerFeedback() {
+  const msg = (document.getElementById('fbMessage').value || '').trim();
+  if (!msg) { showToast('내용을 먼저 입력해 주세요'); return; }
+  const shopName = (document.getElementById('setShopName').value || '').trim() || '미입력 원장님';
+  await logConsentEvent('feedback', shopName, msg);
+  document.getElementById('fbMessage').value = '';
+  showToast('쩡원장님께 소중한 의견이 전달되었습니다!');
+}
+
 function copyShopLink() {
   const payload = {
     n: document.getElementById('setShopName').value.trim(),
@@ -862,6 +909,7 @@ function copyShopLink() {
   };
   const base = location.origin + location.pathname;
   const url = (payload.n || payload.s || payload.e) ? `${base}?s=${encodeUtf8B64(JSON.stringify(payload))}` : base;
+  logConsentEvent('shop_link', payload.n || '기본매장', null);
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(url).then(() => showToast('내 샵 전용 링크가 복사되었습니다!'));
   } else {
@@ -888,6 +936,7 @@ function loadSettingsFromUrl() {
       if (obj.s) document.getElementById('setShopSub').value = obj.s;
       if (obj.e) document.getElementById('setShopExtra').value = obj.e;
       applyShopSettings();
+      document.getElementById('gearBtn').classList.add('hidden');
     }
   } catch (e) {}
 }
@@ -983,6 +1032,7 @@ function submitForm() {
   document.getElementById('commonSignCard').classList.add('hidden');
   document.getElementById('doneCard').classList.remove('hidden');
   window.scrollTo({ top: 0, behavior: 'smooth' });
+  logConsentEvent('submit', shopName, title);
   showToast('동의서가 완료되었습니다!');
 }
 
@@ -1067,6 +1117,7 @@ function downloadReceiptPng() {
     a.download = `${d.title}_${d.name}.png`;
     a.href = canvas.toDataURL('image/png');
     a.click();
+    logConsentEvent('download_png', d.shopName, d.title);
     showToast('동의서 이미지가 저장되었습니다!');
   };
   img.src = d.sigDataUrl;
@@ -1088,6 +1139,10 @@ function esc(str) {
 loadSettingsFromUrl();
 renderCatSafety();
 setTimeout(initSigCanvas, 80);
+if (!sessionStorage.getItem('consent_visited')) {
+  sessionStorage.setItem('consent_visited', '1');
+  logConsentEvent('visit', document.getElementById('hdrShopName').textContent, null);
+}
 </script>
 </body>
 </html>

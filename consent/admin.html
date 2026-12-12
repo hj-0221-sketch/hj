@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>전자동의서 배포 현황 · 쩡원장 전용</title>
+<style>
+  :root {
+    --bg: #F7F5F0;
+    --card: #FFFFFF;
+    --ink: #1C1B18;
+    --ink-sub: #5A574F;
+    --ink-muted: #8C887E;
+    --line: #E6E1D6;
+    --gold: #B08D57;
+    --gold-bg: #FAF6EE;
+    --gold-border: #E5D5B5;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", sans-serif;
+    padding: 18px 14px 40px;
+  }
+  .wrap { max-width: 720px; margin: 0 auto; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 18px;
+    margin-bottom: 14px;
+    box-shadow: 0 2px 8px rgba(28,27,24,0.03);
+  }
+  h1 { margin: 0 0 4px; font-size: 20px; font-weight: 800; }
+  .sub { margin: 0; font-size: 13px; color: var(--ink-sub); }
+  .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 14px; }
+  @media (min-width: 560px) { .stats { grid-template-columns: repeat(4, 1fr); } }
+  .stat-box {
+    background: var(--gold-bg);
+    border: 1px solid var(--gold-border);
+    border-radius: 12px;
+    padding: 12px;
+    text-align: center;
+  }
+  .stat-num { font-size: 24px; font-weight: 900; color: var(--ink); }
+  .stat-lbl { font-size: 11.5px; font-weight: 700; color: #6B4E1B; margin-top: 2px; }
+  .fb-item {
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin-bottom: 10px;
+    background: #FAF9F6;
+  }
+  .fb-head { display: flex; justify-content: space-between; font-size: 12px; color: var(--ink-muted); margin-bottom: 6px; }
+  .fb-shop { font-weight: 800; color: var(--gold); }
+  .fb-msg { font-size: 13.5px; color: var(--ink); white-space: pre-wrap; line-height: 1.55; }
+  .btn {
+    border: none; background: var(--ink); color: #fff; font-size: 14px; font-weight: 800;
+    padding: 11px 18px; border-radius: 10px; cursor: pointer;
+  }
+  .btn-sub {
+    border: 1px solid var(--line); background: #fff; color: var(--ink); font-size: 12.5px; font-weight: 700;
+    padding: 7px 12px; border-radius: 8px; cursor: pointer;
+  }
+  input {
+    border: 1.5px solid var(--line); border-radius: 10px; padding: 10px 14px;
+    font-size: 20px; text-align: center; letter-spacing: 0.3em; width: 160px;
+  }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div id="lockCard" class="card" style="text-align:center;padding:32px 18px;">
+    <div style="font-size:28px;margin-bottom:8px;">🔒</div>
+    <h1>뷰티더영 쩡원장 전용 현황판</h1>
+    <p class="sub" style="margin-bottom:16px;">배포된 전자동의서 사용 카운트와 원장님들의 후기·아이디어를 확인합니다.</p>
+    <input type="password" id="pin" maxlength="4" inputmode="numeric" placeholder="••••">
+    <div id="err" style="color:#B91C1C;font-size:12.5px;font-weight:700;margin:8px 0;min-height:18px;"></div>
+    <button type="button" class="btn" onclick="unlock()">확인하기</button>
+  </div>
+
+  <div id="dashCard" class="hidden">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <div>
+          <h1>📊 전자동의서 배포 현황</h1>
+          <p class="sub">실시간 집계 · 쩡원장님만 열람 가능</p>
+        </div>
+        <button type="button" class="btn-sub" onclick="loadStats()">새로고침</button>
+      </div>
+      <div class="stats">
+        <div class="stat-box"><div class="stat-num" id="cVisit">-</div><div class="stat-lbl">총 접속(방문)</div></div>
+        <div class="stat-box"><div class="stat-num" id="cLink">-</div><div class="stat-lbl">내 샵 링크 발급</div></div>
+        <div class="stat-box"><div class="stat-num" id="cSubmit">-</div><div class="stat-lbl">동의서 작성 완료</div></div>
+        <div class="stat-box"><div class="stat-num" id="cPng">-</div><div class="stat-lbl">이미지(PNG) 저장</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 style="margin:0 0 12px;font-size:16px;">💬 원장님들이 보낸 후기 · 아이디어</h2>
+      <div id="fbList"><p class="sub">불러오는 중...</p></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const SB_URL = 'https://kjavwewsnhvdbfieofcj.supabase.co';
+const SB_KEY = 'sb_publishable_NIrVQBVcDcpcZz9l7dlLGw_OFfOW9_3';
+
+function unlock() {
+  const v = document.getElementById('pin').value.trim();
+  if (v === '4769') {
+    document.getElementById('lockCard').classList.add('hidden');
+    document.getElementById('dashCard').classList.remove('hidden');
+    loadStats();
+  } else {
+    document.getElementById('err').textContent = '비밀번호가 올바르지 않습니다.';
+  }
+}
+
+document.getElementById('pin').addEventListener('keydown', e => { if (e.key === 'Enter') unlock(); });
+
+async function loadStats() {
+  try {
+    const res = await fetch(`${SB_URL}/rest/v1/consent_logs?select=*&order=created_at.desc&limit=1000`, {
+      headers: { 'apikey': SB_KEY, 'Authorization': `Bearer ${SB_KEY}` }
+    });
+    const rows = await res.json();
+    if (!Array.isArray(rows)) return;
+
+    document.getElementById('cVisit').textContent = rows.filter(r => r.event_type === 'visit').length;
+    document.getElementById('cLink').textContent = rows.filter(r => r.event_type === 'shop_link').length;
+    document.getElementById('cSubmit').textContent = rows.filter(r => r.event_type === 'submit').length;
+    document.getElementById('cPng').textContent = rows.filter(r => r.event_type === 'download_png').length;
+
+    const fbs = rows.filter(r => r.event_type === 'feedback');
+    const fbEl = document.getElementById('fbList');
+    if (!fbs.length) {
+      fbEl.innerHTML = '<p class="sub">아직 도착한 후기나 아이디어가 없습니다.</p>';
+      return;
+    }
+    fbEl.innerHTML = fbs.map(f => {
+      const dt = new Date(f.created_at).toLocaleString('ko-KR');
+      return `<div class="fb-item">
+        <div class="fb-head"><span class="fb-shop">${esc(f.shop_name || '미입력 원장님')}</span><span>${esc(dt)}</span></div>
+        <div class="fb-msg">${esc(f.message)}</div>
+      </div>`;
+    }).join('');
+  } catch (e) {
+    document.getElementById('fbList').innerHTML = '<p class="sub">불러오기 오류가 발생했습니다.</p>';
+  }
+}
+
+function esc(s) {
+  return String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+}
+</script>
+</body>
+</html>
