@@ -708,8 +708,11 @@
   </section>
 
   <footer class="watermark" onclick="handleWatermarkTap()">
-    <div>Created by <strong>뷰티더영® 쩡원장</strong> · SINCE 2019 · All Beauty Owners Edition</div>
-    <div style="margin-top:8px;font-size:11px;line-height:1.6;color:#9A958A;">
+    <div style="display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:4px;">
+      <img src="../beauty/assets/logo-96.png" alt="뷰티더영 로고" style="width:26px;height:26px;border-radius:6px;object-fit:contain;box-shadow:0 1px 4px rgba(0,0,0,0.12);">
+      <span>Created by <strong>뷰티더영® 쩡원장</strong> · SINCE 2019 · All Beauty Owners Edition</span>
+    </div>
+    <div style="margin-top:6px;font-size:11px;line-height:1.6;color:#9A958A;">
       © 뷰티더영(Beauty The Young) 쩡원장. All rights reserved.<br>
       등록상표 제40-2592097호 · 제40-2592101호 · 제40-2592108호<br>
       본 전자동의서의 양식·문구·구성·디자인 및 소스코드에 대한 저작권과 상표권은 뷰티더영 쩡원장에게 있습니다.<br>
@@ -1283,14 +1286,27 @@ function downloadReceiptPng() {
 
     ctx.fillStyle = '#B08D57';
     ctx.font = 'bold 18px sans-serif';
-    ctx.fillText('Created by 뷰티더영 쩡원장 · SINCE 2019', 48, H - 36);
+    ctx.fillText('Created by 뷰티더영® 쩡원장 · SINCE 2019 (등록상표 제40-2592097·2592101·2592108호)', 92, H - 34);
 
-    const a = document.createElement('a');
-    a.download = `${d.title}_${d.name}.png`;
-    a.href = canvas.toDataURL('image/png');
-    a.click();
-    logConsentEvent('download_png', d.shopName, d.title);
-    showToast('동의서 이미지가 저장되었습니다!');
+    const logo = new Image();
+    logo.onload = () => {
+      ctx.drawImage(logo, 48, H - 56, 34, 34);
+      const a = document.createElement('a');
+      a.download = `${d.title}_${d.name}.png`;
+      a.href = canvas.toDataURL('image/png');
+      a.click();
+      logConsentEvent('download_png', d.shopName, d.title);
+      showToast('동의서 이미지가 저장되었습니다!');
+    };
+    logo.onerror = () => {
+      const a = document.createElement('a');
+      a.download = `${d.title}_${d.name}.png`;
+      a.href = canvas.toDataURL('image/png');
+      a.click();
+      logConsentEvent('download_png', d.shopName, d.title);
+      showToast('동의서 이미지가 저장되었습니다!');
+    };
+    logo.src = '../beauty/assets/logo-96.png';
   };
   img.src = d.sigDataUrl;
 }
