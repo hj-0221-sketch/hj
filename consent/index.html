@@ -1,0 +1,1093 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>뷰티샵 통합 전자동의서 | 뷰티더영 쩡원장</title>
+<style>
+  :root {
+    --bg: #F7F5F0;
+    --card: #FFFFFF;
+    --ink: #1C1B18;
+    --ink-sub: #5A574F;
+    --ink-muted: #8C887E;
+    --line: #E6E1D6;
+    --gold: #B08D57;
+    --gold-bg: #FAF6EE;
+    --gold-border: #E5D5B5;
+    --accent: #1C1B18;
+    --danger: #B91C1C;
+    --danger-bg: #FEF2F2;
+    --ok: #15803D;
+    --ok-bg: #F0FDF4;
+    --radius: 16px;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
+    line-height: 1.5;
+    padding-bottom: calc(36px + env(safe-area-inset-bottom));
+  }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 14px 14px 24px; }
+
+  /* Header */
+  .header {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    margin-bottom: 12px;
+    box-shadow: 0 2px 10px rgba(28,27,24,0.04);
+  }
+  .header-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+  .shop-badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: var(--gold);
+    background: var(--gold-bg);
+    border: 1px solid var(--gold-border);
+    padding: 3px 9px;
+    border-radius: 999px;
+    margin-bottom: 6px;
+  }
+  .shop-title { margin: 0; font-size: 20px; font-weight: 800; letter-spacing: -0.02em; }
+  .shop-sub { margin: 3px 0 0; font-size: 12.5px; color: var(--ink-sub); }
+  .btn-gear {
+    flex-shrink: 0;
+    border: 1px solid var(--line);
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 8px 12px;
+    border-radius: 10px;
+    cursor: pointer;
+  }
+  .btn-gear.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+  /* Owner Shop Settings Drawer */
+  .settings-box {
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px dashed var(--line);
+  }
+  .settings-note {
+    font-size: 12px;
+    color: var(--ink-sub);
+    background: var(--gold-bg);
+    border: 1px solid var(--gold-border);
+    padding: 10px 12px;
+    border-radius: 10px;
+    margin-bottom: 12px;
+  }
+
+  /* Mode Tabs */
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    padding: 6px;
+    border-radius: 14px;
+    margin-bottom: 12px;
+  }
+  .tab-btn {
+    border: none;
+    background: transparent;
+    color: var(--ink-sub);
+    font-size: 13.5px;
+    font-weight: 700;
+    padding: 10px 6px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+  .tab-btn.active { background: var(--ink); color: #fff; }
+
+  /* Card Sections */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 18px;
+    margin-bottom: 12px;
+    box-shadow: 0 2px 8px rgba(28,27,24,0.03);
+  }
+  .sec-kicker { font-size: 11px; font-weight: 800; color: var(--gold); letter-spacing: 0.08em; text-transform: uppercase; }
+  .sec-title { margin: 2px 0 6px; font-size: 17px; font-weight: 800; letter-spacing: -0.01em; }
+  .sec-desc { margin: 0 0 14px; font-size: 13px; color: var(--ink-sub); }
+
+  /* Category Pills */
+  .cat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 14px; }
+  @media (min-width: 560px) { .cat-grid { grid-template-columns: repeat(3, 1fr); } }
+  .cat-btn {
+    border: 1.5px solid var(--line);
+    background: #fff;
+    color: var(--ink);
+    border-radius: 12px;
+    padding: 11px 10px;
+    text-align: left;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+  .cat-btn .cat-name { font-size: 13.5px; font-weight: 800; display: block; }
+  .cat-btn .cat-sub { font-size: 11px; color: var(--ink-muted); display: block; margin-top: 2px; }
+  .cat-btn.selected { border-color: var(--ink); background: var(--gold-bg); }
+
+  /* Form Fields */
+  .grid-2 { display: grid; grid-template-columns: 1fr; gap: 10px; }
+  @media (min-width: 540px) { .grid-2 { grid-template-columns: 1fr 1fr; } }
+  .field { margin-bottom: 12px; }
+  .field label { display: block; font-size: 12.5px; font-weight: 700; color: var(--ink); margin-bottom: 5px; }
+  .req { color: var(--danger); }
+  input[type="text"], input[type="tel"], input[type="date"], input[type="number"], textarea, select {
+    width: 100%;
+    border: 1.5px solid var(--line);
+    background: #fff;
+    color: var(--ink);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 14px;
+    font-family: inherit;
+    outline: none;
+  }
+  input:focus, textarea:focus, select:focus { border-color: var(--ink); }
+  textarea { resize: vertical; min-height: 74px; }
+
+  /* Check Chips */
+  .chip-wrap { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 12px; }
+  .chip {
+    border: 1.5px solid var(--line);
+    background: #fff;
+    color: var(--ink-sub);
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 7px 11px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .chip.selected { border-color: var(--ink); background: var(--ink); color: #fff; }
+  .chip.warn.selected { border-color: var(--danger); background: var(--danger); color: #fff; }
+
+  /* Legal Clauses Box */
+  .clause-box {
+    background: #FAF9F6;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 13px 14px;
+    font-size: 12.5px;
+    color: var(--ink-sub);
+    line-height: 1.65;
+    margin-bottom: 12px;
+  }
+  .clause-box strong { color: var(--ink); }
+  .clause-box ul { margin: 6px 0 0; padding-left: 18px; }
+  .clause-box li { margin-bottom: 4px; }
+
+  .shop-extra-banner {
+    background: var(--gold-bg);
+    border: 1px solid var(--gold-border);
+    border-radius: 12px;
+    padding: 12px 14px;
+    font-size: 12.5px;
+    color: #5C441E;
+    margin-bottom: 12px;
+    white-space: pre-wrap;
+  }
+
+  /* Consent Checkboxes */
+  .agree-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    width: 100%;
+    text-align: left;
+    border: 1.5px solid var(--line);
+    background: #fff;
+    padding: 11px 12px;
+    border-radius: 11px;
+    margin-bottom: 8px;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 13px;
+    color: var(--ink);
+  }
+  .agree-item.checked { border-color: var(--ink); background: var(--gold-bg); }
+  .chk-box {
+    width: 20px; height: 20px; flex-shrink: 0;
+    border: 1.5px solid var(--ink-muted);
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 800; color: #fff; margin-top: 1px;
+  }
+  .agree-item.checked .chk-box { background: var(--ink); border-color: var(--ink); }
+
+  /* Signature */
+  .sig-box {
+    border: 1.5px dashed var(--gold);
+    background: #FFFEFC;
+    border-radius: 12px;
+    padding: 10px;
+    margin-top: 10px;
+  }
+  .sig-head { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; font-weight: 700; margin-bottom: 6px; }
+  .sig-canvas {
+    width: 100%;
+    height: 130px;
+    display: block;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    touch-action: none;
+    cursor: crosshair;
+  }
+
+  /* Buttons */
+  .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  .btn-primary {
+    flex: 1; min-width: 160px;
+    border: none;
+    background: var(--ink);
+    color: #fff;
+    font-size: 14.5px;
+    font-weight: 800;
+    padding: 13px 16px;
+    border-radius: 12px;
+    cursor: pointer;
+  }
+  .btn-secondary {
+    border: 1.5px solid var(--line);
+    background: #fff;
+    color: var(--ink);
+    font-size: 13.5px;
+    font-weight: 700;
+    padding: 11px 14px;
+    border-radius: 12px;
+    cursor: pointer;
+  }
+  .btn-gold {
+    border: 1px solid var(--gold-border);
+    background: var(--gold-bg);
+    color: #6B4E1B;
+    font-size: 13px;
+    font-weight: 800;
+    padding: 10px 14px;
+    border-radius: 10px;
+    cursor: pointer;
+  }
+
+  .err-banner {
+    display: none;
+    background: var(--danger-bg);
+    color: var(--danger);
+    border: 1px solid #FECACA;
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+  .err-banner.show { display: block; }
+
+  /* Done Summary */
+  .done-badge {
+    width: 48px; height: 48px; border-radius: 50%;
+    background: var(--ok-bg); color: var(--ok);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px; font-weight: 900; margin: 0 auto 10px;
+  }
+  .sum-table {
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 12px 14px;
+    background: #FAF9F6;
+    margin: 14px 0;
+    font-size: 13px;
+  }
+  .sum-row { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-bottom: 1px dashed var(--line); }
+  .sum-row:last-child { border-bottom: none; }
+  .sum-k { color: var(--ink-muted); font-weight: 600; flex-shrink: 0; }
+  .sum-v { color: var(--ink); font-weight: 700; text-align: right; word-break: break-word; }
+
+  /* Watermark Footer */
+  .watermark {
+    text-align: center;
+    margin-top: 20px;
+    padding: 12px 10px;
+    font-size: 12px;
+    color: var(--ink-muted);
+    letter-spacing: 0.02em;
+  }
+  .watermark strong { color: var(--gold); font-weight: 800; }
+
+  .hidden { display: none !important; }
+  .toast {
+    position: fixed; bottom: calc(22px + env(safe-area-inset-bottom)); left: 50%;
+    transform: translateX(-50%); background: var(--ink); color: #fff;
+    padding: 10px 16px; border-radius: 999px; font-size: 13px; font-weight: 700;
+    opacity: 0; pointer-events: none; transition: 0.2s; z-index: 999;
+  }
+  .toast.show { opacity: 1; }
+
+  @media print {
+    body { background: #fff; }
+    .tabs, .btn-gear, .settings-box, .btn-row, .toast { display: none !important; }
+    .card, .header { box-shadow: none; border-color: #ccc; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <!-- HEADER -->
+  <header class="header">
+    <div class="header-top">
+      <div>
+        <span class="shop-badge" id="hdrBadge">BEAUTY CONSENT</span>
+        <h1 class="shop-title" id="hdrShopName">뷰티샵 통합 전자동의서</h1>
+        <p class="shop-sub" id="hdrShopSub">안전한 시술과 투명한 이용 안내를 위한 표준 전자동의서</p>
+      </div>
+      <button type="button" class="btn-gear" id="gearBtn" onclick="toggleSettings()">⚙ 내 샵 설정</button>
+    </div>
+
+    <!-- OWNER SHOP SETTINGS -->
+    <div id="settingsBox" class="settings-box hidden">
+      <div class="settings-note">
+        <strong>원장님 전용 세팅</strong> · 아래 매장 정보를 입력하고 <strong>[내 샵 전용 링크 복사]</strong>를 누르시면, 고객님께 보낼 때 원장님 매장명과 추가 안내가 박힌 전용 동의서로 열립니다. (개인정보는 서버에 저장되지 않습니다)
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label>매장명 (상호)</label>
+          <input type="text" id="setShopName" placeholder="예: 뷰티더영 위례본점" oninput="applyShopSettings()">
+        </div>
+        <div class="field">
+          <label>매장 연락처 / 인스타</label>
+          <input type="text" id="setShopSub" placeholder="예: 010-0000-0000 · @beauty_shop" oninput="applyShopSettings()">
+        </div>
+      </div>
+      <div class="field">
+        <label>원장님 매장 공통 추가 사항 (모든 동의서에 표시)</label>
+        <textarea id="setShopExtra" placeholder="예: 100% 예약제로 운영되며, 예약 시간 15분 이상 지각 시 시술이 제한될 수 있습니다. 주차는 건물 내 1시간 무료입니다." oninput="applyShopSettings()"></textarea>
+      </div>
+      <div class="btn-row" style="margin-top:4px;">
+        <button type="button" class="btn-gold" onclick="copyShopLink()">🔗 내 샵 전용 링크 복사</button>
+        <button type="button" class="btn-secondary" style="padding:9px 12px;font-size:12.5px;" onclick="resetShopSettings()">초기화</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- TABS -->
+  <nav class="tabs" id="mainTabs">
+    <button type="button" class="tab-btn active" id="tabTreat" onclick="switchTab('treat')">시술동의서</button>
+    <button type="button" class="tab-btn" id="tabTicket" onclick="switchTab('ticket')">회원권·티켓팅</button>
+    <button type="button" class="tab-btn" id="tabExp" onclick="switchTab('exp')">체험단 동의서</button>
+  </nav>
+
+  <div class="err-banner" id="errBanner"></div>
+
+  <!-- TAB 1: TREATMENT CONSENT -->
+  <div id="viewTreat">
+    <section class="card">
+      <div class="sec-kicker">STEP 01 · CATEGORY</div>
+      <h2 class="sec-title">시술 종목 선택</h2>
+      <p class="sec-desc">받으시는 시술을 선택하시면 해당 시술에 맞는 안전 체크와 주의사항이 표시됩니다.</p>
+
+      <div class="cat-grid">
+        <button type="button" class="cat-btn selected" id="cat_lash" onclick="selectCat('lash')">
+          <span class="cat-name">✨ 속눈썹펌 · 연장</span>
+          <span class="cat-sub">펌 · 연장 · 영양케어</span>
+        </button>
+        <button type="button" class="cat-btn" id="cat_pmu" onclick="selectCat('pmu')">
+          <span class="cat-name">🖋️ 반영구 시술</span>
+          <span class="cat-sub">눈썹 · 아이라인 · 입술 · SMP</span>
+        </button>
+        <button type="button" class="cat-btn" id="cat_esthe" onclick="selectCat('esthe')">
+          <span class="cat-name">🌿 에스테틱</span>
+          <span class="cat-sub">피부관리 · 필링 · 기기관리</span>
+        </button>
+        <button type="button" class="cat-btn" id="cat_nail" onclick="selectCat('nail')">
+          <span class="cat-name">💅 네일 · 패디</span>
+          <span class="cat-sub">젤네일 · 패디 · 케어</span>
+        </button>
+        <button type="button" class="cat-btn" id="cat_wax" onclick="selectCat('wax')">
+          <span class="cat-name">🍯 왁싱</span>
+          <span class="cat-sub">페이스 · 바디 · 브라질리언</span>
+        </button>
+      </div>
+
+      <div id="catSafetyWrap"></div>
+    </section>
+
+    <section class="card">
+      <div class="sec-kicker">STEP 02 · CLIENT INFO</div>
+      <h2 class="sec-title">고객 정보 및 특약 사항</h2>
+      <div class="grid-2">
+        <div class="field">
+          <label>고객 성함 <span class="req">*</span></label>
+          <input type="text" id="tName" placeholder="성함을 입력해 주세요">
+        </div>
+        <div class="field">
+          <label>연락처 <span class="req">*</span></label>
+          <input type="tel" id="tPhone" placeholder="010-0000-0000" inputmode="tel">
+        </div>
+      </div>
+      <div class="field">
+        <label>원장님 / 현장 추가 기입 사항 (특약·주의사항 메모)</label>
+        <textarea id="tOwnerExtra" placeholder="원장님이 현장에서 추가로 안내하거나 고객님과 합의한 내용을 자유롭게 적어주세요. (선택)"></textarea>
+      </div>
+    </section>
+  </div>
+
+  <!-- TAB 2: MEMBERSHIP / TICKET CONSENT -->
+  <div id="viewTicket" class="hidden">
+    <section class="card">
+      <div class="sec-kicker">MEMBERSHIP · TICKETING</div>
+      <h2 class="sec-title">회원권 · 티켓팅 이용 동의서</h2>
+      <p class="sec-desc">원장님 매장의 권종과 금액, 유효기간 및 취소·환불 기준을 직접 기입하여 사용하세요.</p>
+
+      <div class="grid-2">
+        <div class="field">
+          <label>권종 / 프로그램명 <span class="req">*</span></label>
+          <input type="text" id="mTitle" placeholder="예: 속눈썹펌 5회권 / 피부관리 정액권">
+        </div>
+        <div class="field">
+          <label>결제 금액 (원) <span class="req">*</span></label>
+          <input type="text" id="mPrice" placeholder="예: 275,000원">
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label>이용 회차 / 적립 혜택</label>
+          <input type="text" id="mCount" placeholder="예: 총 5회 (또는 50만원권)">
+        </div>
+        <div class="field">
+          <label>유효기간</label>
+          <input type="text" id="mExpire" placeholder="예: 구매일로부터 1년">
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label>예약금 및 환불 기준</label>
+          <input type="text" id="mDeposit" placeholder="예: 예약금 1만원(정상 방문 시 차감/환불)">
+        </div>
+        <div class="field">
+          <label>당일 취소·변경 / 노쇼 규정</label>
+          <input type="text" id="mNoshow" placeholder="예: 당일 취소·노쇼 시 1회 차감">
+        </div>
+      </div>
+
+      <div class="field">
+        <label>가족·지인 양도 및 공동 사용 여부</label>
+        <select id="mShare">
+          <option value="본인만 사용 가능 (양도 불가)">본인만 사용 가능 (양도 불가)</option>
+          <option value="가족 및 지인 공동 사용 가능">가족 및 지인 공동 사용 가능</option>
+          <option value="사전 문의 후 양도 가능">사전 문의 후 양도 가능</option>
+        </select>
+      </div>
+
+      <div class="clause-box">
+        <strong>📌 회원권 · 티켓팅 표준 이용 및 환불 안내 (법정 기준 준수)</strong>
+        <ul>
+          <li>본 회원권(티켓팅)은 기재된 유효기간 내에 사용 가능하며, 기간 경과 시 잔여 회차 및 혜택은 소멸될 수 있습니다.</li>
+          <li><strong>중도 해지 및 환불:</strong> 관련 법령(방문판매법 및 소비자분쟁해결기준)에 따라, 이미 이용하신 회차는 <strong>할인 전 1회 정상 시술가</strong>로 공제되며, 위약금(잔여 금액의 10% 이내) 및 결제 수수료를 제외한 잔액이 환불됩니다. (사은품·무료 추가 시술 제공 시 해당 가액이 공제될 수 있습니다.)</li>
+          <li>예약 변경 및 취소는 최소 하루 전까지 연락 부탁드리며, 당일 취소·노쇼 시 안내된 차감 규정이 적용됩니다.</li>
+        </ul>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label>구매 고객 성함 <span class="req">*</span></label>
+          <input type="text" id="mName" placeholder="성함을 입력해 주세요">
+        </div>
+        <div class="field">
+          <label>연락처 <span class="req">*</span></label>
+          <input type="tel" id="mPhone" placeholder="010-0000-0000" inputmode="tel">
+        </div>
+      </div>
+
+      <div class="field">
+        <label>원장님 추가 기입 사항 (특약·세부 조건)</label>
+        <textarea id="mOwnerExtra" placeholder="예: 10회권 구매 시 틴팅 5회 무료 포함, 현금/계좌결제 조건 등 추가 내용을 적어주세요. (선택)"></textarea>
+      </div>
+    </section>
+  </div>
+
+  <!-- TAB 3: EXPERIENCE / SPONSORED CONSENT -->
+  <div id="viewExp" class="hidden">
+    <section class="card">
+      <div class="sec-kicker">INFLUENCER · REVIEW</div>
+      <h2 class="sec-title">체험단 · 협찬 시술 동의서</h2>
+      <p class="sec-desc">무상/할인 협찬 시술 후 업로드 기한, 유지 기간, 초상권 활용에 대한 상호 약속서입니다.</p>
+
+      <div class="grid-2">
+        <div class="field">
+          <label>제공 시술명 <span class="req">*</span></label>
+          <input type="text" id="eService" placeholder="예: 맞춤 속눈썹펌 + 케어">
+        </div>
+        <div class="field">
+          <label>시술 정상가 (미이행 시 기준금액) <span class="req">*</span></label>
+          <input type="text" id="ePrice" placeholder="예: 60,000원">
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label>업로드 채널</label>
+          <input type="text" id="eChannel" placeholder="예: 인스타그램 릴스 / 네이버 블로그">
+        </div>
+        <div class="field">
+          <label>업로드 마감 기한</label>
+          <input type="text" id="eDeadline" placeholder="예: 시술일로부터 7일 이내">
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label>게시글 최소 유지 기간</label>
+          <input type="text" id="eKeep" placeholder="예: 업로드일로부터 6개월 이상 유지">
+        </div>
+        <div class="field">
+          <label>필수 해시태그 / 위치태그</label>
+          <input type="text" id="eTags" placeholder="예: #매장명 #지역속눈썹펌 + 위치태그">
+        </div>
+      </div>
+
+      <div class="clause-box">
+        <strong>📌 체험단 · 협찬 이행 및 초상권 안내</strong>
+        <ul>
+          <li><strong>미이행·임의 삭제 기준:</strong> 약속된 마감 기한 내 리뷰가 업로드되지 않거나 최소 유지 기간 내 임의 삭제·비공개 전환 시, 제공받은 시술의 <strong>정상 시술가 전액이 청구</strong>될 수 있음에 동의합니다.</li>
+          <li><strong>초상권 및 2차 활용 동의:</strong> 시술 전·후 촬영된 사진/영상 및 작성된 리뷰 콘텐츠는 매장 홍보(SNS, 블로그, 플레이스, 홈페이지 등) 목적의 2차 자료로 활용될 수 있습니다.</li>
+          <li><strong>공정위 표기:</strong> 협찬·체험단 게시글 작성 시 관련 법령에 따라 '소정의 시술을 제공받아 작성함' 등 경제적 이해관계를 명확히 표기합니다.</li>
+        </ul>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label>체험단 성함 <span class="req">*</span></label>
+          <input type="text" id="eName" placeholder="성함을 입력해 주세요">
+        </div>
+        <div class="field">
+          <label>연락처 <span class="req">*</span></label>
+          <input type="tel" id="ePhone" placeholder="010-0000-0000" inputmode="tel">
+        </div>
+      </div>
+
+      <div class="field">
+        <label>원장님 추가 기입 사항 (가이드·특약)</label>
+        <textarea id="eOwnerExtra" placeholder="예: 릴스 15초 이상, 비포/애프터 컷 필수 포함 등 추가 가이드를 적어주세요. (선택)"></textarea>
+      </div>
+    </section>
+  </div>
+
+  <!-- COMMON CONSENT & SIGNATURE -->
+  <section class="card" id="commonSignCard">
+    <div id="shopExtraDisplay" class="shop-extra-banner hidden"></div>
+
+    <div class="sec-kicker">AGREEMENT &amp; SIGNATURE</div>
+    <h2 class="sec-title">법적 고지 확인 및 서명</h2>
+
+    <div class="clause-box" style="margin-bottom:10px;">
+      <strong>🔒 개인정보 수집·이용 및 미용 시술 안내</strong><br>
+      수집 항목: 성함, 연락처, 시술·이용 체크 내용, 서명 / 목적: 고객 상담, 안전 시술, 예약 및 사후 관리 / 보유 기간: 목적 달성 후 1년(또는 관계 법령 기준). 동의를 거부할 권리가 있으나, 미동의 시 시술 및 회원권·체험단 진행이 제한될 수 있습니다. 본 시술은 의료 행위가 아닌 미용 목적의 서비스입니다.
+    </div>
+
+    <button type="button" class="agree-item" id="agPrivacy" onclick="toggleAgree('privacy')">
+      <div class="chk-box" id="chkPrivacy"></div>
+      <div><strong>[필수]</strong> 위 개인정보 수집·이용 및 해당 동의서 안내 조항을 모두 확인하였으며 이에 동의합니다. <span class="req">*</span></div>
+    </button>
+
+    <button type="button" class="agree-item" id="agPhoto" onclick="toggleAgree('photo')">
+      <div class="chk-box" id="chkPhoto"></div>
+      <div><strong>[선택]</strong> 시술 전·후 사진 촬영 및 매장 포트폴리오(SNS/블로그) 게시에 동의합니다. (모자이크/크롭 처리 가능)</div>
+    </button>
+
+    <div class="sig-box">
+      <div class="sig-head">
+        <span>고객 자필 서명 <span class="req">*</span> <span style="font-weight:500;color:var(--ink-muted);">(손가락 또는 펜으로 서명)</span></span>
+        <button type="button" class="btn-secondary" style="padding:4px 10px;font-size:11.5px;" onclick="clearSig()">지우기</button>
+      </div>
+      <canvas id="sigCanvas" class="sig-canvas"></canvas>
+    </div>
+
+    <div class="btn-row">
+      <button type="button" class="btn-primary" onclick="submitForm()">동의서 작성 완료하기</button>
+    </div>
+  </section>
+
+  <!-- DONE VIEW -->
+  <section class="card hidden" id="doneCard" style="text-align:center;">
+    <div class="done-badge">✓</div>
+    <h2 style="margin:0 0 4px;font-size:20px;font-weight:800;">전자동의서 작성이 완료되었습니다</h2>
+    <p style="margin:0;font-size:13px;color:var(--ink-sub);">아래 버튼으로 원장님 기기에 이미지(PNG) 또는 PDF로 바로 보관하실 수 있어요.</p>
+
+    <div class="sum-table" id="doneSummary" style="text-align:left;"></div>
+
+    <div class="btn-row">
+      <button type="button" class="btn-primary" onclick="downloadReceiptPng()">🖼️ 동의서 이미지(PNG) 저장</button>
+      <button type="button" class="btn-secondary" onclick="window.print()">🖨️ 인쇄 / PDF</button>
+      <button type="button" class="btn-secondary" onclick="resetCurrentForm()">새 동의서 작성</button>
+    </div>
+  </section>
+
+  <footer class="watermark">
+    Created by <strong>뷰티더영 쩡원장</strong> · SINCE 2019 · All Beauty Owners Edition
+  </footer>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const CAT_DATA = {
+  lash: {
+    title: '속눈썹펌 · 연장 안전 체크 & 주의사항',
+    checks: [
+      '현재 안구질환(다래끼·결막염·충혈) 있음',
+      '최근 1개월 내 눈·눈 주변 수술/시술 있음',
+      '눈 주변 피부가 예민하거나 알러지 있음',
+      '속눈썹 생장제/영양제 사용 중',
+      '콘택트렌즈 착용 중',
+      '특이사항 없음'
+    ],
+    notice: '• 시술 중 눈을 뜨거나 움직이면 펌제·글루가 들어가 따가울 수 있으니 눈을 꼭 감아주세요.\n• 시술 후 4~6시간 동안 물 세안·사우나·눈 비비기를 피해 주세요.\n• 개인 모질과 모근 성장 주기에 따라 유지력 및 컬 느낌에 차이가 있을 수 있습니다.'
+  },
+  pmu: {
+    title: '반영구 (눈썹·아이라인·입술·SMP) 안전 체크 & 주의사항',
+    checks: [
+      '켈로이드성 피부 / 상처 치유 지연 체질',
+      '임신·수유 중 또는 최근 6개월 내 호르몬 변화',
+      '당뇨·고혈압·혈액응고장애·아스피린 복용',
+      '기존 반영구 시술 이력 / 레이저 제거 이력 있음',
+      '피부염·포진(헤르페스)·아토피 등 피부질환 있음',
+      '특이사항 없음'
+    ],
+    notice: '• 반영구는 1회로 완성되지 않으며, 탈각 후 피부 타입·유분기에 따라 색소 착색률 차이가 있어 리터치 과정이 필요할 수 있습니다.\n• 사람 얼굴의 골격·근육 비대칭으로 인해 100% 완벽한 대칭은 어렵습니다.\n• 시술 후 1주일간 물·땀·사우나·음주·스크럽을 피하고, 딱지를 억지로 떼지 마세요.'
+  },
+  esthe: {
+    title: '에스테틱 (피부·필링·기기관리) 안전 체크 & 주의사항',
+    checks: [
+      '최근 2주 내 피부과 시술(레이저·필링·보톡스 등)',
+      '여드름약(이소티논 등) 또는 스테로이드 복용/도포',
+      '금속 알러지 또는 특정 화장품 성분 알러지',
+      '임신 중 또는 심장질환·체내 금속 보형물 있음',
+      '심한 홍조·접촉성 피부염·아토피',
+      '특이사항 없음'
+    ],
+    notice: '• 관리 후 일시적인 붉음증·열감·각질 탈락·명현 반응이 나타날 수 있으며 보통 수일 내 완화됩니다.\n• 시술 후 3~5일간 고온 사우나·격한 운동·레티놀/AHA 등 자극성 화장품 사용을 피해 주세요.\n• 외출 시 자외선 차단제를 꼼꼼히 발라 색소침착을 예방해 주세요.'
+  },
+  nail: {
+    title: '네일 · 패디 안전 체크 & 주의사항',
+    checks: [
+      '손·발톱 무좀, 내성발톱, 염증/상처 있음',
+      '젤 알러지 또는 아세톤·프라이머 자극 경험',
+      '손·발톱이 얇아져 찢어짐/들뜸 심함',
+      '당뇨 등 말초 순환 질환 있음',
+      '특이사항 없음'
+    ],
+    notice: '• 젤 네일·패디는 손·발톱 상태 및 생활 습관(물 접촉·열기)에 따라 유지 기간에 차이가 있습니다.\n• 유지 기간 경과 후 억지로 뜯어내면 손·발톱 표면 손상이 발생하므로 반드시 샵에서 안전 제거를 권장합니다.\n• 3~4주 이상 장기 방치 시 들뜬 틈으로 습기가 차 녹농균이 발생할 수 있습니다.'
+  },
+  wax: {
+    title: '왁싱 (페이스·바디·브라질리언) 안전 체크 & 주의사항',
+    checks: [
+      '최근 2주 내 레이저 제모·태닝·필링·스크럽',
+      '피부과 처방 연고(레티놀·스테로이드) 사용 중',
+      '아토피·습진·모낭염·상처·정맥류 있음',
+      '임신 중 또는 생리 기간(피부 예민 상태)',
+      '특이사항 없음'
+    ],
+    notice: '• 왁싱 시 각질층과 모근이 함께 탈락되며 일시적인 붉음증, 모낭 부종, 미세 스킨탈락(각질 벗겨짐)이 발생할 수 있습니다.\n• 시술 후 48시간 동안 사우나·수영·태닝·격한 운동·오일/향료 제품 사용을 피해 주세요.\n• 인그로운 헤어(매몰모) 예방을 위해 시술 3~5일 후부터 주 1~2회 부드러운 스크럽 및 보습을 권장합니다.'
+  }
+};
+
+let currentTab = 'treat';
+let currentCat = 'lash';
+let selectedChecks = new Set();
+let agrees = { privacy: false, photo: false };
+let lastSubmitted = null;
+
+function switchTab(tab) {
+  currentTab = tab;
+  ['treat', 'ticket', 'exp'].forEach(t => {
+    document.getElementById('tab' + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle('active', t === tab);
+    document.getElementById('view' + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle('hidden', t !== tab);
+  });
+  document.getElementById('commonSignCard').classList.remove('hidden');
+  document.getElementById('doneCard').classList.add('hidden');
+  document.getElementById('errBanner').classList.remove('show');
+  setTimeout(initSigCanvas, 40);
+}
+
+function selectCat(cat) {
+  currentCat = cat;
+  selectedChecks.clear();
+  Object.keys(CAT_DATA).forEach(k => {
+    document.getElementById('cat_' + k).classList.toggle('selected', k === cat);
+  });
+  renderCatSafety();
+}
+
+function renderCatSafety() {
+  const data = CAT_DATA[currentCat];
+  const wrap = document.getElementById('catSafetyWrap');
+  wrap.innerHTML = `
+    <div style="font-size:13px;font-weight:800;margin:6px 0 8px;">${esc(data.title)} (해당 항목 모두 선택)</div>
+    <div class="chip-wrap" id="safetyChips">
+      ${data.checks.map((c, idx) => {
+        const isNone = c.includes('특이사항 없음');
+        const sel = selectedChecks.has(c);
+        return `<button type="button" class="chip ${isNone ? '' : 'warn'} ${sel ? 'selected' : ''}" onclick="toggleCheck(${idx})">${esc(c)}</button>`;
+      }).join('')}
+    </div>
+    <div class="clause-box" style="white-space:pre-line;"><strong>⚠️ 시술 전·후 필수 안내</strong>\n${esc(data.notice)}</div>
+  `;
+}
+
+function toggleCheck(idx) {
+  const list = CAT_DATA[currentCat].checks;
+  const val = list[idx];
+  if (val.includes('특이사항 없음')) {
+    selectedChecks.clear();
+    selectedChecks.add(val);
+  } else {
+    selectedChecks.forEach(v => { if (v.includes('특이사항 없음')) selectedChecks.delete(v); });
+    if (selectedChecks.has(val)) selectedChecks.delete(val);
+    else selectedChecks.add(val);
+  }
+  renderCatSafety();
+}
+
+function toggleAgree(key) {
+  agrees[key] = !agrees[key];
+  const btn = document.getElementById(key === 'privacy' ? 'agPrivacy' : 'agPhoto');
+  const chk = document.getElementById(key === 'privacy' ? 'chkPrivacy' : 'chkPhoto');
+  btn.classList.toggle('checked', agrees[key]);
+  chk.textContent = agrees[key] ? '✓' : '';
+}
+
+/* Signature Canvas (Touch + Pointer for Galaxy Tab S-Pen & iPad) */
+const sigCanvas = document.getElementById('sigCanvas');
+const sigCtx = sigCanvas.getContext('2d');
+let isDrawing = false;
+let hasSigned = false;
+
+function initSigCanvas() {
+  const ratio = Math.max(window.devicePixelRatio || 1, 1);
+  const w = sigCanvas.clientWidth || 320;
+  const h = 130;
+  sigCanvas.width = w * ratio;
+  sigCanvas.height = h * ratio;
+  sigCtx.setTransform(1, 0, 0, 1, 0, 0);
+  sigCtx.scale(ratio, ratio);
+  sigCtx.lineWidth = 2.4;
+  sigCtx.lineCap = 'round';
+  sigCtx.lineJoin = 'round';
+  sigCtx.strokeStyle = '#1C1B18';
+}
+
+function getPt(e) {
+  const r = sigCanvas.getBoundingClientRect();
+  const src = e.touches && e.touches[0] ? e.touches[0] : e;
+  return { x: src.clientX - r.left, y: src.clientY - r.top };
+}
+sigCanvas.addEventListener('pointerdown', e => {
+  e.preventDefault();
+  isDrawing = true; hasSigned = true;
+  const p = getPt(e);
+  sigCtx.beginPath(); sigCtx.moveTo(p.x, p.y);
+});
+sigCanvas.addEventListener('pointermove', e => {
+  if (!isDrawing) return;
+  e.preventDefault();
+  const p = getPt(e);
+  sigCtx.lineTo(p.x, p.y); sigCtx.stroke();
+});
+window.addEventListener('pointerup', () => { isDrawing = false; });
+
+function clearSig() {
+  sigCtx.clearRect(0, 0, sigCanvas.width, sigCanvas.height);
+  hasSigned = false;
+}
+
+/* Shop Settings & Shareable URL */
+function toggleSettings() {
+  const box = document.getElementById('settingsBox');
+  const btn = document.getElementById('gearBtn');
+  box.classList.toggle('hidden');
+  btn.classList.toggle('active', !box.classList.contains('hidden'));
+}
+
+function applyShopSettings() {
+  const name = document.getElementById('setShopName').value.trim();
+  const sub = document.getElementById('setShopSub').value.trim();
+  const extra = document.getElementById('setShopExtra').value.trim();
+
+  document.getElementById('hdrShopName').textContent = name || '뷰티샵 통합 전자동의서';
+  document.getElementById('hdrShopSub').textContent = sub || '안전한 시술과 투명한 이용 안내를 위한 표준 전자동의서';
+  document.getElementById('hdrBadge').textContent = name ? name.toUpperCase() : 'BEAUTY CONSENT';
+
+  const banner = document.getElementById('shopExtraDisplay');
+  if (extra) {
+    banner.textContent = '📌 매장 추가 안내사항\n' + extra;
+    banner.classList.remove('hidden');
+  } else {
+    banner.classList.add('hidden');
+  }
+}
+
+function encodeUtf8B64(str) {
+  const bytes = new TextEncoder().encode(str);
+  let bin = '';
+  bytes.forEach(b => bin += String.fromCharCode(b));
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+function decodeUtf8B64(b64) {
+  const norm = b64.replace(/-/g, '+').replace(/_/g, '/');
+  const bin = atob(norm);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new TextDecoder().decode(bytes);
+}
+
+function copyShopLink() {
+  const payload = {
+    n: document.getElementById('setShopName').value.trim(),
+    s: document.getElementById('setShopSub').value.trim(),
+    e: document.getElementById('setShopExtra').value.trim()
+  };
+  const base = location.origin + location.pathname;
+  const url = (payload.n || payload.s || payload.e) ? `${base}?s=${encodeUtf8B64(JSON.stringify(payload))}` : base;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(url).then(() => showToast('내 샵 전용 링크가 복사되었습니다!'));
+  } else {
+    showToast('주소창 URL을 복사해 주세요');
+  }
+}
+
+function resetShopSettings() {
+  document.getElementById('setShopName').value = '';
+  document.getElementById('setShopSub').value = '';
+  document.getElementById('setShopExtra').value = '';
+  applyShopSettings();
+  if (location.search) history.replaceState(null, '', location.pathname);
+  showToast('설정이 초기화되었습니다');
+}
+
+function loadSettingsFromUrl() {
+  try {
+    const sp = new URLSearchParams(location.search);
+    const s = sp.get('s');
+    if (s) {
+      const obj = JSON.parse(decodeUtf8B64(s));
+      if (obj.n) document.getElementById('setShopName').value = obj.n;
+      if (obj.s) document.getElementById('setShopSub').value = obj.s;
+      if (obj.e) document.getElementById('setShopExtra').value = obj.e;
+      applyShopSettings();
+    }
+  } catch (e) {}
+}
+
+/* Submit & PNG Certificate Generator */
+function submitForm() {
+  const err = document.getElementById('errBanner');
+  err.classList.remove('show');
+
+  let name = '', phone = '', rows = [], title = '';
+  const shopName = document.getElementById('hdrShopName').textContent;
+  const shopExtra = document.getElementById('setShopExtra').value.trim();
+
+  if (currentTab === 'treat') {
+    name = document.getElementById('tName').value.trim();
+    phone = document.getElementById('tPhone').value.trim();
+    const extra = document.getElementById('tOwnerExtra').value.trim();
+    const catNames = { lash: '속눈썹펌 · 연장', pmu: '반영구 시술', esthe: '에스테틱', nail: '네일 · 패디', wax: '왁싱' };
+    title = '시술 전자동의서';
+    rows = [
+      ['시술 종목', catNames[currentCat]],
+      ['건강·안전 체크', selectedChecks.size ? Array.from(selectedChecks).join(', ') : '미체크'],
+      ['원장님 추가사항', extra || '-']
+    ];
+  } else if (currentTab === 'ticket') {
+    const mTitle = document.getElementById('mTitle').value.trim();
+    const mPrice = document.getElementById('mPrice').value.trim();
+    name = document.getElementById('mName').value.trim();
+    phone = document.getElementById('mPhone').value.trim();
+    if (!mTitle || !mPrice) { showErr('권종명과 결제 금액을 입력해 주세요.'); return; }
+    title = '회원권·티켓팅 동의서';
+    rows = [
+      ['권종 / 프로그램', mTitle],
+      ['결제 금액', mPrice],
+      ['회차 / 혜택', document.getElementById('mCount').value.trim() || '-'],
+      ['유효기간', document.getElementById('mExpire').value.trim() || '-'],
+      ['예약금 / 환불', document.getElementById('mDeposit').value.trim() || '-'],
+      ['취소 / 노쇼 규정', document.getElementById('mNoshow').value.trim() || '-'],
+      ['양도·공동사용', document.getElementById('mShare').value],
+      ['원장님 추가사항', document.getElementById('mOwnerExtra').value.trim() || '-']
+    ];
+  } else {
+    const eService = document.getElementById('eService').value.trim();
+    const ePrice = document.getElementById('ePrice').value.trim();
+    name = document.getElementById('eName').value.trim();
+    phone = document.getElementById('ePhone').value.trim();
+    if (!eService || !ePrice) { showErr('제공 시술명과 정상가를 입력해 주세요.'); return; }
+    title = '체험단·협찬 동의서';
+    rows = [
+      ['제공 시술', eService],
+      ['정상가(기준금액)', ePrice],
+      ['업로드 채널', document.getElementById('eChannel').value.trim() || '-'],
+      ['업로드 기한', document.getElementById('eDeadline').value.trim() || '-'],
+      ['최소 유지기간', document.getElementById('eKeep').value.trim() || '-'],
+      ['필수 해시태그', document.getElementById('eTags').value.trim() || '-'],
+      ['원장님 추가사항', document.getElementById('eOwnerExtra').value.trim() || '-']
+    ];
+  }
+
+  if (!name) { showErr('고객 성함을 입력해 주세요.'); return; }
+  if (phone.replace(/\D/g, '').length < 9) { showErr('연락처를 정확히 입력해 주세요.'); return; }
+  if (!agrees.privacy) { showErr('필수 개인정보 및 이용 동의에 체크해 주세요.'); return; }
+  if (!hasSigned) { showErr('하단 서명란에 자필 서명을 해 주세요.'); return; }
+
+  const nowStr = new Date().toLocaleString('ko-KR');
+  const sigDataUrl = sigCanvas.toDataURL('image/png');
+  lastSubmitted = {
+    shopName,
+    shopExtra,
+    title,
+    name,
+    phone,
+    nowStr,
+    photoAgree: agrees.photo ? '동의함' : '미동의',
+    rows,
+    sigDataUrl
+  };
+
+  const sumHtml = [
+    ['매장명', shopName],
+    ['동의서 종류', title],
+    ['작성 일시', nowStr],
+    ['고객명 / 연락처', `${name} (${phone})`],
+    ...rows,
+    ...(shopExtra ? [['매장 공통 안내', shopExtra]] : []),
+    ['사진·포트폴리오 동의', lastSubmitted.photoAgree]
+  ].map(([k, v]) => `<div class="sum-row"><span class="sum-k">${esc(k)}</span><span class="sum-v">${esc(v)}</span></div>`).join('');
+
+  document.getElementById('doneSummary').innerHTML = sumHtml;
+  document.getElementById('viewTreat').classList.add('hidden');
+  document.getElementById('viewTicket').classList.add('hidden');
+  document.getElementById('viewExp').classList.add('hidden');
+  document.getElementById('commonSignCard').classList.add('hidden');
+  document.getElementById('doneCard').classList.remove('hidden');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  showToast('동의서가 완료되었습니다!');
+}
+
+function showErr(msg) {
+  const err = document.getElementById('errBanner');
+  err.textContent = msg;
+  err.classList.add('show');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function resetCurrentForm() {
+  clearSig();
+  agrees = { privacy: false, photo: false };
+  ['agPrivacy', 'agPhoto'].forEach(id => document.getElementById(id).classList.remove('checked'));
+  ['chkPrivacy', 'chkPhoto'].forEach(id => document.getElementById(id).textContent = '');
+  ['tName','tPhone','tOwnerExtra','mName','mPhone','mOwnerExtra','eName','ePhone','eOwnerExtra'].forEach(id => {
+    const el = document.getElementById(id); if (el) el.value = '';
+  });
+  switchTab(currentTab);
+}
+
+function downloadReceiptPng() {
+  if (!lastSubmitted) return;
+  const d = lastSubmitted;
+  const canvas = document.createElement('canvas');
+  const W = 900;
+  const lines = [
+    ['매장명', d.shopName],
+    ['동의서', d.title],
+    ['작성일시', d.nowStr],
+    ['고객정보', `${d.name} (${d.phone})`],
+    ...d.rows,
+    ...(d.shopExtra ? [['매장공통안내', d.shopExtra]] : []),
+    ['사진활용동의', d.photoAgree]
+  ];
+  const H = 340 + lines.length * 46 + 220;
+  canvas.width = W;
+  canvas.height = H;
+  const ctx = canvas.getContext('2d');
+
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fillRect(0, 0, W, H);
+
+  ctx.fillStyle = '#1C1B18';
+  ctx.fillRect(0, 0, W, 120);
+  ctx.fillStyle = '#E5D5B5';
+  ctx.font = 'bold 20px sans-serif';
+  ctx.fillText(d.shopName, 48, 48);
+  ctx.fillStyle = '#FFFFFF';
+  ctx.font = 'bold 34px sans-serif';
+  ctx.fillText(d.title, 48, 92);
+
+  let y = 175;
+  lines.forEach(([k, v]) => {
+    ctx.fillStyle = '#8C887E';
+    ctx.font = 'bold 20px sans-serif';
+    ctx.fillText(k, 48, y);
+    ctx.fillStyle = '#1C1B18';
+    ctx.font = '20px sans-serif';
+    const txt = String(v).slice(0, 42);
+    ctx.fillText(txt, 250, y);
+    ctx.strokeStyle = '#EFECE6';
+    ctx.beginPath(); ctx.moveTo(48, y + 16); ctx.lineTo(W - 48, y + 16); ctx.stroke();
+    y += 46;
+  });
+
+  ctx.fillStyle = '#5A574F';
+  ctx.font = 'bold 20px sans-serif';
+  ctx.fillText('고객 자필 서명 (법적 고지 및 이용 규정 동의 완료)', 48, y + 25);
+
+  const img = new Image();
+  img.onload = () => {
+    ctx.strokeStyle = '#E5D5B5';
+    ctx.strokeRect(48, y + 40, 360, 120);
+    ctx.drawImage(img, 54, y + 44, 348, 112);
+
+    ctx.fillStyle = '#B08D57';
+    ctx.font = 'bold 18px sans-serif';
+    ctx.fillText('Created by 뷰티더영 쩡원장 · SINCE 2019', 48, H - 36);
+
+    const a = document.createElement('a');
+    a.download = `${d.title}_${d.name}.png`;
+    a.href = canvas.toDataURL('image/png');
+    a.click();
+    showToast('동의서 이미지가 저장되었습니다!');
+  };
+  img.src = d.sigDataUrl;
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+function esc(str) {
+  return String(str || '').replace(/[&<>"']/g, m => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[m]));
+}
+
+loadSettingsFromUrl();
+renderCatSafety();
+setTimeout(initSigCanvas, 80);
+</script>
+</body>
+</html>
