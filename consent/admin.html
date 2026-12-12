@@ -91,11 +91,20 @@
         </div>
         <button type="button" class="btn-sub" onclick="loadStats()">새로고침</button>
       </div>
-      <div class="stats">
-        <div class="stat-box"><div class="stat-num" id="cVisit">-</div><div class="stat-lbl">총 접속(방문)</div></div>
+      <div style="font-size:12px;font-weight:800;color:#6B4E1B;margin-top:12px;">🆓 무료 배포판 카운트</div>
+      <div class="stats" style="margin-top:6px;">
+        <div class="stat-box"><div class="stat-num" id="cVisit">-</div><div class="stat-lbl">무료 접속</div></div>
         <div class="stat-box"><div class="stat-num" id="cLink">-</div><div class="stat-lbl">내 샵 링크 발급</div></div>
-        <div class="stat-box"><div class="stat-num" id="cSubmit">-</div><div class="stat-lbl">동의서 작성 완료</div></div>
-        <div class="stat-box"><div class="stat-num" id="cPng">-</div><div class="stat-lbl">이미지(PNG) 저장</div></div>
+        <div class="stat-box"><div class="stat-num" id="cSubmit">-</div><div class="stat-lbl">무료 작성</div></div>
+        <div class="stat-box"><div class="stat-num" id="cPng">-</div><div class="stat-lbl">무료 PNG 저장</div></div>
+      </div>
+
+      <div style="font-size:12px;font-weight:800;color:#1D4ED8;margin-top:14px;">💎 유료(PRO) 카운트</div>
+      <div class="stats" style="margin-top:6px;">
+        <div class="stat-box" style="background:#EFF6FF;border-color:#BFDBFE;"><div class="stat-num" id="pVisit">-</div><div class="stat-lbl" style="color:#1E40AF;">유료 접속</div></div>
+        <div class="stat-box" style="background:#EFF6FF;border-color:#BFDBFE;"><div class="stat-num" id="pOrder">-</div><div class="stat-lbl" style="color:#1E40AF;">맞춤 제작 신청</div></div>
+        <div class="stat-box" style="background:#EFF6FF;border-color:#BFDBFE;"><div class="stat-num" id="pSubmit">-</div><div class="stat-lbl" style="color:#1E40AF;">유료 작성</div></div>
+        <div class="stat-box" style="background:#EFF6FF;border-color:#BFDBFE;"><div class="stat-num" id="pPng">-</div><div class="stat-lbl" style="color:#1E40AF;">유료 PNG 저장</div></div>
       </div>
     </div>
 
@@ -140,6 +149,11 @@ async function loadStats() {
     document.getElementById('cLink').textContent = rows.filter(r => r.event_type === 'shop_link').length;
     document.getElementById('cSubmit').textContent = rows.filter(r => r.event_type === 'submit').length;
     document.getElementById('cPng').textContent = rows.filter(r => r.event_type === 'download_png').length;
+
+    document.getElementById('pVisit').textContent = rows.filter(r => r.event_type === 'visit_pro').length;
+    document.getElementById('pOrder').textContent = rows.filter(r => r.event_type === 'custom_order').length;
+    document.getElementById('pSubmit').textContent = rows.filter(r => r.event_type === 'submit_pro').length;
+    document.getElementById('pPng').textContent = rows.filter(r => r.event_type === 'download_png_pro').length;
 
     const statuses = {};
     rows.filter(r => r.event_type === 'order_status').forEach(s => {

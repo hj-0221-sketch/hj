@@ -398,7 +398,8 @@
           <strong style="color:var(--ink);">📌 맞춤 제작 가이드라인 (필독)</strong><br>
           • <strong>제공 범위:</strong> 보유 중인 로고(PNG/JPG) 삽입 · 상호/연락처/대표 컬러 변경 · 시술 메뉴/특약 문구 반영 · 워터마크 제거 <em>(로고 신규 제작 및 레이아웃·신규 기능 개발은 미포함)</em><br>
           • <strong>자료 전달:</strong> 입금 후 카톡으로 ① 로고 파일 ② 상호/연락처 ③ 메뉴·특약 텍스트를 1회 일괄 전달해 주세요.<br>
-          • <strong>납품 및 수정:</strong> 자료 확인 후 영업일 1~2일 내 납품 · <strong>단순 오타/문구 수정 1회 무료</strong> (이후 추가 수정은 별도 비용) · 제작 착수 후 단순 변심 환불 불가
+          • <strong>제작 기간 및 수정:</strong> <strong>제작은 입금 순서대로 진행되며 약 3~7일 소요</strong>됩니다. 납품 후 <strong>단순 오타/문구 수정 1회 무료</strong> (이후 추가 수정은 별도 비용 발생)<br>
+          • <strong>환불 규정:</strong> <strong>주문 제작 상품 특성상 입금 및 제작 착수 후 취소·환불이 불가</strong>합니다.
         </div>
 
         <div class="grid-2">
@@ -1170,7 +1171,7 @@ function submitForm() {
   document.getElementById('commonSignCard').classList.add('hidden');
   document.getElementById('doneCard').classList.remove('hidden');
   window.scrollTo({ top: 0, behavior: 'smooth' });
-  logConsentEvent('submit', shopName, title);
+  logConsentEvent(IS_PRO_DEMO ? 'submit_pro' : 'submit', shopName, title);
   showToast('동의서가 완료되어 이 기기 보관함에 저장되었습니다!');
 }
 
@@ -1323,7 +1324,7 @@ function downloadReceiptPng() {
       a.download = `${d.title}_${d.name}.png`;
       a.href = canvas.toDataURL('image/png');
       a.click();
-      logConsentEvent('download_png', d.shopName, d.title);
+      logConsentEvent(IS_PRO_DEMO ? 'download_png_pro' : 'download_png', d.shopName, d.title);
       showToast('동의서 이미지가 저장되었습니다!');
     };
     logo.onerror = () => {
@@ -1331,7 +1332,7 @@ function downloadReceiptPng() {
       a.download = `${d.title}_${d.name}.png`;
       a.href = canvas.toDataURL('image/png');
       a.click();
-      logConsentEvent('download_png', d.shopName, d.title);
+      logConsentEvent(IS_PRO_DEMO ? 'download_png_pro' : 'download_png', d.shopName, d.title);
       showToast('동의서 이미지가 저장되었습니다!');
     };
     logo.src = '../beauty/assets/logo-96.png';
@@ -1358,7 +1359,7 @@ updateVaultCount();
 setTimeout(initSigCanvas, 80);
 if (!sessionStorage.getItem('consent_visited')) {
   sessionStorage.setItem('consent_visited', '1');
-  logConsentEvent('visit', document.getElementById('hdrShopName').textContent, null);
+  logConsentEvent(IS_PRO_DEMO ? 'visit_pro' : 'visit', document.getElementById('hdrShopName').textContent, null);
 }
 </script>
 </body>
