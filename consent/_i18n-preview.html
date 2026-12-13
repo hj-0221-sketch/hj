@@ -1,0 +1,2423 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>뷰티차트 BeautyChart · 뷰티샵 통합 전자동의서 | 뷰티더영 쩡원장</title>
+<script>
+  /* 내 샵 전용 링크(?s=)로 열린 경우 상단 헤더 로고를 처음부터 숨긴다 */
+  try {
+    if (new URLSearchParams(location.search).get('s')) {
+      document.documentElement.classList.add('custom-shop');
+    }
+  } catch (e) {}
+</script>
+<style>
+  :root {
+    --bg: #FEF8E2;
+    --card: #FFFFFF;
+    --ink: #1C1B18;
+    --ink-sub: #5A574F;
+    --ink-muted: #8C887E;
+    --line: #E6E1D6;
+    --gold: #B08D57;
+    --gold-bg: #FAF6EE;
+    --gold-border: #E5D5B5;
+    --accent: #1C1B18;
+    --danger: #B91C1C;
+    --danger-bg: #FEF2F2;
+    --ok: #15803D;
+    --ok-bg: #F0FDF4;
+    --radius: 16px;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
+    line-height: 1.5;
+    padding-bottom: calc(36px + env(safe-area-inset-bottom));
+  }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 14px 14px 24px; }
+
+  /* Header */
+  .header {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    margin-bottom: 12px;
+    box-shadow: 0 2px 10px rgba(28,27,24,0.04);
+  }
+  .header-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; position: relative; z-index: 1; }
+  .header { position: relative; }
+  .brand-mark {
+    position: absolute; top: 8px; left: 50%; transform: translateX(-50%);
+    width: clamp(46px, 13vw, 60px); height: clamp(46px, 13vw, 60px);
+    opacity: .85; pointer-events: none; user-select: none;
+  }
+  .brand-mark img { display: block; width: 100%; height: 100%; }
+  /* ?s= 내 샵 링크에서는 상단 헤더 로고만 숨김 (하단 푸터 로고·워터마크는 유지) */
+  .custom-shop .brand-mark { display: none !important; }
+  .app-name {
+    margin: 7px 0 0; font-size: 10px; font-weight: 800;
+    letter-spacing: .16em; color: var(--gold); opacity: .82;
+  }
+  .app-name em { font-style: normal; font-weight: 700; letter-spacing: .12em; opacity: .7; }
+  .shop-badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: var(--gold);
+    background: var(--gold-bg);
+    border: 1px solid var(--gold-border);
+    padding: 3px 9px;
+    border-radius: 999px;
+    margin-bottom: 6px;
+  }
+  .shop-title { margin: 0; font-size: 20px; font-weight: 800; letter-spacing: -0.02em; }
+  .shop-sub { margin: 3px 0 0; font-size: 12.5px; color: var(--ink-sub); }
+  .btn-gear {
+    flex-shrink: 0;
+    border: 1px solid var(--line);
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 8px 12px;
+    border-radius: 10px;
+    cursor: pointer;
+  }
+  .btn-gear.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+  /* Owner Shop Settings Drawer */
+  .settings-box {
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px dashed var(--line);
+  }
+  .settings-note {
+    font-size: 12px;
+    color: var(--ink-sub);
+    background: var(--gold-bg);
+    border: 1px solid var(--gold-border);
+    padding: 10px 12px;
+    border-radius: 10px;
+    margin-bottom: 12px;
+  }
+
+  /* Mode Tabs */
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    padding: 6px;
+    border-radius: 14px;
+    margin-bottom: 12px;
+  }
+  .tab-btn {
+    border: none;
+    background: transparent;
+    color: var(--ink-sub);
+    font-size: 13.5px;
+    font-weight: 700;
+    padding: 10px 6px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+  .tab-btn.active { background: var(--ink); color: #fff; }
+
+  /* Card Sections */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 18px;
+    margin-bottom: 12px;
+    box-shadow: 0 2px 8px rgba(28,27,24,0.03);
+  }
+  .sec-kicker { font-size: 11px; font-weight: 800; color: var(--gold); letter-spacing: 0.08em; text-transform: uppercase; }
+  .sec-title { margin: 2px 0 6px; font-size: 17px; font-weight: 800; letter-spacing: -0.01em; }
+  .sec-desc { margin: 0 0 14px; font-size: 13px; color: var(--ink-sub); }
+
+  /* Category Pills */
+  .cat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 14px; }
+  @media (min-width: 560px) { .cat-grid { grid-template-columns: repeat(3, 1fr); } }
+  .cat-btn {
+    border: 1.5px solid var(--line);
+    background: #fff;
+    color: var(--ink);
+    border-radius: 12px;
+    padding: 11px 10px;
+    text-align: left;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+  .cat-btn .cat-name { font-size: 13.5px; font-weight: 800; display: block; }
+  .cat-btn .cat-sub { font-size: 11px; color: var(--ink-muted); display: block; margin-top: 2px; }
+  .cat-btn.selected { border-color: var(--ink); background: var(--gold-bg); }
+
+  /* Form Fields */
+  .grid-2 { display: grid; grid-template-columns: 1fr; gap: 10px; }
+  @media (min-width: 540px) { .grid-2 { grid-template-columns: 1fr 1fr; } }
+  .field { margin-bottom: 12px; }
+  .field label { display: block; font-size: 12.5px; font-weight: 700; color: var(--ink); margin-bottom: 5px; }
+  .req { color: var(--danger); }
+  input[type="text"], input[type="tel"], input[type="date"], input[type="number"], textarea, select {
+    width: 100%;
+    border: 1.5px solid var(--line);
+    background: #fff;
+    color: var(--ink);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 14px;
+    font-family: inherit;
+    outline: none;
+  }
+  input:focus, textarea:focus, select:focus { border-color: var(--ink); }
+  textarea { resize: vertical; min-height: 74px; }
+
+  /* Check Chips */
+  .chip-wrap { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 12px; }
+  .chip {
+    border: 1.5px solid var(--line);
+    background: #fff;
+    color: var(--ink-sub);
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 7px 11px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .chip.selected { border-color: var(--ink); background: var(--ink); color: #fff; }
+  .chip.warn.selected { border-color: var(--danger); background: var(--danger); color: #fff; }
+
+  /* Legal Clauses Box */
+  .clause-box {
+    background: #FAF9F6;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 13px 14px;
+    font-size: 12.5px;
+    color: var(--ink-sub);
+    line-height: 1.65;
+    margin-bottom: 12px;
+  }
+  .clause-box strong { color: var(--ink); }
+  .clause-box ul { margin: 6px 0 0; padding-left: 18px; }
+  .clause-box li { margin-bottom: 4px; }
+
+  .shop-extra-banner {
+    background: var(--gold-bg);
+    border: 1px solid var(--gold-border);
+    border-radius: 12px;
+    padding: 12px 14px;
+    font-size: 12.5px;
+    color: #5C441E;
+    margin-bottom: 12px;
+    white-space: pre-wrap;
+  }
+
+  /* Consent Checkboxes */
+  .agree-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    width: 100%;
+    text-align: left;
+    border: 1.5px solid var(--line);
+    background: #fff;
+    padding: 11px 12px;
+    border-radius: 11px;
+    margin-bottom: 8px;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 13px;
+    color: var(--ink);
+  }
+  .agree-item.checked { border-color: var(--ink); background: var(--gold-bg); }
+  .chk-box {
+    width: 20px; height: 20px; flex-shrink: 0;
+    border: 1.5px solid var(--ink-muted);
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 800; color: #fff; margin-top: 1px;
+  }
+  .agree-item.checked .chk-box { background: var(--ink); border-color: var(--ink); }
+
+  /* Signature */
+  .sig-box {
+    border: 1.5px dashed var(--gold);
+    background: #FFFEFC;
+    border-radius: 12px;
+    padding: 10px;
+    margin-top: 10px;
+  }
+  .sig-head { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; font-weight: 700; margin-bottom: 6px; }
+  .sig-canvas {
+    width: 100%;
+    height: 130px;
+    display: block;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    touch-action: none;
+    cursor: crosshair;
+  }
+
+  /* Buttons */
+  .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  .btn-primary {
+    flex: 1; min-width: 160px;
+    border: none;
+    background: var(--ink);
+    color: #fff;
+    font-size: 14.5px;
+    font-weight: 800;
+    padding: 13px 16px;
+    border-radius: 12px;
+    cursor: pointer;
+  }
+  .btn-secondary {
+    border: 1.5px solid var(--line);
+    background: #fff;
+    color: var(--ink);
+    font-size: 13.5px;
+    font-weight: 700;
+    padding: 11px 14px;
+    border-radius: 12px;
+    cursor: pointer;
+  }
+  .btn-gold {
+    border: 1px solid var(--gold-border);
+    background: var(--gold-bg);
+    color: #6B4E1B;
+    font-size: 13px;
+    font-weight: 800;
+    padding: 10px 14px;
+    border-radius: 10px;
+    cursor: pointer;
+  }
+
+  .err-banner {
+    display: none;
+    background: var(--danger-bg);
+    color: var(--danger);
+    border: 1px solid #FECACA;
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+  .err-banner.show { display: block; }
+
+  /* Done Summary */
+  .done-badge {
+    width: 48px; height: 48px; border-radius: 50%;
+    background: var(--ok-bg); color: var(--ok);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px; font-weight: 900; margin: 0 auto 10px;
+  }
+  .sum-table {
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 12px 14px;
+    background: #FAF9F6;
+    margin: 14px 0;
+    font-size: 13px;
+  }
+  .sum-row { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-bottom: 1px dashed var(--line); }
+  .sum-row:last-child { border-bottom: none; }
+  .sum-k { color: var(--ink-muted); font-weight: 600; flex-shrink: 0; }
+  .sum-v { color: var(--ink); font-weight: 700; text-align: right; word-break: break-word; }
+
+  /* Watermark Footer */
+  .watermark {
+    text-align: center;
+    margin-top: 20px;
+    padding: 12px 10px;
+    font-size: 12px;
+    color: var(--ink-muted);
+    letter-spacing: 0.02em;
+  }
+  .watermark strong { color: var(--gold); font-weight: 800; }
+  .watermark .app-sign { margin-bottom: 7px; font-size: 12.5px; letter-spacing: .14em; color: var(--gold); font-weight: 800; }
+  .watermark .app-sign span { font-size: 10px; letter-spacing: .2em; font-weight: 700; opacity: .75; }
+
+  .hidden { display: none !important; }
+  .toast {
+    position: fixed; bottom: calc(22px + env(safe-area-inset-bottom)); left: 50%;
+    transform: translateX(-50%); background: var(--ink); color: #fff;
+    padding: 10px 16px; border-radius: 999px; font-size: 13px; font-weight: 700;
+    opacity: 0; pointer-events: none; transition: 0.2s; z-index: 999;
+  }
+  .toast.show { opacity: 1; }
+
+  /* Language Switch (🇰🇷 🇺🇸 🇯🇵 🇨🇳) */
+  .lang-switch {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 5px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 5px;
+    margin-bottom: 10px;
+    box-shadow: 0 2px 8px rgba(28,27,24,0.04);
+  }
+  .lang-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    border: none;
+    background: transparent;
+    color: var(--ink-sub);
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1;
+    padding: 10px 2px;
+    border-radius: 10px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: 0.15s;
+  }
+  .lang-btn .flag { font-size: 15px; line-height: 1; }
+  .lang-btn.active { background: var(--ink); color: #fff; }
+  .lang-btn:active { transform: scale(0.97); }
+  @media (max-width: 420px) {
+    .lang-btn { font-size: 11.5px; padding: 9px 1px; gap: 3px; }
+    .lang-btn .flag { font-size: 13.5px; }
+  }
+  @media (max-width: 340px) {
+    .lang-btn { font-size: 10.5px; }
+    .lang-btn .flag { font-size: 12px; }
+  }
+
+  @media print {
+    body { background: #fff; }
+    .tabs, .btn-gear, .settings-box, .btn-row, .toast, .lang-switch { display: none !important; }
+    .card, .header { box-shadow: none; border-color: #ccc; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <!-- LANGUAGE SWITCH -->
+  <div class="lang-switch" role="group" aria-label="Language / 언어 / 言語 / 语言">
+    <button type="button" class="lang-btn active" data-lang="ko" onclick="applyLang('ko')"><span class="flag">🇰🇷</span><span>한국어</span></button>
+    <button type="button" class="lang-btn" data-lang="en" onclick="applyLang('en')"><span class="flag">🇺🇸</span><span>English</span></button>
+    <button type="button" class="lang-btn" data-lang="ja" onclick="applyLang('ja')"><span class="flag">🇯🇵</span><span>日本語</span></button>
+    <button type="button" class="lang-btn" data-lang="zh" onclick="applyLang('zh')"><span class="flag">🇨🇳</span><span>中文</span></button>
+  </div>
+
+  <!-- HEADER -->
+  <header class="header">
+    <img class="brand-mark" src="data:image/png;base64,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" alt="" aria-hidden="true">
+    <div class="header-top">
+      <div>
+        <span class="shop-badge" id="hdrBadge">BEAUTY CONSENT</span>
+        <h1 class="shop-title" id="hdrShopName">뷰티샵 통합 전자동의서</h1>
+        <p class="shop-sub" id="hdrShopSub">안전한 시술과 투명한 이용 안내를 위한 표준 전자동의서</p>
+        <p class="app-name">뷰티차트 <em>BEAUTYCHART</em></p>
+      </div>
+      <button type="button" class="btn-gear" id="gearBtn" onclick="toggleSettings()">⚙ 내 샵 설정</button>
+    </div>
+
+    <!-- OWNER SHOP SETTINGS -->
+    <div id="settingsBox" class="settings-box hidden">
+      <div class="settings-note">
+        <strong>원장님 전용 세팅</strong> · 아래 매장 정보를 입력하고 <strong>[내 샵 전용 링크 복사]</strong>를 누르시면, 고객님께 보낼 때 원장님 매장명과 추가 안내가 박힌 전용 동의서로 열립니다. (개인정보는 서버에 저장되지 않습니다)
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label>매장명 (상호)</label>
+          <input type="text" id="setShopName" placeholder="예: 뷰티더영 위례본점" oninput="applyShopSettings()">
+        </div>
+        <div class="field">
+          <label>매장 연락처 / 인스타</label>
+          <input type="text" id="setShopSub" placeholder="예: 010-0000-0000 · @beauty_the_young_" oninput="applyShopSettings()">
+        </div>
+      </div>
+      <div class="field">
+        <label>원장님 매장 공통 추가 사항 (모든 동의서에 표시)</label>
+        <textarea id="setShopExtra" placeholder="예: 100% 예약제로 운영되며, 예약 시간 15분 이상 지각 시 시술이 제한될 수 있습니다. 주차는 건물 내 1시간 무료입니다." oninput="applyShopSettings()"></textarea>
+      </div>
+      <div class="btn-row" style="margin-top:4px;">
+        <button type="button" class="btn-gold" onclick="copyShopLink()">🔗 내 샵 전용 링크 만들기 · 복사</button>
+        <button type="button" class="btn-secondary" style="padding:9px 12px;font-size:12.5px;" onclick="resetShopSettings()">초기화</button>
+      </div>
+      <div id="savedShopLinkBox" class="hidden" style="margin-top:10px;background:#F9F6EE;border:1px solid var(--gold);border-radius:10px;padding:10px 12px;">
+        <div style="font-size:11.5px;font-weight:800;color:var(--gold-dark);margin-bottom:4px;">📌 최근 만든 내 샵 전용 링크 (이 기기에 자동 저장됨)</div>
+        <div id="savedShopLinkUrl" style="font-size:11px;color:var(--ink-sub);word-break:break-all;background:#fff;border:1px solid var(--line);border-radius:6px;padding:6px 8px;user-select:all;-webkit-user-select:all;"></div>
+        <div style="font-size:11px;color:#B45309;margin-top:6px;line-height:1.45;">⚠️ 다른 기기에서 열거나 브라우저 기록을 지우면 사라질 수 있으니, 만든 링크는 꼭 <strong>카톡 나에게 쓰기·메모장</strong>에 따로 저장해 두세요!</div>
+        <div style="display:flex;gap:6px;margin-top:8px;">
+          <button type="button" class="btn-secondary" style="flex:1;padding:7px;font-size:12px;" onclick="copySavedShopLink()">📋 다시 복사</button>
+          <a id="savedShopLinkOpen" href="#" target="_blank" rel="noopener" class="btn-gold" style="flex:1;padding:7px;font-size:12px;text-align:center;text-decoration:none;">🔗 전용 화면 열기</a>
+        </div>
+      </div>
+
+      <div style="margin-top:16px;padding-top:14px;border-top:1px dashed var(--line);">
+        <div style="font-size:13.5px;font-weight:800;color:var(--ink);margin-bottom:4px;">💎 우리 샵 전용 맞춤 제작 신청 <span style="font-size:11px;background:#FEF2F2;color:#B91C1C;padding:2px 7px;border-radius:999px;margin-left:4px;">오픈 특가</span></div>
+        <p style="margin:0 0 10px;font-size:12px;color:var(--ink-sub);line-height:1.5;">현재 오픈 특가 구매 시 별도 월 이용료 없이 1회 맞춤 제작으로 이용 가능합니다. <em>(단, 외부 서버 정책 변경 등 불가피한 운영 변동 시 최소 30일 전 사전 안내)</em> 우리 샵 로고·컬러·메뉴·주의사항 맞춤 반영 및 하단 워터마크 제거를 원하시면 아래에서 신청해 주세요. (손님 화면에는 보이지 않습니다)</p>
+
+        <div style="display:grid;grid-template-columns:1fr;gap:8px;margin-bottom:10px;">
+          <button type="button" class="cat-btn selected" id="ordPlanBasic" onclick="pickOrderPlan('basic')">
+            <span class="cat-name">✨ 기본 맞춤 세팅 · <span style="text-decoration:line-through;color:var(--ink-muted);font-weight:500;">150,000원</span> → <span style="color:#B91C1C;">99,000원</span></span>
+            <span class="cat-sub">샵 로고·브랜드 컬러·시술 메뉴/특약 맞춤 반영 + 워터마크 제거</span>
+          </button>
+          <button type="button" class="cat-btn" id="ordPlanPro" onclick="pickOrderPlan('pro')">
+            <span class="cat-name">🚀 프리미엄 실시간 연동 · <span style="text-decoration:line-through;color:var(--ink-muted);font-weight:500;">200,000원</span> → <span style="color:#B91C1C;">149,000원</span></span>
+            <span class="cat-sub">기본 맞춤 전체 + 주력 시술 1종 맞춤 상담 차트(시술별 추가 1종당 +30,000원) + 태블릿↔원장님 폰 실시간 DB 연동(최근 1년 보관·자동 파기, PNG/PDF 별도 저장) + 시술별 주의사항 원클릭 문자 발송 + 주요 공통 양식·법적 문구 업데이트 공유</span>
+          </button>
+        </div>
+
+        <div style="background:#FAF9F6;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:10px;font-size:11.5px;color:var(--ink-sub);line-height:1.6;">
+          <strong style="color:var(--ink);">📌 맞춤 제작 가이드라인 (필독)</strong><br>
+          • <strong>제공 범위:</strong> 보유 중인 로고(PNG/JPG) 삽입 · 상호/연락처/대표 컬러 변경 · 시술 메뉴/특약 문구 반영 · 워터마크 제거 <em>(로고 신규 제작 및 레이아웃·신규 기능 개발은 미포함)</em><br>
+          • <strong>자료 전달:</strong> 입금 후 카톡으로 ① 로고 파일 ② 상호/연락처 ③ 메뉴·특약 텍스트를 1회 일괄 전달해 주세요.<br>
+          • <strong>제작 기간 및 수정:</strong> <strong>제작은 입금 순서대로 진행되며 약 3~7일 소요</strong>됩니다. 납품 후 <strong>단순 오타/문구 수정 1회 무료</strong> (이후 추가 수정은 별도 비용 발생)<br>
+          • <strong>환불 규정:</strong> <strong>주문 제작 상품 특성상 입금 및 제작 착수 후 취소·환불이 불가</strong>합니다.<br>
+          • <strong>사용 권한 (1매장 1링크):</strong> <strong>매장 고유 PIN 잠금</strong>이 기본 적용되며(매장 내 원장님 폰·PC·태블릿 연동 사용 가능), 1매장 전용 라이선스입니다. <strong>PIN 번호는 납품 시 1회 제공되니 분실하지 않도록 반드시 별도 기록해 주세요.</strong> 타 매장 무단 공유·양도·재배포 시 사전 안내 없이 접속이 제한될 수 있습니다.
+        </div>
+
+        <div class="grid-2">
+          <div class="field" style="margin-bottom:8px;">
+            <label>매장명 <span class="req">*</span></label>
+            <input type="text" id="ordShop" placeholder="예: OO뷰티 위례점">
+          </div>
+          <div class="field" style="margin-bottom:8px;">
+            <label>입금자명 (원장님 성함) <span class="req">*</span></label>
+            <input type="text" id="ordDepositor" placeholder="계좌이체 시 확인용 성함">
+          </div>
+        </div>
+        <div class="field" style="margin-bottom:8px;">
+          <label>연락처 또는 카톡 ID <span class="req">*</span></label>
+          <input type="text" id="ordContact" placeholder="010-0000-0000">
+        </div>
+        <div class="field" style="margin-bottom:8px;">
+          <label>원하시는 컬러 · 요청사항 (선택)</label>
+          <textarea id="ordNote" placeholder="예: 핑크/화이트 톤 원해요, 속눈썹+반영구 위주로 맞추고 싶어요." style="min-height:58px;"></textarea>
+        </div>
+        <button type="button" class="btn-primary" style="padding:11px 14px;font-size:13.5px;" onclick="submitCustomOrder()">오픈 특가 맞춤 제작 신청하기</button>
+
+        <div id="ordDoneBox" class="hidden" style="margin-top:10px;background:#F0FDF4;border:1px solid #BBF7D0;border-radius:12px;padding:12px 14px;">
+          <div style="font-size:13px;font-weight:800;color:#15803D;margin-bottom:6px;">✅ 맞춤 제작 신청이 접수되었습니다!</div>
+          <div style="background:#fff;border:1px solid #BBF7D0;border-radius:10px;padding:10px 12px;margin-bottom:10px;font-size:12.5px;color:#1C1B18;line-height:1.6;">
+            <div><strong>입금 금액:</strong> <span id="ordDoneAmt" style="color:#B91C1C;font-weight:800;">99,000원</span></div>
+            <div><strong>입금 계좌:</strong> 카카오뱅크 <strong>3333-34-8970179</strong> (김현정)</div>
+            <button type="button" class="btn-secondary" style="margin-top:6px;padding:5px 10px;font-size:11.5px;" onclick="copyBankAcct()">📋 계좌번호 복사</button>
+          </div>
+          <p style="margin:0 0 10px;font-size:12px;color:#166534;line-height:1.5;">입금 후 아래 카카오톡 채널로 <strong>'맞춤 제작 입금했습니다'</strong>라고 톡 주시면 확인 후 바로 제작 진행해 드려요.</p>
+          <a href="https://pf.kakao.com/_rKyxfn" target="_blank" rel="noopener" style="display:block;text-align:center;background:#FEE500;color:#191919;font-weight:800;font-size:13px;padding:10px;border-radius:10px;text-decoration:none;">💬 쩡원장 자료실 카톡 채널로 입금 확인하기</a>
+        </div>
+      </div>
+
+      <div style="margin-top:16px;padding-top:14px;border-top:1px dashed var(--line);">
+        <div style="font-size:13px;font-weight:800;color:var(--ink);margin-bottom:4px;">💬 제작자(뷰티더영 쩡원장)에게 후기 · 아이디어 보내기</div>
+        <p style="margin:0 0 8px;font-size:12px;color:var(--ink-sub);">사용하시면서 좋았던 점, 추가되었으면 하는 시술 종목이나 기능이 있다면 편하게 남겨주세요. (손님 화면에는 보이지 않습니다)</p>
+        <textarea id="fbMessage" placeholder="예: 왁싱 동의서 너무 잘 쓰고 있어요! 브라질리언 사후관리 문구도 이런 게 있으면 좋겠어요." style="min-height:68px;margin-bottom:8px;"></textarea>
+        <button type="button" class="btn-primary" style="padding:10px 14px;font-size:13px;" onclick="sendOwnerFeedback()">쩡원장님께 후기·아이디어 보내기</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- TABS -->
+  <nav class="tabs" id="mainTabs" style="grid-template-columns: repeat(4, 1fr);">
+    <button type="button" class="tab-btn active" id="tabTreat" onclick="switchTab('treat')" data-i18n="tab.treat">시술동의서</button>
+    <button type="button" class="tab-btn" id="tabTicket" onclick="switchTab('ticket')" data-i18n="tab.ticket">회원권</button>
+    <button type="button" class="tab-btn" id="tabExp" onclick="switchTab('exp')" data-i18n="tab.exp">체험단</button>
+    <button type="button" class="tab-btn" id="tabVault" onclick="switchTab('vault')"><span data-i18n="tab.vault">보관함</span> <span id="vaultCnt" style="font-size:11px;opacity:0.8;">0</span></button>
+  </nav>
+
+  <div class="err-banner" id="errBanner"></div>
+
+  <!-- TAB 1: TREATMENT CONSENT -->
+  <div id="viewTreat">
+    <section class="card">
+      <div class="sec-kicker" data-i18n="treat.step1">STEP 01 · CATEGORY</div>
+      <h2 class="sec-title" data-i18n="treat.title">시술 종목 선택</h2>
+      <p class="sec-desc" data-i18n="treat.desc">받으시는 시술을 선택하시면 해당 시술에 맞는 안전 체크와 주의사항이 표시됩니다.</p>
+
+      <div class="cat-grid">
+        <button type="button" class="cat-btn selected" id="cat_lash" onclick="selectCat('lash')">
+          <span class="cat-name" data-i18n="cat.lash.name">✨ 속눈썹펌 · 연장</span>
+          <span class="cat-sub" data-i18n="cat.lash.sub">펌 · 연장 · 영양케어</span>
+        </button>
+        <button type="button" class="cat-btn" id="cat_pmu" onclick="selectCat('pmu')">
+          <span class="cat-name" data-i18n="cat.pmu.name">🖋️ 반영구 시술</span>
+          <span class="cat-sub" data-i18n="cat.pmu.sub">눈썹 · 아이라인 · 입술 · SMP</span>
+        </button>
+        <button type="button" class="cat-btn" id="cat_esthe" onclick="selectCat('esthe')">
+          <span class="cat-name" data-i18n="cat.esthe.name">🌿 에스테틱</span>
+          <span class="cat-sub" data-i18n="cat.esthe.sub">피부관리 · 필링 · 기기관리</span>
+        </button>
+        <button type="button" class="cat-btn" id="cat_nail" onclick="selectCat('nail')">
+          <span class="cat-name" data-i18n="cat.nail.name">💅 네일 · 패디</span>
+          <span class="cat-sub" data-i18n="cat.nail.sub">젤네일 · 패디 · 케어</span>
+        </button>
+        <button type="button" class="cat-btn" id="cat_wax" onclick="selectCat('wax')">
+          <span class="cat-name" data-i18n="cat.wax.name">🍯 왁싱</span>
+          <span class="cat-sub" data-i18n="cat.wax.sub">페이스 · 바디 · 브라질리언</span>
+        </button>
+      </div>
+
+      <div id="catSafetyWrap"></div>
+    </section>
+
+    <section class="card">
+      <div class="sec-kicker" data-i18n="treat.step2">STEP 02 · CLIENT INFO</div>
+      <h2 class="sec-title" data-i18n="treat.infoTitle">고객 정보 및 특약 사항</h2>
+      <div class="grid-2">
+        <div class="field">
+          <label><span data-i18n="treat.name">고객 성함</span> <span class="req">*</span></label>
+          <input type="text" id="tName" data-i18n-ph="treat.namePh" placeholder="성함을 입력해 주세요">
+        </div>
+        <div class="field">
+          <label><span data-i18n="treat.phone">연락처</span> <span class="req">*</span></label>
+          <input type="tel" id="tPhone" placeholder="010-0000-0000" inputmode="tel">
+        </div>
+      </div>
+      <div class="field">
+        <label data-i18n="treat.ownerExtra">원장님 / 현장 추가 기입 사항 (특약·주의사항 메모)</label>
+        <textarea id="tOwnerExtra" data-i18n-ph="treat.ownerExtraPh" placeholder="원장님이 현장에서 추가로 안내하거나 고객님과 합의한 내용을 자유롭게 적어주세요. (선택)"></textarea>
+      </div>
+    </section>
+  </div>
+
+  <!-- TAB 2: MEMBERSHIP / TICKET CONSENT -->
+  <div id="viewTicket" class="hidden">
+    <section class="card">
+      <div class="sec-kicker" data-i18n="ticket.kicker">MEMBERSHIP · TICKETING</div>
+      <h2 class="sec-title" data-i18n="ticket.title">회원권 · 티켓팅 이용 동의서</h2>
+      <p class="sec-desc" data-i18n="ticket.desc">원장님 매장의 권종과 금액, 유효기간 및 취소·환불 기준을 직접 기입하여 사용하세요.</p>
+
+      <div class="grid-2">
+        <div class="field">
+          <label><span data-i18n="ticket.mTitle">권종 / 프로그램명</span> <span class="req">*</span></label>
+          <input type="text" id="mTitle" data-i18n-ph="ticket.mTitlePh" placeholder="예: 속눈썹펌 5회권 / 피부관리 정액권">
+        </div>
+        <div class="field">
+          <label><span data-i18n="ticket.mPrice">결제 금액 (원)</span> <span class="req">*</span></label>
+          <input type="text" id="mPrice" data-i18n-ph="ticket.mPricePh" placeholder="예: 275,000원">
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label data-i18n="ticket.mCount">이용 회차 / 적립 혜택</label>
+          <input type="text" id="mCount" data-i18n-ph="ticket.mCountPh" placeholder="예: 총 5회 (또는 50만원권)">
+        </div>
+        <div class="field">
+          <label data-i18n="ticket.mExpire">유효기간</label>
+          <input type="text" id="mExpire" data-i18n-ph="ticket.mExpirePh" placeholder="예: 구매일로부터 1년">
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label data-i18n="ticket.mDeposit">예약금 및 환불 기준</label>
+          <input type="text" id="mDeposit" data-i18n-ph="ticket.mDepositPh" placeholder="예: 예약금 1만원(정상 방문 시 차감/환불)">
+        </div>
+        <div class="field">
+          <label data-i18n="ticket.mNoshow">당일 취소·변경 / 노쇼 규정</label>
+          <input type="text" id="mNoshow" data-i18n-ph="ticket.mNoshowPh" placeholder="예: 당일 취소·노쇼 시 1회 차감">
+        </div>
+      </div>
+
+      <div class="field">
+        <label data-i18n="ticket.mShare">가족·지인 양도 및 공동 사용 여부</label>
+        <select id="mShare">
+          <option value="본인만 사용 가능 (양도 불가)" data-i18n="ticket.share1">본인만 사용 가능 (양도 불가)</option>
+          <option value="가족 및 지인 공동 사용 가능" data-i18n="ticket.share2">가족 및 지인 공동 사용 가능</option>
+          <option value="사전 문의 후 양도 가능" data-i18n="ticket.share3">사전 문의 후 양도 가능</option>
+        </select>
+      </div>
+
+      <div class="clause-box">
+        <strong data-i18n="ticket.clauseTitle">📌 회원권 · 티켓팅 표준 이용 및 환불 안내 (법정 기준 준수)</strong>
+        <ul>
+          <li data-i18n="ticket.clause1">본 회원권(티켓팅)은 기재된 유효기간 내에 사용 가능하며, 기간 경과 시 잔여 회차 및 혜택은 소멸될 수 있습니다.</li>
+          <li data-i18n="ticket.clause2" data-i18n-html="1"><strong>중도 해지 및 환불:</strong> 관련 법령(방문판매법 및 소비자분쟁해결기준)에 따라, 이미 이용하신 회차는 <strong>할인 전 1회 정상 시술가</strong>로 공제되며, 위약금(잔여 금액의 10% 이내) 및 결제 수수료를 제외한 잔액이 환불됩니다. (사은품·무료 추가 시술 제공 시 해당 가액이 공제될 수 있습니다.)</li>
+          <li data-i18n="ticket.clause3">예약 변경 및 취소는 최소 하루 전까지 연락 부탁드리며, 당일 취소·노쇼 시 안내된 차감 규정이 적용됩니다.</li>
+        </ul>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label><span data-i18n="ticket.mName">구매 고객 성함</span> <span class="req">*</span></label>
+          <input type="text" id="mName" data-i18n-ph="treat.namePh" placeholder="성함을 입력해 주세요">
+        </div>
+        <div class="field">
+          <label><span data-i18n="treat.phone">연락처</span> <span class="req">*</span></label>
+          <input type="tel" id="mPhone" placeholder="010-0000-0000" inputmode="tel">
+        </div>
+      </div>
+
+      <div class="field">
+        <label data-i18n="ticket.mOwnerExtra">원장님 추가 기입 사항 (특약·세부 조건)</label>
+        <textarea id="mOwnerExtra" data-i18n-ph="ticket.mOwnerExtraPh" placeholder="예: 10회권 구매 시 틴팅 5회 무료 포함, 현금/계좌결제 조건 등 추가 내용을 적어주세요. (선택)"></textarea>
+      </div>
+    </section>
+  </div>
+
+  <!-- TAB 3: EXPERIENCE / SPONSORED CONSENT -->
+  <div id="viewExp" class="hidden">
+    <section class="card">
+      <div class="sec-kicker" data-i18n="exp.kicker">INFLUENCER · REVIEW</div>
+      <h2 class="sec-title" data-i18n="exp.title">체험단 · 협찬 시술 동의서</h2>
+      <p class="sec-desc" data-i18n="exp.desc">무상/할인 협찬 시술 후 업로드 기한, 유지 기간, 초상권 활용에 대한 상호 약속서입니다.</p>
+
+      <div class="grid-2">
+        <div class="field">
+          <label><span data-i18n="exp.eService">제공 시술명</span> <span class="req">*</span></label>
+          <input type="text" id="eService" data-i18n-ph="exp.eServicePh" placeholder="예: 맞춤 속눈썹펌 + 케어">
+        </div>
+        <div class="field">
+          <label><span data-i18n="exp.ePrice">시술 정상가 (미이행 시 기준금액)</span> <span class="req">*</span></label>
+          <input type="text" id="ePrice" data-i18n-ph="exp.ePricePh" placeholder="예: 60,000원">
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label data-i18n="exp.eChannel">업로드 채널</label>
+          <input type="text" id="eChannel" data-i18n-ph="exp.eChannelPh" placeholder="예: 인스타그램 릴스 / 네이버 블로그">
+        </div>
+        <div class="field">
+          <label data-i18n="exp.eDeadline">업로드 마감 기한</label>
+          <input type="text" id="eDeadline" data-i18n-ph="exp.eDeadlinePh" placeholder="예: 시술일로부터 7일 이내">
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label data-i18n="exp.eKeep">게시글 최소 유지 기간</label>
+          <input type="text" id="eKeep" data-i18n-ph="exp.eKeepPh" placeholder="예: 업로드일로부터 6개월 이상 유지">
+        </div>
+        <div class="field">
+          <label data-i18n="exp.eTags">필수 해시태그 / 위치태그</label>
+          <input type="text" id="eTags" data-i18n-ph="exp.eTagsPh" placeholder="예: #매장명 #키워드">
+        </div>
+      </div>
+
+      <div class="clause-box">
+        <strong data-i18n="exp.clauseTitle">📌 체험단 · 협찬 이행 및 초상권 안내</strong>
+        <ul>
+          <li data-i18n="exp.clause1" data-i18n-html="1"><strong>미이행·임의 삭제 기준:</strong> 약속된 마감 기한 내 리뷰가 업로드되지 않거나 최소 유지 기간 내 임의 삭제·비공개 전환 시, 제공받은 시술의 <strong>정상 시술가 전액이 청구</strong>될 수 있음에 동의합니다.</li>
+          <li data-i18n="exp.clause2" data-i18n-html="1"><strong>초상권 및 2차 활용 동의:</strong> 시술 전·후 촬영된 사진/영상 및 작성된 리뷰 콘텐츠는 매장 홍보(SNS, 블로그, 플레이스, 홈페이지 등) 목적의 2차 자료로 활용될 수 있습니다.</li>
+          <li data-i18n="exp.clause3" data-i18n-html="1"><strong>공정위 표기:</strong> 협찬·체험단 게시글 작성 시 관련 법령에 따라 '소정의 시술을 제공받아 작성함' 등 경제적 이해관계를 명확히 표기합니다.</li>
+        </ul>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label><span data-i18n="exp.eName">체험단 성함</span> <span class="req">*</span></label>
+          <input type="text" id="eName" data-i18n-ph="treat.namePh" placeholder="성함을 입력해 주세요">
+        </div>
+        <div class="field">
+          <label><span data-i18n="treat.phone">연락처</span> <span class="req">*</span></label>
+          <input type="tel" id="ePhone" placeholder="010-0000-0000" inputmode="tel">
+        </div>
+      </div>
+
+      <div class="field">
+        <label data-i18n="exp.eOwnerExtra">원장님 추가 기입 사항 (가이드·특약)</label>
+        <textarea id="eOwnerExtra" data-i18n-ph="exp.eOwnerExtraPh" placeholder="예: 릴스 15초 이상, 비포/애프터 컷 필수 포함 등 추가 가이드를 적어주세요. (선택)"></textarea>
+      </div>
+    </section>
+  </div>
+
+  <!-- TAB 4: LOCAL DEVICE VAULT -->
+  <div id="viewVault" class="hidden">
+    <section class="card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;">
+        <div>
+          <div class="sec-kicker" data-i18n="vault.kicker">LOCAL ARCHIVE</div>
+          <h2 class="sec-title" data-i18n="vault.title">📁 이 기기 동의서 보관함</h2>
+          <p class="sec-desc" style="margin-bottom:8px;" data-i18n="vault.desc" data-i18n-html="1">외부 서버에 전송되지 않고 <strong>현재 사용 중인 태블릿/폰 안에만</strong> 안전하게 보관됩니다. 보관일로부터 <strong>1년(365일)이 지나면 자동 폐기</strong>됩니다.</p>
+        </div>
+        <button type="button" class="btn-secondary" style="padding:7px 11px;font-size:12px;" onclick="clearAllLocalVault()" data-i18n="vault.clearAll">전체 비우기</button>
+      </div>
+      <input type="text" id="vaultSearch" data-i18n-ph="vault.searchPh" placeholder="고객명 또는 연락처 검색..." oninput="renderLocalVault()" style="margin-bottom:12px;">
+      <div id="vaultList"></div>
+    </section>
+  </div>
+
+  <!-- COMMON CONSENT & SIGNATURE -->
+  <section class="card" id="commonSignCard">
+    <div id="shopExtraDisplay" class="shop-extra-banner hidden"></div>
+
+    <div class="sec-kicker" data-i18n="common.kicker">AGREEMENT &amp; SIGNATURE</div>
+    <h2 class="sec-title" data-i18n="common.title">법적 고지 확인 및 서명</h2>
+
+    <div class="clause-box" style="margin-bottom:10px;">
+      <strong data-i18n="common.privacyTitle">🔒 개인정보 수집·이용 및 미용 시술 안내</strong><br>
+      <span data-i18n="common.privacyBody">수집 항목: 성함, 연락처, 시술·이용 체크 내용, 서명 / 목적: 고객 상담, 안전 시술, 예약 및 사후 관리 / 보유 기간: 목적 달성 후 1년(또는 관계 법령 기준). 동의를 거부할 권리가 있으나, 미동의 시 시술 및 회원권·체험단 진행이 제한될 수 있습니다. 본 시술은 의료 행위가 아닌 미용 목적의 서비스입니다.</span>
+    </div>
+
+    <button type="button" class="agree-item" id="agPrivacy" onclick="toggleAgree('privacy')">
+      <div class="chk-box" id="chkPrivacy"></div>
+      <div data-i18n="common.agPrivacy" data-i18n-html="1"><strong>[필수]</strong> 위 개인정보 수집·이용 및 해당 동의서 안내 조항을 모두 확인하였으며 이에 동의합니다. <span class="req">*</span></div>
+    </button>
+
+    <button type="button" class="agree-item" id="agPhoto" onclick="toggleAgree('photo')">
+      <div class="chk-box" id="chkPhoto"></div>
+      <div data-i18n="common.agPhoto" data-i18n-html="1"><strong>[선택]</strong> 시술 전·후 사진 촬영 및 매장 포트폴리오(SNS/블로그) 게시에 동의합니다. (모자이크/크롭 처리 가능)</div>
+    </button>
+
+    <div class="sig-box">
+      <div class="sig-head">
+        <span><span data-i18n="common.sigLabel">고객 자필 서명</span> <span class="req">*</span> <span style="font-weight:500;color:var(--ink-muted);" data-i18n="common.sigHint">(손가락 또는 펜으로 서명)</span></span>
+        <button type="button" class="btn-secondary" style="padding:4px 10px;font-size:11.5px;" onclick="clearSig()" data-i18n="common.clear">지우기</button>
+      </div>
+      <canvas id="sigCanvas" class="sig-canvas"></canvas>
+    </div>
+
+    <div class="btn-row">
+      <button type="button" class="btn-primary" onclick="submitForm()" data-i18n="common.submit">동의서 작성 완료하기</button>
+    </div>
+  </section>
+
+  <!-- DONE VIEW -->
+  <section class="card hidden" id="doneCard" style="text-align:center;">
+    <div class="done-badge">✓</div>
+    <h2 style="margin:0 0 4px;font-size:20px;font-weight:800;" data-i18n="done.title">전자동의서 작성이 완료되었습니다</h2>
+    <p style="margin:0;font-size:13px;color:var(--ink-sub);" data-i18n="done.desc">아래 버튼으로 원장님 기기에 이미지(PNG) 또는 PDF로 바로 보관하실 수 있어요.</p>
+
+    <div class="sum-table" id="doneSummary" style="text-align:left;"></div>
+
+    <div class="btn-row">
+      <button type="button" class="btn-primary" onclick="downloadReceiptPng()" data-i18n="done.png">🖼️ 동의서 이미지(PNG) 저장</button>
+      <a id="smsAftercareBtn" href="#" class="btn-gold hidden" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;" data-i18n="done.sms">📩 시술 후 주의사항 문자 보내기</a>
+      <button type="button" class="btn-secondary" onclick="window.print()" data-i18n="done.print">🖨️ 인쇄 / PDF</button>
+      <button type="button" class="btn-secondary" onclick="resetCurrentForm()" data-i18n="done.new">새 동의서 작성</button>
+    </div>
+  </section>
+
+  <footer class="watermark" onclick="handleWatermarkTap()">
+    <div class="app-sign"><strong>뷰티차트</strong> <span>BEAUTYCHART</span></div>
+    <div style="display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:4px;">
+      <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAYAAADimHc4AAAzXklEQVR42tWdebxlV1Xnv2vvfc4d3ntVqSSVeTAQAwIyy4wk2Dg0AnaLkUGamYCtzSDa2IIhCOlGlKEFGVUkIgKCCIooQyIoICCQkABhCJA5VUml6tUb7jln7736j733OedVUhkggF2fz6133733vXfOXmuv8bd+W/gP8E9VJT+1QBSReJDPWdj/ozRXKIg0+fVJfpfJNmFjfU2WTrn8xn7+zDPPNC9+8YsF3g38UhQR/WHfu/zwF/48K3Kav8F77aUPoQoSmsVdbbV8Gn5/iKonGuvuSWgVVMD0nw9ExDjQsNcg50VbGxP1Onw4h9nRBvzFIjuvPODvl1+gPyxhyA9+0RF4lwEQOT2k18408NxDaK96JKKnR+NOMNbeOS1wkY0CDdqsIQKqCiLpFhSQCAriKrDLpJ81+efmhOb668TNvmOo3kvc/2GqO18gIoutu4sf+K6QH7DGWxEJ/fdrXz6aqXl4pHquanOEdbPDYQE0tJtrUYiKBkSigqIajaAG1bSwhrQRUMr/iqggASyKEYwFFap6arFTYImu2RuNne8S5R9Mtf2VcNRXynX9oAUhPxiNP9fCqUFE9Mwz1bz4xVfdK3bXPV3FPME6N4UWwgLfLrziBfViRA0asmZHIKZFV0WIeQcMfyRtC0GMARUUQcQChvQTRsEqItGYibPVBMwKoQtRTPXvhupVWP2kyO2+84MUhHx/F/9MI3JW71DVf/WXg8YXWFfdHTzareJ9EyCIxE5EvEBAJKIxAh7ViKAomoUQEc3CyJev/f8CkgQgkn26GEBQLILLAjGqOKCKYp110xVgTvTsMcb9KWb+OpGjvz0IQqII+v+NAMbOVVVNaL/xaIw+3zr3E7BOt7kvol6FzogEQT3QoepJzxXwiCpK6LW/LLwSR34BBEFVkeITkinKiw/gEAwqFrB5Z1QIFqQi4qKKU+cmVqrDCL7bJ/BnTde8ej6/V9kR5mDR2X8oAYwvdLH46h0rG99i3PSBsE632BeIjVi8Ubq82AHVLjlb7RACiiIagJDMS7/gMTtlHQSgioqMbsSMhGCQXhAOxCbThEWlQnDpq1Qkn1GpYqOr5laqHUQfVlXMr1v7zr8QOSuqqhMR/x9WAMXJnnvume7UBz/maUH11dbFid/cE1Q7MQQDLWibtL0Xgke0QzSghGxyQhZKtv+92YnJHCkgxQylZWX8kPKqGSIiySZILGgFxoFUeYfk51Kj6lRxwdqpM9MjCF3zfr9oXzDddq+v5ND1Ngtb5bZb/HdZkdODthfcC1ufhake3i2ugtBGY9q08DGkUDKWhe+AgPTC6PoFFjyqIfuAbPuTkLMTjvnqpb8RBRCDKGjZCSLZF1ikCEAFMVUWSDX4hywATAVag1iNTGI1P9yGrl2PuOfV9T3edFuaJLlt7P27jcjpQfVrDwu+e691LPuNazrwlaFDdQFkrdc2Lbh2ye4TEI0oHtG06EkYQwQ0jnoERrtBtviC3vbnhU+7wgzmSGzWfoeYOr9n+12gYnshCFlAMkVxQczU2unx+Hb19a5uXiByv9WidD80Aai+y8JFKnJW7BZffIObzM/wzXWqfiMa8RYaRFuiLpLGa4fQpgWOxe77/DWgtKS4X9GYfIDECJI1npRwCZp3wug2JI6Sr5IZmLxJ3CgiMnl31HmBTe8DkDo9qEY+YoKYKahTzMTb2WFV6PQyG8NPy/TeX/1e/YL7Hp1t0DPPNKH5wutNPT3Db17u0dZa6azSoNokTY8d0CLFzGibv/reEafwMu0IjSFrvUeJSDY7ybDnkFTH0VCKhNBR5JPzAvpdYEEtKiZHQoFkzi1KlUPUfG1FCLiRkkwEjZXfuMa72aHHe28/qnrhw0Tky6rnuhsrp3zfdkBxtot9/3bKZHn5rzH+x8PGtQEam0xNi2iTv3b9jWlvfto+8hECZNMjJSoiZqGEZIrIma/mSEiSULZEQ5ITZEwf+/eLnzVfxKJqchjqQLLZyRFS2hU5KpIUIcEUZJJfnwITVKrg3IqNbtuGhvZsV9/rZd/tTnDfreYvFp+7Y2Wrj2H80d3Gbm+0ccoia/sC1WaLxmu/8GkniHZZw30OOSNKk8PSHPOLH4WhIyHECCbSGyEl75Js7zU7CzVgBKJJIajaPilDKiSmxRep0s4QD1qhUiOmwqhHJaaITB1qkjKJTKz3XZTYzO30yJcuNv7NiMjvHVhquc13QArB3i00tz8lGPtRW4Wj/fp13hjvNG4mZ6staJNsvTbZzKSFR8dmKC3+2AdQYn+J+edi2iHErOyarIyWSKmYm+QTQHIylmpEmnfCUJJwI8ebErLknIsTroAqO+IKSIKACZgaoSZKDTJBZIIyUTEzb2dHVV2z/sJ6et9bvRPk1kU7iIjErvncxa52p/j1a7wY74gtygYSk90XLbF+g2iThILvbb8Ws8TgA1KWG5IpQvPOiFkYI3PTv5bsvGadHnLiwQn3AkKyqSnmx2ZhSDY9yRxJtv1IhYrLgqmTjzA1mFn6XmowE4Q5SqWYiXezEyvf7Hl4Nb3/B1U/V4ncu7vNBFBKyCKnh6753B9bx7PC4jovtA5doLRI3ETiIkcyedF1kTV/CDuTo21zuJlCT8nONtn2Evv7rOWgRGJIZsiasthxS/jZu2Kx+ZqHEFREszlKPiBGg7F5F+BQKlRsDj2rJIjsH6SPliaoTPN7kyQEZohMUamjVIeouKUruq75men0gV+9pXnCLfQB51qR03y3+MwbXL10ht+4NAitU90cLfQmkKIejYv8PC2+jGx/KUEYDUko0qXF1xT5DHF/6Os+GgP1soUYaNcD1pLDUj1Al0y2VKY3R6r5NSxEj2Cod0yJ+zuihmQGJSDqcihbsu4qR02ad2guf6PpGk3eewKCGm33RVu5E6xU5+riiw8BvnFLhGBuXvtTiNVtfuphbrJyht+80gutHWu5aIvEFmKbQ88mRT99yOlTBqyL9DnNISo5SlKfM98WjSl6ShFSRwwN1XLgjW/dw0c+vkF9iMc3m9nHdKNHiryIDaILhHwdNLmqmrLt6ISXnH0Fu/Y0WOdT0NBfc47eaNGYfr/E9PuVDokNxDYnlen6KdGedKZb39O52h0VtPmDtPAXuVG79dbvgJTpnea1+cKdo7V/HdvrOuLCpWhlgcTNbFYWKIv+JrQPRbMvoIU4rnh2IMnhxphDzz7i6ZJNj9nRqhJ95Ha3Mzznf13DO485ijufrCxWI85u3QNawn81yaGb7Ac0oAGqI+ac8WuX0iyUw444FL9YgDiMRlRiKpUYl3dByP4hILEGE3tnLxpSkDvqikYEI1Td+lW+Wjr2Ed3mv75S5C7Py32FcKt3QJGc6oV1IL7SWL8tdmtGpBV00IRkfpqsuQ3QIDFrY36PmD5XoqMhDE0JWqoTdUkD6ZL2kZM309Ltb3nYw+DsFx3KE864hsuvNUynnhg8hrR7yoPsWyBATJrv24b6COGsl+zmmt0Nf/b6I7HNRhZ2ykmSH8p/O+YoLu/oolxoA5Le15iUTst9xfTcaGNDc20wVfXfNzY+9SARCaPe8y13wiWmbdc/86vVfOV1fuPb3uCd6gYa1/sFFl2kUkO/G7p0gTRpe0vX74RS40lx9bjeE/psOBXskvaHoBgNiIn4TpkdV/HGN3a8/T3rfOidhzLRBvUGY/TGAgfA0LUwPXrKG97c8FfvWeXv33UMk9iiwWGsTTmB5j6BqbPjdSguFe+k7sPTlIjVYGqUGjHzlKRRg5miMgFZQpnHan6oCZ29yE6q+8D+tnQEb5EAksREWVxwEq652Hf7hbhuRRdENpKN1QXEogHF/JS4f5Gd7jgcTc4OLWYomxuJEFMxru92aUQkYnYY8Kn8QNeyWI1Mj51w5lmbXHCR5z3nbCPsW2DEIDdyJ95DvbPi/R+AM1++l79/55Ecvd3TNgbnSpfMoqVWVMLRvndgESZZCC6FnjpN1VKZpEKdmWbhzFCZgswQs0TU2lfLxzm/2PjDavag5x8sPzA3Ffl41s/B4AgbAsm8mJhsu8YmO6k2O6+SbG0SY9M72iSIsr3HOUAqvGnsiPl5+t5jqw6t4E1vWfDE/77KI39lH+d/1TLdAZuXbXDWi2oOP1x45vPWqA5z+OCJGnP5OpUyfBepD4HPfFZ54dl7OOeNh3DM4Rt0mx5nQ2p5ajJR0pu/YnZyqUQ9SJt2s7bZ7DbJn2nXBw2lvDI2ySKtDZu7vLjpr3WbnzsNCHruue5mBaDnnutEJPpm26PcdPsDQrPXi4lGGNXwy6JqifmHSCRqg+kLb8Wmd7muE3sHJ32JIiSnpsl+mzpy7brjUU/Zzyc+2/KUx8949COnPPk5q3zriorZdmHzmk3e9KoZu3YFznzZgslRluBTLqFEgg/UK8o3LnU84zl7efX/OYS73DHQrgZcrflaulwCScrRJ4Xih2bQKEMvNS0tQUW+Z6MlausQbbIfakBbiX4h1oUJsfk9EVFOPTXe/A4477z0IQ0vglVV7YTYZI1oR48uaUPfSMlhJSHH+l2/qKXzJdL14anm+o8hYAiIJK0yc8Ozf2eNe9zVcc7blnjIvVv+25OUZz99xmOevo99TU1VGfy+BX/xpiX++V873vymyORIh++UqFDPYO96xa88Yy+/+T9mPPQhnubakMxOzAKXOHTcNOUayRl39Mqmvn+tb6FqoFiDoaq7SBYhdiNf12Cks2HzOu+m9f27zU/+JxGJqYR/kDC0j/kXn320m0zu5jev8mjnUqabJJ/Mz6D5GltEshbEFLtr2drF2VK+j3l7h9w6GWo9ISrVXDn/C57Lrgqc80cz/OUbhGiIqx1PfFLF1bunPPbpa7zv7cvo/gVzGt7xlhUe8dhVjjhymUf9nKW5LnB9O+X0p6zx6EdOefxjhcVVHa6ylJBcs+6J5DKGVLnaMa6uZqAXknvOmkvVJtcEpS/+pdfaVO6IqfOmCCoNhFqQxoD+rsJHefdBdkAqN+xW1S8uieF3iBuqsTOljqPkaKbY7xImis+7I4wWOi1+EQR5oZU2O1qGsJFcbo5ALXz7Us8xR1tMFYhRsBaq2tJc1fE/f8Nxyu0tT/0f60wOn7DYiBx9aMtbX7vC77x0lU9+2jL5Ecef/nnDj9/Z8fznOBZXd7hKcmSVIzDGpezYh78QiRqzSSzmqeQvaWcn85MbSDIyU8Qc1oa+1Zp9iPXr+4Kb1g9uFv/6n+X008N4F4xMUK71bMQ72aq6e7e5Tw3BDA2VYUumsoHPJqa8lrauFOdakA7km1GfHR+IhL7PW5ANSIA2cNxxll3XBNSnSwsx94GNodnV8uqzp3QefvOFDfNjJ6xdF7jLj3le+7+38czfXOWbX7I880mGV7zA4a9rce6GVlZH5W3NhT4h35MEYlYeGAEH8j2Qa1nJ5o8ABXQp76CDGLJy9SZYAazGX0lXsFNuRAA7RVWttf7p4NUYH0utZrDzuXhGimZSPb/Ni1kEFUZoh2Ji0nMjOlxY7vNqxv6IiXTryj3vbti+Df7P6xrqE2smM6gmSj2FyVSgaXjb6+ac/yXPq17TsXxCxdrVnlMfGnnBc1d4/NNX6WKVyg7x4FUAHdebeiGkMDjVWIuShd5p9wCCkriVSIjsKwgjHzD4O/A2Lq5H0J/VzU/9CJwaEh62lJf0TCNymmf/v+9A/ZO0WRWNrdVR5CMah0UvUYvk3VBq+VJuqBS4fDZLYUjvKe3GAcugI2ybX19wzuuW+fTnI895dstnL3J87TLH1y61fO0yy1e/7aBpecdblvmr9za8852wfFzN+mWex/0yPPoXZpz+1DXiZIaxSowHF8GAtstg39yJk5ynaC6R9/eW+xAU2Ex/Pz6/F7LChZFZ8gidxNB2drr9EJTHiIjy74+wIyd8qoGzIpP4SGOnLjT7PHi3VYojDA85VOtbiL7/w8XmlzCut7laoCUZ4QAje5yskBFwSxUf/EiHEeEDH1xw8dc9h2w3PQSo6eBXnzDhp36q5ZzXb+P0p+zjqJ0rPOSBlo3LW57/nAlXXR35b89a5x1/Mqfd0yQYihxcDMn82N4UpSJ4zN21kJo8KqiU3rXPoC/X5x6px9yli4wejB9Vex0aO0vYC2L/q5575h9wr3t5VRXpq3XvxsRHfuarpoon+43dETYMup4KbrqeHFFYR9iEXG4eytFDFpzqQT6XH/yW3ZDQDj4XzGLfVFdAY6TeVvP8s1rOv9DzG8+e8dB7GdSkkkRZQVVFfMRFqA+BT3++4ozn7ecdb1nhTrdv2bxemR054fFPW+fIIyyvfPmE5uoW6+RmGiMZRSEGFZMKej2UMfUMUies6hv2Ymap/GAcwgxlipgJKvOEpGCGmmUwCZUtMg926VhLs3iUTO//ftVzXcbpi/IzXzkE4qGETVWJQo/XyY/exuWESgPEYjMTbKTYVOkzUp+/LzY/Di3DEaIhBqU+1PHKN3gu/obnH9+7ws8+KGJ8g207JsEzCR2T0DENnolRTKUsrlfudx/P771giSc8c5WrrpswmUN7XcNbX7vMl78a+MNXeSZH1YTupoFs2nfcGFAYOgoSsrMt5lQkm1oNEFPfIoWqYUt7VdTn+lYA9QqBACcXVI2B81JIVG3+nJnMd8S2CYYo9Brq+23XJy4yIBc0e3ohpKY26X2ROLKxJeYvkUcc8AwKdQW7rra86wMtrzt7GdM0LK5PSAckxeEZ+5+fp3VxFSx2ex75KHjaE+Y8/umrNGYKBsyi4R1vXuI9H1jw9rcPidrNdD8y3DH2EK8Cf0kojFwuwfeNo5LhJ6XzPZhYo++RHUKP9DawwGp8bLqN86KBlPlG/OOgFYhSkiPJP9w7loxa7kMyQpLugUBazTZf2WL3VTV3oUbaH0GWDJ/5YuS4Iy0nHB9p19Pi3iJYR2VYXN3xrDMsD75/zeOesUa1bYr3kR2zlre/eRuveO06H/moYXqYvcmd0EdGyqA8MnbQjOYV8n2MAg3JjlrwQ3et5DqpwGjiYi3GanIn1c/fTeSsmKOgz1VYboc2QBDVEsdqjt+z2Yl+lMzkiEHCAJbNnx/wneViSaZH9IA24hAMby4ilQPMEBXdYmxNJTTXNKlId6jhWc/boN4+YXO/ctKxLW959QrPfeEqF37FMTlECP4m90CGQKbdINlWqLIFHqNZ68k41hL1FPPbm+oxzkkCxns11s7x8XiANEDh7QNNvXQym5vBoGbA4BckcuzTc+m1O45Cr8HcSO8zSHMpEkex9o2svQE2lbvd0XD51YGN/TaFj7cSe2yMobu24Y2vmrFrj/KX7/ZMDjPsuzpy73sF/veLVnjir+7jit0TJsvcRHh6oDhy3aiU8ottF3rTWtZGM2KjJJma10q0mKmYHAxBY+yeqKoZx+fMImE1Bqe7xZyIjrQ89licfjarh42MoCP5wjRv4YOFgSLQbiqn3EE4+STL2X/UUB0/xYgSfHkwen7jjxgheCGuNfzFa6acdj/BRGX7CY7uOs/P/2fljCcv8binr3Ld/grjlIPoRP96Qd9p1N6sSoFFakhroHG4f02KN57m6YdIJCl1TK+J0TT+ZABCE+4z/EDM2W5pjAzwwN40ZIBsWtWhpkKfrA31lnITsd+SN5SEGCHs73jFWVP+5TMdv/NbDetaM9npRo/qph+HOaZHVbipYaodxxyvfO4Lltf835YNP6W71vOMpxlO+8kJZ7+6wS27tLAH0fpBqSIF2KAMEztFIXUEBS6mK5ktyZo/rI3kQUP8ApQf1b2f2CGqKrH5/D+YSfUzbFzuVTdcjGugOf7XTTRsIDRo3MiYz82MOigdsYDmPoCW0jWa+7VDk4SbsO0xQj1R9i5qXvjyhou/7rnd7SzbljP4quQB5BHhAxbNGGF9Qzntfo5ffITyrW8anvL8hp1HOmau422vm9Fc3+Jmjit2C8fuiAc1i2ktTap25umaWPCjGSukUucWZUbUyRzMFCHhh4yZE5lgzBJqZqjMMTIHs4yRJZgcAsHe1YmI6uJze5KWljms0WSibg0lt5qngMRcSBtSqr7XKbfKhkPbCNuqlte+ouZbX6/44pc8axsmAau2zALccC5ARGhb5ZidgBfmS8Jhhwr7ViOn3MVCTDNksY2ccHhqV94KUOawo3scXgk0hp1SShaSq6pIQXYwhLcxpvpD23owq071a9toV08mtBgR2QJjKdOfxbz0F1PMlSljujkk1e9p5MAYCEHoru046Rg46fZmyxTMDX/31mvFCCxSUe+oQyOvfemEC74eeNh9LGHdY2z6fNdxUJ90S0QxzCdEMAeAw0Sy2doquFJLURFEVaOrrPHuno52/Xhc9RM0e8mI1RvZ4je87ZHuDYIpmM3vZWJEwFqhayBuKltFqjfybHRNmoRorNAt4KhDPEc/WPDr3ZbfIrfFYJZsReQNX29EaKMdLGIIKtHWSxZtf8GhxsfOByPGqnJQO603WPitg6LD47YZp02C4LtWUzHJzOj+5B++O02/qbsZ36/epKBE0xitlvwiW5GIbJhhlGSw7zJymAkJJsSoxBCJMW7RQ5HkIKXgMm8l6l2VWxTzq0II6ZH7OoR480I0ByhliShv7m+nKI9++rKMHIx342B+BwR3yjvTWmhuX0bZqrLSu3k1btyXGSb/pRj/NHkiQr1UQ63Jxq61/RCcqqBRMAf8EY2jCaEbcZ/lhSqXHA60y1s+q1DVwCy/0oK2ikyFbkMH0zsSVjFHB6p1PRUIStdANUlwIL/I009xZMZHA9+aCUFURksYTUa3j8ZiNcelxh5gjszobsyWVXANMCnDbWryghtE8zxtAFM5PvP5PZz/ld3c5Udr7n+PGr9oiTEvTCXE9ZQMiSQNncxzbtIMmpIqiMNQtUzgm1c4jConHe/xzVBoSzB0IUZwNVz8HcPnLkw77oSjDHe8PXz5G/CT94/QRdpF4uWIQaknApUQNiIx9wJUwU2E878i7DjEcMLxgUsvt+zbq9z5Dkq3GZkspYXuNlPEJFnrA4rJw+DlXtzEgLN0m4JYS4xCPTEwmRAbUJEM9MoobQwmDwUWfxGxmDQXZfrKY//I0lIFU9e8/V2XsG1lznv/7ho+/Ik9uKWKamb55lXKJz7TslBHNUmSnyxVfOFiuPCbQmMqQhR8NCw6hxHwUdhsDKY2vO9j8J6PKK1YNhYGm+6Ljc7R5l0RA8yX4ZLLDP/wMeWQI4RLrhT+4RPwjascX/q6oZ4nZamXLJdcZfmXz8FCLVWdqyYKWGV1Ibz8DZ7NyYyXv6Fjz4ZgKqWaOb7wFcMFXzdUc5fqU52hCWl3N97QBIMPEOyEr10O518cqOYVGqFeqbn8Wvj051dZ9xU+5AEQLL39Gheb8gtm0tcVyi6wGV+fR3lIzYnZ1OGMsL7mmc8nMHf843mbvO3d+7j4W8rvv36Vy681uHnFK9604O8/7PnkZ+Gxv77g0mscF3zTcc77LWancP7XDX/+NwrWcsWlgW9fElhtKv7vXyi79hrWo+UP/iTSYZPAWjj+xMjDHmz5ibtb7vITkeWp8uWLAh//uPCXf6u890Pgdho+dJ7wtvcqX73M8vtvFK681mHqXPJYUx78AOW+97A89nEb3OMuFQ95AHSbhle8WfnQecLf/pPymj+N2J0V7/xw4BOfV8xRjvd/PPBPnxHWfMWTn72b8z7V8Vfv28c7/3aVaueMj5y7xiv/+FLO/0rDb/3u+bz6zRdhV2bEoDeMlLQfIlQDU4NxNtG7OGQ0O1VsoBjBe+UrF1/H8krFZZe3hE3Dm8+5isMOmXDkYZZrrlU+e2HDF74S2btPeeFvr/CMZ1Tc7ccq9q8pixYWC0UNBFX27lNYidznvo6HPNBx+PEdJ50IH/6UcO5nhZ2HwrbDofMZdtPA+lqk2VR0Q+k6OGyn8JSnRp76K47PXhjZXDjedE7LoTscR+0Qrrte+einI3aWTJmxQtgX+C8/Z9m+TXnUzyag1sc+K6w1ym//lvCi/+m44hrlgvMhqKELBjWGRStsbsKiS0XGZzx9O7/29J184YJ19l5veM/fXc0Ln38KZ5zxIzz6v57InusbsHks1lTDXJqxqElkIZhJbVDdiJE9YmpiNKrYLUNsRgxEg4hwxlN/jGc97Y586CNX0qhl584Jtz9liZNuP+eB91vmnj82w4qh8cJiv+I3DNfvi/ggbN+uXLk7ILZi1/WSfIdR1tYiG5sKeyO/8NOG8y9U3veBwGN+wRBWQ/JnKUMhKnRekAqaFnbuNGibhCJWiApH7DSccDvldrdT7nsfx33ubKDRZGGz3oWgnHhslUrKUZnPYNFCt65sriptgPlUmNXC5deA2AlXXBXYviK0neF2J07RLtBuRqwTXGVYXnJ889INuv2Ryy7fwJgym+yyb03g36TY+WJVLncyO+nb2n79o1Q7fgm/liYUxA7bRCxYOOzwJV569heZToVnPOlkZg6e8vhj+OBHdvGNrxoWiwXzB8058fiae1w04aWvXOOIwy0hGpamcMopwpGHCi8507O5UJ78ixZWI8fsNDhVtIGlQ5STjlN2Hq4cdqTS7ALrstn0sGMFjjs2oQJXluDEo1MVZGkGxx0tLDnPMx7n+MC5HZd9w7C24Xn4Aw3eb0nDcKIcc6RSWwhr8KB7wLe+JZz9KsUH5f53qzj5hMBK7fjjt0Ve8sJVYjScet8Ju3YZTji+QoJhVluOP2bOsjM85hdP5GMf38vFX4MLv7zOyvIE1OYySjHpDtRibWXwi2Dq6Z+nhLm95ANU9udZXO5VN12M+yGuAxsQN9JzaVndWGM+65hULX5tP27WsW+tYfeeDU4+VqFb0DUd1YrnqmtaDB1HHqH4tQVGAqY2fOsq5agdkVnt8QtFnOn7sBsYXvZHyq892XL0to4QZUsommpjBkIOPY2gIaf9xhA7xc2V1TXLrn1w8jGK+pgEMApTRUGcQcMAiHFzw5W7DNYIRx4uhHWwE0enEy7bJfzIMRUERww14mqINg3rmRlmOuOd71tlz17Lkcfs4Pzzr+enH3oSD3rA8fjNGnFLiMwRs4ywhNglsNsgTO+cBNB96y0491QWV3rVNRd1PQ9hrOW5rnU0bmJlQQjrxNBgTUPwC6w02Kqj21yAeEQ80S+oqwRjaRuPtZkFJSqujkSvhJAG3YawEzYaw669wknHBPxN5QU9nqgkStpnvyEozoJxqZzBOKXZWh8YmiylGlsnTe06wRhLVAviqGqL72zijejnh9OQhkqNMVNalvn0FzZYvV456eQjueudjsA3FWJXUJkhZo7IEkaWFLddYL5vEfSeeQd888FU03+Oi6ui6LqNuo7qeipHxw1E19PUS1gHWeQRns1Uqs54esMiD18XxHDTQxSlMGAV1AARayI+xn7A2uSsVQy0bX4uo+ZIziFUb7Qg1T83MgzTF7sPScAxVwH6mmERghZB2tw6df1scfKJFUYycUeZI6bKEJQpSoUxM+zyMrg5dBP8wiJ2GTVLIHPELCGygpElz/RYR9f+tdQn/1LKhKvpFJYEXJoMjw7RTFYhDtUqN5pdTi48aJ1HPEvT3eaYqUq6KWGolqjP4WzEGKELsLawbJuCmAgRmpDm4BxQT4TQCT6AM6ne0HhDZaCqUok2esW4PEUcQGxKVVsvWKPUdSlfpKRq77qwNE31ibpKZRVjs4DFIMYk6CdJalFt5p7LDrRnXMlZbhnwVouxSSDtfklOyQjW5ql7qrwmefImcdWBkWWAPEZ55cUxbFyJmx8dfaPgBHGIJkBSmpVKJBYJ6+My3MJliEYWFBHR1MhQdbleon1eoaIYA3tWHZdcJtzzDsr537Dc4fjIFbuVbdsEDcruvcJxR8HaGpx8DCy88K6POB54d2U+US65Cu51inLJdxxR4YSdkb3rFYce4rn4UuG4IwJdK1irHH1owAfh3y6quf9dAxd9U1leNvzo0XDhtx0nHgUbC8c1++AuJ0bmk1QST9pT5sQyxY0MvHPpfi2YfK/GYY0bKG9kTHkwEIBErBgsWP1ILky8WESOvdSov8a4qUAORcXmTs+ITcRUefHtlq8qDqHOs1VZO0yZsUra1X9WHZPKcuzhlqazXLvPsHfDsGNFmNXKnv2G6/YaosKkGmzMfJas/rWrwu59hjYKu/cK115vCAoXfUtY3xQOW4FtS8JFlxj25/KEMTCZKHv3w9GHJ5jj/k3Lrust6w18+8oJV1xT0XQJBReztkvmFtJC3oRLrKQUTgmH5MVNypjXzLhhrkzqPPpaCKDKLrCfyn1nTersrz4LN39RXHzHR1lzEtchT0QSNxHdyG3K8mjzkF6eFimjnboYxj617SdfxrMCRhKsw5rAehuYuaGz5KPSRZg7JerAAuFVcCYtSeuFaRXZ9MmOzypYa2Hqhgb4/g3H0ixict9q0Ql1FXFmKDJutIalCezaO6GqhEOXk9kjJ6WFVaWnqyFPTEoi74BM2iGTPKQ3QWQOZp4G+GSOmBWQGWrmwExdfQRofTl2dlc4ZN9AQBft3xDDftzMiNSqmbhCRttJZXBA2nPsJBuHSaOdmnkWMBYxVY4UkhkzJtFHxpyYhGhYqk1u6iRaAWeEmUuR5hgfVJmEOoiq1E7xEWpLfq7MqyEqUhW2L4W8+CmGmtcRm4t7pYK7PIEYDEfuCOxYhi5IZtDKPBE9qV8eXS2+IFsFyUQeA7lH3bOspNfrA81QxCwLwX9QZMdeeHcZCwfqnV+M3TWNqeYrfrGhibZrktBxpoNQJ4QEXQrBYsF6FtyQHxEpFfxk5u7J4KQB7NRl3JBNTtIMxMNDwSpuwY+O++dR9UZeGwen4OPWsDMRNZn+h0QkzQ+I4INLk+6lACk9nyimp7ApFGh5Z5TEyrgsnHoL5VnaMQXIm4XBRGEZbPhkYZ9JbWA9Nxu96u9ge8RMgsgk/1A9ULSQth3USEYFYwq/2gSRGjVpSyo1sZCkFq3Ijjw9MoenuFwALDQyJjcrTIaMm++mxb+FxrJQV6oWDS9/K9dkJP01MZmiJi+ikeLzXGbTmqCmzqR+eV6YPLRNPdBemjrT22SBmBqoVNyyJa7vWXT6L3loO+auwW4VEW9CfDnqjTG1RWoVqbNdSzaw/PFC7ZhJi3ohwKSX+sC9kzREzEAJRnbugs2A2+S8YokwjPTM6EYMJn82CUQOIhDZQmFpsBhJD5GtFJbaP5LmyxbSpmJ6B8epma6G/r3JQFlTFthU2e6PSJ/I64cDmXhjDyeG+Nez2VGX5MHtmDtip0dVNVx55aUcYS4wZseP+9hGEWeThubF1oiK7+HoItpTDSQAV4aoGIuqG+VHBZrRodH1HfSBarjMC5gRDjP/7pyN9dAUlYGTT/XgQ/9SqCoLt3dCJCRib9uTew+siiYv3uDbUqiZFlkzr6gw6XeNZPPSR0V9IbPK3HKF/nKKSmUhipHqbzK18zCmKoKqnmfl2NM2fLP/ZdZN34lcn4CmElGTsY1xgC4WxFuCoedJEzPuTxcIhoy6oAImsxVmjrYx3p4e2Goyuli3IqwzTqZgcwr1gm5BZ7CFtrLwBWnPqig9fTEjUySMHWuJ9+u8y102N5PesRbtl0xVkGgKpum1/DyZ6QnKNFR2p/F+8SnnDvunhMlNLIujOeHzYpLMxieJ3T4x21ZCiGrysEbR+IKJSWwSQs8mmdGuw/LkZr6RRMIdBaXN1tn0UU9hQUyD3IXlMA98lN8jKYsuDlR7tY69sOMYSiNFIDl5KoR+hcy1bxfa3sanzxbfZLPpnAxEHdkPpjb6JE/LzLJApqNwNC96/po+UylmRTSs/10a1lZ3g0HtRE59qhM57fLQrf6JdYc9L8ZNr6iTEb9PwUqWESOROqEoCm5eJEc4qbgjOgwzmzKRKiE7xpDJjzLqQHMqn4Uw0NRrNifa74KEuB41uA/YfRl0mv5+EYjY3ilrLiMMjZIqI1xNdrL1wKSbBZEqAZOetqx/j4HIr7CnJB84IapRY5ZtCBu7qiq+KU9HhoMQNp0aVVXW19dfMZP2KdYub4shKmYuotojEsVo1urQkyqJpF2h2maMP7mRU9hqpa+hpAKdH44gKQN+oqOJnEyi1OMSwpapxuRz5QAw0PhebN/r7iMiMX0IWXikB9ufHXy28ypu9LxCjEsBR1lkM3rem5tZZlicgaSHUAVrD3Ndt/+1zm279kDWFLfVb0lUPdctL592ddNs/lldb39uiJteiq+g2NBsVU1MoV0cwVrEolEySV6LxkKkl0f3e7baPG8rPpsYm2fQklnSfpijy+bP9CCRW4TZGx3ckDpTo0hIS3ml7KCqJ3AVcrSXY3elyhFOjvKynVeZANMUjjIDmaPMRqZpjsosOrciISyuqaqV12hJim6asuzUmBmeXhGCf5Y1y1UI+9UwkWFedjKadAe1klBSQuJVK5qrGfCp2faqQaUd8SxYxucIJK2NPRY1vWaG14oAtrDmjnoDI1il9l2o7JVKjYqyK0vOkRwvpP6t9nlAYUusR5ntpLf5iVF3mpgUzXT03iSTOU1AXYCVKsbmdc7J6o1RHLsboskkZrasq7z3zzJm5c9CCAExVk3Mt5P1MAoSc7RhGCU6ufOvDmKXcEbS9QmX4EasKrm8LX4YgOtnEMbD0YljIq1vGFpkIyRbEoLNn5EbnClQwAaFQZ1s41MxcQw9L5lsacJMs4MekswERZ/l1+aomeTkbAlkStQqVO7Qyvv233bvnvxhX3O7NZRlqVMU/9YY8/C22xOtaUwiLVpPM8J9ka7NM8MLiC3CYmDKLbPD/SkZmcyPEXtWP8gWhhJEnsZMDCw6mi/LY9T9wT35LmIJUenj//FJGioGkzVee/+Q8hVjShyfq5VS9TUeKcmVFFasqt8BUmjKzFLKD8wcZE7UWkVW1JilhTH8lIh8+mC0xjfFmqgiEjc3N3+9rusHWDNfiRrESJDeBEnRRJvDU3J9PDOUYxOJX+Zxjmr7whvFrosb0UrGgTuuMKxI4u7sx4X60FQH/DygRnu64rHma1/DGZjTySEnWIxxo7DTDUXHwpZbyi5SZU64WTJZpsT92QGTFh+ZgNbBuSUXY3y1iP30TdEZy83QFTsR8d43T7W2fov36x2yqBJZX5O54sqUzCaGJrcoE61loTQr5EY6oi+mEGH0LFzDDO5wQsZAqJTsz3gARIfIRxlRGZtRMmB6dFppNaoWJvVqmILvE7KqNzVDCWLa+4FxpKPMwE1zDShFPCpzYqxjXW03IYQvOefuenOE3u6m0cXis+16a4zx3s4tPdN78Yh19HZeEvxXQKNJ1UFNMbbSDvaV3NakypFNkxa7Dw3LUHNIuYIpPBRhWHwZnRnQvzYEPZodfd+hH58dkEeNpNSD8pEmkSEZI7Omj0vIY+cK2ekyybtj1jtiZIbqPFo70RjjFdbaX85Rj35P3NHl0Bpg6r3/pnPu6K5bi8YEA5sjzrjSqMn8mpnGPvmHRWZcCem9nnuoMOZ2Ax0MPq9rOUMs5JOSRhOK44hoyx1KH8/3WXWfEdvhQB8pTIm5CGyqodazhcDb5kWuM8V9ZkXMsX/S/Jz1MkeYdtbaqm3bJ08mk7eqaiUi3W1A3l2IR5tTIpOPEMPRGjuQxihdGtiLi7zgTU/WmkiMkjnS2IIJmaA1cc1p7IYpzDzqL/lcmcIlXeawCs0Zfb9Bt2BNdEze3VPXm1FOMJBvJNRfnWpAYkYOuOqroQOJdy6q9aiIeeINzdGRMklC0to7V7mu6363ruvfuyWLf2vp642IxMVicYpz7kIRKyG01hifKC01CyCmXaCZRTC1JxcjypvhQIeezKlnV8/FOMlEITqQPQ0HuY2JPnQ4xCHHqDI+SaOv/9jcsbKZumZsdmzqa6gdcoDcfuy1u5ysREmyct2HCcoUtGqdc3WM8ZXW2t+4NWcI3NoDHJyI+LZt/1dVVS8LIXaq0Yl0Apt50X02RYue5nEwUz4zEg5Uj2Tc0JjkTws/RU/0NAwGpsLaMMnfT01InjnpTY/pC3CMyiB9qFnCUTNquvRnCNR9fyMV1OqeHReZjc6cmaDqvHPOhRAuWFtbO3X79u2rJYK8zQWwNTJqX2Rt9ZIQghcRA51JAK2B6LQ05tMZA4VjrU2M5LSJyFV8f3aMlFM1ep65Ma9coU4YlaYPmFYrgyUlAhpO2CgnaNihZl8Qyn3S5XrHqzJ+PXMC9VlxKTnXqJrOpCTiwrW1tZ9aWVnZdWvPF/tuD/FxOUL6HeClvV3QaBix5Rba4nJ6HlkAyUEPhzlwAC/blqSs0MLIQBfAljnd4VA9HXW+Stzf5x19s2R0dlhpNmX4eF/x3AJIKE62FOZyNzDRs1vgS8B/EpFd3/czZG6M3FtVH0nk9RiOyXyNlcauJzgq9JblEJ9Eatf0pHaq4yy4OOE4sKBrZEyj0OcCGvokTMpcG0MrM8WlLh9pOD45yfQOl547uspOtholXbkHQN33g5OgpGSLFfD7wB+IyO7vZvG/JwEcsBPuCJwLHJW9ZooFo+8p6vtwc5yMadvzi5ayA4WXs8eTMvDy5Fyg+IQbzBCL3dr1KjD7LUMndtRyHLcQq2FXSAaZFUSDmeSMvVQMAXiRiLx0HKB8T+PG34MQKhHpVPUO2Rw9Or/VX6z2VI9dtvHtSMOz2YmlIFcy43KODH1ltLf9W9hZZOtcaukrk0G2OpwlOT5VtT85j3LGpMsH+1SjwpsrDf3SqKiAK4CzROTNOUmN38uZkrfJYZ7j7aeqrwGekbxVMkkj9E6i8tImOVkZTtHT/jCfblhsHdGhFfqbLSwsW9HmBf9jRslXsfnCCIoiNtt619eJUNvDCaUHX3Gg1v878DgR+dptdbTtbXiaaiqyZJP0k8CrgHsSo2JMHN1EZpvqRqQgCfBVjq7SnjYnDPSYpfC3xRHf2N3YISMeI5kLMKsAbam29IUFk/E7W0YSitavA68DXpBwVLfducLfjwOd7ejYjpcDzx9lT9qbpS2D2HGgQeu5+OOo7h97/iLNSilj/qItZB5mAGLJGEdUKqHVaJC6mJgDx8IJozrZPwMvFJF/KRWB2/Jk7e/XkeY95lRVfwb4LeChSQoxGvodceMneJSdMWLcVUIhAOgZS27sHLH+GCsZ7wB6pLOIPRgzRBiayQDsAl4LnJ0V6jY/Tfv7JoADo6T8/KeB3wZOHX3EMz6DloPQ3eT6jx7AuDCicBqzQTCcmHfztcaRjS8fvhJ4A/DGHNtLNq3h+7FG31cBjDprfWquqg8HHgM8Atg+cnT6XQJBb+2/0cmgW8rx5wIfA94kIruKAgHhtjq+/IcigAMEEcvNqOrxwJOAnwfuc8DHw9bZSMxBd8ct0/DxvY5t0CrwVuAfReSDB7vW7+e/H5gADrg5GdtTVf0vwPHAE4F73syC3hIHeFNMQ5cAHwU+DZwnIpfkayie+gey8D80AYwWXQB7oGNT1bsDRwNPzibiJOBueeHtrTAzAuwHPpwX9l9zHP8ZEdkY+6lsIsMPYx1+aAI40FmXhTswxFPVGrh9XtQ7AT/be9obCWWAq4G/zO+vi8ilB9uF32sWe1v8+3+OQ2K0OlVvrwAAAABJRU5ErkJggg==" alt="뷰티더영 로고" style="width:26px;height:26px;border-radius:6px;object-fit:contain;box-shadow:0 1px 4px rgba(0,0,0,0.12);">
+      <span>Created by <strong>뷰티더영® 쩡원장</strong> · SINCE 2019 · All Beauty Owners Edition</span>
+    </div>
+    <div style="margin-top:6px;font-size:11px;line-height:1.6;color:#9A958A;">
+      © 뷰티더영(Beauty The Young) 쩡원장. All rights reserved.<br>
+      등록상표 제40-2592097호 · 제40-2592101호 · 제40-2592108호<br>
+      본 전자동의서의 양식·문구·구성·디자인 및 소스코드에 대한 저작권과 상표권은 뷰티더영 쩡원장에게 있습니다.<br>
+      개별 매장 내 정식 사용 외 무단 복제·변형·재배포·상업적 도용을 엄격히 금하며, 위반 시 민·형사상 법적 책임을 물을 수 있습니다.
+    </div>
+  </footer>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   다국어 지원 · Multilingual (🇰🇷 한국어 / 🇺🇸 English / 🇯🇵 日本語 / 🇨🇳 中文)
+   ============================================================ */
+let lang = 'ko';
+
+const I18N = {
+  ko: {
+    'doc.title': '뷰티차트 BeautyChart · 뷰티샵 통합 전자동의서',
+    'hdr.defaultTitle': '뷰티샵 통합 전자동의서',
+    'hdr.defaultSub': '안전한 시술과 투명한 이용 안내를 위한 표준 전자동의서',
+    'hdr.badge': 'BEAUTY CONSENT',
+
+    'tab.treat': '시술동의서',
+    'tab.ticket': '회원권',
+    'tab.exp': '체험단',
+    'tab.vault': '보관함',
+
+    'treat.step1': 'STEP 01 · CATEGORY',
+    'treat.title': '시술 종목 선택',
+    'treat.desc': '받으시는 시술을 선택하시면 해당 시술에 맞는 안전 체크와 주의사항이 표시됩니다.',
+    'treat.step2': 'STEP 02 · CLIENT INFO',
+    'treat.infoTitle': '고객 정보 및 특약 사항',
+    'treat.name': '고객 성함',
+    'treat.namePh': '성함을 입력해 주세요',
+    'treat.phone': '연락처',
+    'treat.ownerExtra': '원장님 / 현장 추가 기입 사항 (특약·주의사항 메모)',
+    'treat.ownerExtraPh': '원장님이 현장에서 추가로 안내하거나 고객님과 합의한 내용을 자유롭게 적어주세요. (선택)',
+    'treat.checkAll': '(해당 항목 모두 선택)',
+    'treat.noticeHead': '⚠️ 시술 전·후 필수 안내',
+
+    'cat.lash.name': '✨ 속눈썹펌 · 연장',
+    'cat.lash.sub': '펌 · 연장 · 영양케어',
+    'cat.lash.short': '속눈썹펌 · 연장',
+    'cat.pmu.name': '🖋️ 반영구 시술',
+    'cat.pmu.sub': '눈썹 · 아이라인 · 입술 · SMP',
+    'cat.pmu.short': '반영구 시술',
+    'cat.esthe.name': '🌿 에스테틱',
+    'cat.esthe.sub': '피부관리 · 필링 · 기기관리',
+    'cat.esthe.short': '에스테틱',
+    'cat.nail.name': '💅 네일 · 패디',
+    'cat.nail.sub': '젤네일 · 패디 · 케어',
+    'cat.nail.short': '네일 · 패디',
+    'cat.wax.name': '🍯 왁싱',
+    'cat.wax.sub': '페이스 · 바디 · 브라질리언',
+    'cat.wax.short': '왁싱',
+
+    'ticket.kicker': 'MEMBERSHIP · TICKETING',
+    'ticket.title': '회원권 · 티켓팅 이용 동의서',
+    'ticket.desc': '원장님 매장의 권종과 금액, 유효기간 및 취소·환불 기준을 직접 기입하여 사용하세요.',
+    'ticket.mTitle': '권종 / 프로그램명',
+    'ticket.mTitlePh': '예: 속눈썹펌 5회권 / 피부관리 정액권',
+    'ticket.mPrice': '결제 금액 (원)',
+    'ticket.mPricePh': '예: 275,000원',
+    'ticket.mCount': '이용 회차 / 적립 혜택',
+    'ticket.mCountPh': '예: 총 5회 (또는 50만원권)',
+    'ticket.mExpire': '유효기간',
+    'ticket.mExpirePh': '예: 구매일로부터 1년',
+    'ticket.mDeposit': '예약금 및 환불 기준',
+    'ticket.mDepositPh': '예: 예약금 1만원(정상 방문 시 차감/환불)',
+    'ticket.mNoshow': '당일 취소·변경 / 노쇼 규정',
+    'ticket.mNoshowPh': '예: 당일 취소·노쇼 시 1회 차감',
+    'ticket.mShare': '가족·지인 양도 및 공동 사용 여부',
+    'ticket.share1': '본인만 사용 가능 (양도 불가)',
+    'ticket.share2': '가족 및 지인 공동 사용 가능',
+    'ticket.share3': '사전 문의 후 양도 가능',
+    'ticket.clauseTitle': '📌 회원권 · 티켓팅 표준 이용 및 환불 안내 (법정 기준 준수)',
+    'ticket.clause1': '본 회원권(티켓팅)은 기재된 유효기간 내에 사용 가능하며, 기간 경과 시 잔여 회차 및 혜택은 소멸될 수 있습니다.',
+    'ticket.clause2': '<strong>중도 해지 및 환불:</strong> 관련 법령(방문판매법 및 소비자분쟁해결기준)에 따라, 이미 이용하신 회차는 <strong>할인 전 1회 정상 시술가</strong>로 공제되며, 위약금(잔여 금액의 10% 이내) 및 결제 수수료를 제외한 잔액이 환불됩니다. (사은품·무료 추가 시술 제공 시 해당 가액이 공제될 수 있습니다.)',
+    'ticket.clause3': '예약 변경 및 취소는 최소 하루 전까지 연락 부탁드리며, 당일 취소·노쇼 시 안내된 차감 규정이 적용됩니다.',
+    'ticket.mName': '구매 고객 성함',
+    'ticket.mOwnerExtra': '원장님 추가 기입 사항 (특약·세부 조건)',
+    'ticket.mOwnerExtraPh': '예: 10회권 구매 시 틴팅 5회 무료 포함, 현금/계좌결제 조건 등 추가 내용을 적어주세요. (선택)',
+
+    'exp.kicker': 'INFLUENCER · REVIEW',
+    'exp.title': '체험단 · 협찬 시술 동의서',
+    'exp.desc': '무상/할인 협찬 시술 후 업로드 기한, 유지 기간, 초상권 활용에 대한 상호 약속서입니다.',
+    'exp.eService': '제공 시술명',
+    'exp.eServicePh': '예: 맞춤 속눈썹펌 + 케어',
+    'exp.ePrice': '시술 정상가 (미이행 시 기준금액)',
+    'exp.ePricePh': '예: 60,000원',
+    'exp.eChannel': '업로드 채널',
+    'exp.eChannelPh': '예: 인스타그램 릴스 / 네이버 블로그',
+    'exp.eDeadline': '업로드 마감 기한',
+    'exp.eDeadlinePh': '예: 시술일로부터 7일 이내',
+    'exp.eKeep': '게시글 최소 유지 기간',
+    'exp.eKeepPh': '예: 업로드일로부터 6개월 이상 유지',
+    'exp.eTags': '필수 해시태그 / 위치태그',
+    'exp.eTagsPh': '예: #매장명 #키워드',
+    'exp.clauseTitle': '📌 체험단 · 협찬 이행 및 초상권 안내',
+    'exp.clause1': '<strong>미이행·임의 삭제 기준:</strong> 약속된 마감 기한 내 리뷰가 업로드되지 않거나 최소 유지 기간 내 임의 삭제·비공개 전환 시, 제공받은 시술의 <strong>정상 시술가 전액이 청구</strong>될 수 있음에 동의합니다.',
+    'exp.clause2': '<strong>초상권 및 2차 활용 동의:</strong> 시술 전·후 촬영된 사진/영상 및 작성된 리뷰 콘텐츠는 매장 홍보(SNS, 블로그, 플레이스, 홈페이지 등) 목적의 2차 자료로 활용될 수 있습니다.',
+    'exp.clause3': '<strong>공정위 표기:</strong> 협찬·체험단 게시글 작성 시 관련 법령에 따라 \'소정의 시술을 제공받아 작성함\' 등 경제적 이해관계를 명확히 표기합니다.',
+    'exp.eName': '체험단 성함',
+    'exp.eOwnerExtra': '원장님 추가 기입 사항 (가이드·특약)',
+    'exp.eOwnerExtraPh': '예: 릴스 15초 이상, 비포/애프터 컷 필수 포함 등 추가 가이드를 적어주세요. (선택)',
+
+    'vault.kicker': 'LOCAL ARCHIVE',
+    'vault.title': '📁 이 기기 동의서 보관함',
+    'vault.desc': '외부 서버에 전송되지 않고 <strong>현재 사용 중인 태블릿/폰 안에만</strong> 안전하게 보관됩니다. 보관일로부터 <strong>1년(365일)이 지나면 자동 폐기</strong>됩니다.',
+    'vault.clearAll': '전체 비우기',
+    'vault.searchPh': '고객명 또는 연락처 검색...',
+    'vault.empty': '이 기기에 저장된 동의서가 아직 없습니다.',
+    'vault.savePng': '🖼️ PNG 저장',
+    'vault.delete': '삭제',
+
+    'common.kicker': 'AGREEMENT & SIGNATURE',
+    'common.title': '법적 고지 확인 및 서명',
+    'common.privacyTitle': '🔒 개인정보 수집·이용 및 미용 시술 안내',
+    'common.privacyBody': '수집 항목: 성함, 연락처, 시술·이용 체크 내용, 서명 / 목적: 고객 상담, 안전 시술, 예약 및 사후 관리 / 보유 기간: 목적 달성 후 1년(또는 관계 법령 기준). 동의를 거부할 권리가 있으나, 미동의 시 시술 및 회원권·체험단 진행이 제한될 수 있습니다. 본 시술은 의료 행위가 아닌 미용 목적의 서비스입니다.',
+    'common.agPrivacy': '<strong>[필수]</strong> 위 개인정보 수집·이용 및 해당 동의서 안내 조항을 모두 확인하였으며 이에 동의합니다. <span class="req">*</span>',
+    'common.agPhoto': '<strong>[선택]</strong> 시술 전·후 사진 촬영 및 매장 포트폴리오(SNS/블로그) 게시에 동의합니다. (모자이크/크롭 처리 가능)',
+    'common.sigLabel': '고객 자필 서명',
+    'common.sigHint': '(손가락 또는 펜으로 서명)',
+    'common.clear': '지우기',
+    'common.submit': '동의서 작성 완료하기',
+    'common.shopExtraPrefix': '📌 매장 추가 안내사항',
+
+    'done.title': '전자동의서 작성이 완료되었습니다',
+    'done.desc': '아래 버튼으로 원장님 기기에 이미지(PNG) 또는 PDF로 바로 보관하실 수 있어요.',
+    'done.png': '🖼️ 동의서 이미지(PNG) 저장',
+    'done.sms': '📩 시술 후 주의사항 문자 보내기',
+    'done.print': '🖨️ 인쇄 / PDF',
+    'done.new': '새 동의서 작성',
+
+    'doc.treat': '시술 전자동의서',
+    'doc.ticket': '회원권·티켓팅 동의서',
+    'doc.exp': '체험단·협찬 동의서',
+
+    'sum.store': '매장명',
+    'sum.type': '동의서 종류',
+    'sum.time': '작성 일시',
+    'sum.client': '고객명 / 연락처',
+    'sum.photo': '사진·포트폴리오 동의',
+    'sum.notice': '매장 공통 안내',
+    'sum.treat': '시술 종목',
+    'sum.health': '건강·안전 체크',
+    'sum.owner': '원장님 추가사항',
+    'sum.pass': '권종 / 프로그램',
+    'sum.amount': '결제 금액',
+    'sum.sessions': '회차 / 혜택',
+    'sum.validity': '유효기간',
+    'sum.deposit': '예약금 / 환불',
+    'sum.cancel': '취소 / 노쇼 규정',
+    'sum.share': '양도·공동사용',
+    'sum.service': '제공 시술',
+    'sum.price': '정상가(기준금액)',
+    'sum.channel': '업로드 채널',
+    'sum.deadline': '업로드 기한',
+    'sum.keep': '최소 유지기간',
+    'sum.tags': '필수 해시태그',
+    'opt.notChecked': '미체크',
+    'opt.agreed': '동의함',
+    'opt.notAgreed': '미동의',
+    'png.sigLine': '고객 자필 서명 (법적 고지 및 이용 규정 동의 완료)',
+
+    'sms.head': '[{shop}] {name}님, 오늘 {cat} 시술 감사드립니다 💛',
+    'sms.after': '[시술 후 주의사항]',
+
+    'err.name': '고객 성함을 입력해 주세요.',
+    'err.phone': '연락처를 정확히 입력해 주세요.',
+    'err.privacy': '필수 개인정보 및 이용 동의에 체크해 주세요.',
+    'err.sign': '하단 서명란에 자필 서명을 해 주세요.',
+    'err.ticket': '권종명과 결제 금액을 입력해 주세요.',
+    'err.exp': '제공 시술명과 정상가를 입력해 주세요.',
+    'toast.submit': '동의서가 완료되어 이 기기 보관함에 저장되었습니다!',
+    'toast.png': '동의서 이미지가 저장되었습니다!',
+    'toast.vaultCleared': '이 기기 보관함을 비웠습니다'
+  },
+
+  en: {
+    'doc.title': 'BeautyChart · Digital Beauty Salon Consent',
+    'hdr.defaultTitle': 'Beauty Salon Digital Consent',
+    'hdr.defaultSub': 'A standard e-consent form for safe treatments and transparent service',
+    'hdr.badge': 'BEAUTY CONSENT',
+
+    'tab.treat': 'Treatment',
+    'tab.ticket': 'Pass',
+    'tab.exp': 'Reviewer',
+    'tab.vault': 'Archive',
+
+    'treat.step1': 'STEP 01 · CATEGORY',
+    'treat.title': 'Select Treatment',
+    'treat.desc': 'Choose the treatment you are receiving, and the safety checks and precautions for that treatment will appear.',
+    'treat.step2': 'STEP 02 · CLIENT INFO',
+    'treat.infoTitle': 'Client Information & Special Terms',
+    'treat.name': 'Client Name',
+    'treat.namePh': 'Please enter your name',
+    'treat.phone': 'Phone Number',
+    'treat.ownerExtra': 'Additional Notes by the Owner (special terms & precautions)',
+    'treat.ownerExtraPh': 'Any extra guidance given on site or agreed with the client. (Optional)',
+    'treat.checkAll': '(select all that apply)',
+    'treat.noticeHead': '⚠️ Essential Before & After Treatment',
+
+    'cat.lash.name': '✨ Lash Lift · Extensions',
+    'cat.lash.sub': 'Lift · Extensions · Nourishing Care',
+    'cat.lash.short': 'Lash Lift · Extensions',
+    'cat.pmu.name': '🖋️ Semi-Permanent Makeup',
+    'cat.pmu.sub': 'Brows · Eyeliner · Lips · SMP',
+    'cat.pmu.short': 'Semi-Permanent Makeup',
+    'cat.esthe.name': '🌿 Esthetics',
+    'cat.esthe.sub': 'Skincare · Peeling · Device Care',
+    'cat.esthe.short': 'Esthetics',
+    'cat.nail.name': '💅 Nails · Pedicure',
+    'cat.nail.sub': 'Gel Nails · Pedicure · Care',
+    'cat.nail.short': 'Nails · Pedicure',
+    'cat.wax.name': '🍯 Waxing',
+    'cat.wax.sub': 'Face · Body · Brazilian',
+    'cat.wax.short': 'Waxing',
+
+    'ticket.kicker': 'MEMBERSHIP · TICKETING',
+    'ticket.title': 'Membership & Ticket Consent',
+    'ticket.desc': 'Enter your shop’s pass types, prices, validity period and cancellation·refund terms yourself.',
+    'ticket.mTitle': 'Pass / Program Name',
+    'ticket.mTitlePh': 'e.g. Lash Lift 5-Session Pass / Skincare Flat-Rate Pass',
+    'ticket.mPrice': 'Payment Amount (KRW)',
+    'ticket.mPricePh': 'e.g. 275,000 KRW',
+    'ticket.mCount': 'Sessions / Bonus Benefits',
+    'ticket.mCountPh': 'e.g. 5 sessions in total (or a 500,000 KRW voucher)',
+    'ticket.mExpire': 'Validity Period',
+    'ticket.mExpirePh': 'e.g. 1 year from the purchase date',
+    'ticket.mDeposit': 'Deposit & Refund Terms',
+    'ticket.mDepositPh': 'e.g. 10,000 KRW deposit (credited/refunded on a normal visit)',
+    'ticket.mNoshow': 'Same-day Cancellation / No-show Terms',
+    'ticket.mNoshowPh': 'e.g. 1 session deducted for a same-day cancellation or no-show',
+    'ticket.mShare': 'Transfer & Shared Use with Family / Friends',
+    'ticket.share1': 'Owner only (not transferable)',
+    'ticket.share2': 'Shared use with family and friends allowed',
+    'ticket.share3': 'Transferable after prior inquiry',
+    'ticket.clauseTitle': '📌 Standard Use & Refund Notice for Memberships / Tickets (per legal standards)',
+    'ticket.clause1': 'This membership (ticket) may be used within the stated validity period, and remaining sessions and benefits may expire after that period.',
+    'ticket.clause2': '<strong>Mid-term cancellation & refund:</strong> In accordance with applicable law (the Act on Door-to-Door Sales and the Consumer Dispute Resolution Standards), sessions already used are deducted at <strong>the full regular price per session before any discount</strong>, and the remaining balance is refunded after deducting a penalty (within 10% of the remaining amount) and payment fees. (The value of free gifts or complimentary treatments may also be deducted.)',
+    'ticket.clause3': 'Please contact us at least one day in advance for booking changes or cancellations. For same-day cancellations and no-shows, the deduction rules stated above apply.',
+    'ticket.mName': 'Purchaser Name',
+    'ticket.mOwnerExtra': 'Additional Notes by the Owner (special terms & details)',
+    'ticket.mOwnerExtraPh': 'e.g. A 10-session pass includes 5 free tinting sessions, cash/bank-transfer conditions, etc. (Optional)',
+
+    'exp.kicker': 'INFLUENCER · REVIEW',
+    'exp.title': 'Reviewer & Sponsored Treatment Consent',
+    'exp.desc': 'A mutual agreement covering the upload deadline, retention period and use of portrait rights after a complimentary or discounted sponsored treatment.',
+    'exp.eService': 'Treatment Provided',
+    'exp.eServicePh': 'e.g. Customized lash lift + care',
+    'exp.ePrice': 'Regular Price (base amount if not fulfilled)',
+    'exp.ePricePh': 'e.g. 60,000 KRW',
+    'exp.eChannel': 'Upload Channel',
+    'exp.eChannelPh': 'e.g. Instagram Reels / Naver Blog',
+    'exp.eDeadline': 'Upload Deadline',
+    'exp.eDeadlinePh': 'e.g. Within 7 days of the treatment date',
+    'exp.eKeep': 'Minimum Post Retention Period',
+    'exp.eKeepPh': 'e.g. Keep for at least 6 months from the upload date',
+    'exp.eTags': 'Required Hashtags / Location Tag',
+    'exp.eTagsPh': 'e.g. #shopname #keyword',
+    'exp.clauseTitle': '📌 Reviewer / Sponsorship Fulfilment & Portrait Rights Notice',
+    'exp.clause1': '<strong>Non-fulfilment / arbitrary deletion:</strong> I agree that if the review is not uploaded within the agreed deadline, or is arbitrarily deleted or made private within the minimum retention period, <strong>the full regular price of the treatment provided may be charged</strong>.',
+    'exp.clause2': '<strong>Portrait rights & secondary use:</strong> Photos/videos taken before and after the treatment and the review content I create may be used as secondary materials for shop promotion (SNS, blog, Place, website, etc.).',
+    'exp.clause3': '<strong>Fair Trade labeling:</strong> When posting sponsorship or reviewer content, economic interests such as “written after receiving a complimentary treatment” are clearly stated in accordance with applicable law.',
+    'exp.eName': 'Reviewer Name',
+    'exp.eOwnerExtra': 'Additional Notes by the Owner (guidelines & terms)',
+    'exp.eOwnerExtraPh': 'e.g. Reels of 15 seconds or longer, before/after shots required, etc. (Optional)',
+
+    'vault.kicker': 'LOCAL ARCHIVE',
+    'vault.title': '📁 Consent Archive on This Device',
+    'vault.desc': 'Nothing is sent to an external server — everything is kept safely <strong>only on the tablet/phone you are using now</strong>. Records are <strong>automatically deleted 1 year (365 days) after saving</strong>.',
+    'vault.clearAll': 'Clear All',
+    'vault.searchPh': 'Search by name or phone number...',
+    'vault.empty': 'No consent forms are saved on this device yet.',
+    'vault.savePng': '🖼️ Save PNG',
+    'vault.delete': 'Delete',
+
+    'common.kicker': 'AGREEMENT & SIGNATURE',
+    'common.title': 'Legal Notice & Signature',
+    'common.privacyTitle': '🔒 Personal Information & Beauty Treatment Notice',
+    'common.privacyBody': 'Items collected: name, phone number, treatment/service check items, signature / Purpose: client consultation, safe treatment, booking and aftercare / Retention: 1 year after the purpose is fulfilled (or as required by applicable law). You have the right to refuse consent, but treatment, memberships and reviewer programmes may be limited without it. These treatments are beauty services for cosmetic purposes, not medical procedures.',
+    'common.agPrivacy': '<strong>[Required]</strong> I have read all of the personal information notice above and the guidance in this consent form, and I agree to them. <span class="req">*</span>',
+    'common.agPhoto': '<strong>[Optional]</strong> I agree to before/after photos being taken and posted as part of the shop portfolio (SNS/blog). (Mosaic/crop possible)',
+    'common.sigLabel': 'Client Signature',
+    'common.sigHint': '(sign with finger or pen)',
+    'common.clear': 'Clear',
+    'common.submit': 'Complete Consent Form',
+    'common.shopExtraPrefix': '📌 Additional Shop Notice',
+
+    'done.title': 'Your e-consent form is complete',
+    'done.desc': 'Use the buttons below to save it right away as an image (PNG) or PDF on the owner’s device.',
+    'done.png': '🖼️ Save Consent Image (PNG)',
+    'done.sms': '📩 Send Aftercare Text Message',
+    'done.print': '🖨️ Print / PDF',
+    'done.new': 'New Consent Form',
+
+    'doc.treat': 'Treatment Consent',
+    'doc.ticket': 'Membership / Ticket Consent',
+    'doc.exp': 'Reviewer / Sponsorship Consent',
+
+    'sum.store': 'Shop',
+    'sum.type': 'Consent Type',
+    'sum.time': 'Date & Time',
+    'sum.client': 'Client / Phone',
+    'sum.photo': 'Photo / Portfolio Consent',
+    'sum.notice': 'Shop Notice',
+    'sum.treat': 'Treatment',
+    'sum.health': 'Health & Safety Check',
+    'sum.owner': 'Owner Notes',
+    'sum.pass': 'Pass / Program',
+    'sum.amount': 'Amount Paid',
+    'sum.sessions': 'Sessions / Benefits',
+    'sum.validity': 'Validity',
+    'sum.deposit': 'Deposit / Refund',
+    'sum.cancel': 'Cancellation / No-show',
+    'sum.share': 'Transfer / Shared Use',
+    'sum.service': 'Treatment Provided',
+    'sum.price': 'Regular Price',
+    'sum.channel': 'Upload Channel',
+    'sum.deadline': 'Upload Deadline',
+    'sum.keep': 'Min. Retention',
+    'sum.tags': 'Required Hashtags',
+    'opt.notChecked': 'Not checked',
+    'opt.agreed': 'Agreed',
+    'opt.notAgreed': 'Not agreed',
+    'png.sigLine': 'Client signature (legal notice and terms of use agreed)',
+
+    'sms.head': '[{shop}] {name}, thank you for your {cat} treatment today 💛',
+    'sms.after': '[Aftercare]',
+
+    'err.name': 'Please enter the client name.',
+    'err.phone': 'Please enter a valid phone number.',
+    'err.privacy': 'Please check the required personal information and use consent.',
+    'err.sign': 'Please sign in the signature box below.',
+    'err.ticket': 'Please enter the pass name and the payment amount.',
+    'err.exp': 'Please enter the treatment provided and its regular price.',
+    'toast.submit': 'Consent completed and saved to this device’s archive!',
+    'toast.png': 'The consent image has been saved!',
+    'toast.vaultCleared': 'The archive on this device has been cleared'
+  },
+
+  ja: {
+    'doc.title': 'BeautyChart · 美容サロン統合電子同意書',
+    'hdr.defaultTitle': '美容サロン統合電子同意書',
+    'hdr.defaultSub': '安全な施術と透明なご利用案内のための標準電子同意書',
+    'hdr.badge': 'BEAUTY CONSENT',
+
+    'tab.treat': '施術同意書',
+    'tab.ticket': '回数券',
+    'tab.exp': 'モニター',
+    'tab.vault': '保管庫',
+
+    'treat.step1': 'STEP 01 · カテゴリー',
+    'treat.title': '施術メニューの選択',
+    'treat.desc': '受ける施術を選択すると、その施術に合った安全チェックと注意事項が表示されます。',
+    'treat.step2': 'STEP 02 · お客様情報',
+    'treat.infoTitle': 'お客様情報・特約事項',
+    'treat.name': 'お客様のお名前',
+    'treat.namePh': 'お名前をご入力ください',
+    'treat.phone': 'ご連絡先',
+    'treat.ownerExtra': '院長・現場での追記事項（特約・注意事項メモ）',
+    'treat.ownerExtraPh': '院長が現場で追加説明した内容や、お客様と合意した内容をご記入ください。（任意）',
+    'treat.checkAll': '（該当する項目をすべて選択）',
+    'treat.noticeHead': '⚠️ 施術前後の必須案内',
+
+    'cat.lash.name': '✨ まつ毛パーマ · エクステ',
+    'cat.lash.sub': 'パーマ · エクステ · 栄養ケア',
+    'cat.lash.short': 'まつ毛パーマ · エクステ',
+    'cat.pmu.name': '🖋️ アートメイク',
+    'cat.pmu.sub': '眉 · アイライン · 唇 · SMP',
+    'cat.pmu.short': 'アートメイク',
+    'cat.esthe.name': '🌿 エステ',
+    'cat.esthe.sub': 'スキンケア · ピーリング · 機器管理',
+    'cat.esthe.short': 'エステ',
+    'cat.nail.name': '💅 ネイル · ペディ',
+    'cat.nail.sub': 'ジェルネイル · ペディキュア · ケア',
+    'cat.nail.short': 'ネイル · ペディ',
+    'cat.wax.name': '🍯 ワックス脱毛',
+    'cat.wax.sub': 'フェイス · ボディ · ブラジリアン',
+    'cat.wax.short': 'ワックス脱毛',
+
+    'ticket.kicker': 'MEMBERSHIP · TICKETING',
+    'ticket.title': '回数券・チケット利用同意書',
+    'ticket.desc': '院長のサロンの券種・金額・有効期間・キャンセル／返金の基準をご記入のうえご使用ください。',
+    'ticket.mTitle': '券種 / プログラム名',
+    'ticket.mTitlePh': '例：まつ毛パーマ5回券／スキンケア定額券',
+    'ticket.mPrice': 'お支払い金額（ウォン）',
+    'ticket.mPricePh': '例：275,000ウォン',
+    'ticket.mCount': '利用回数 / 特典',
+    'ticket.mCountPh': '例：全5回（または50万ウォン券）',
+    'ticket.mExpire': '有効期間',
+    'ticket.mExpirePh': '例：購入日より1年間',
+    'ticket.mDeposit': '予約金および返金基準',
+    'ticket.mDepositPh': '例：予約金1万ウォン（通常ご来店時に充当／返金）',
+    'ticket.mNoshow': '当日キャンセル・変更 / 無断キャンセル規定',
+    'ticket.mNoshowPh': '例：当日キャンセル・無断キャンセルは1回分を控除',
+    'ticket.mShare': 'ご家族・知人への譲渡および共同利用の可否',
+    'ticket.share1': '本人のみ利用可（譲渡不可）',
+    'ticket.share2': 'ご家族・知人との共同利用可',
+    'ticket.share3': '事前相談のうえ譲渡可',
+    'ticket.clauseTitle': '📌 回数券・チケットの標準利用および返金のご案内（法定基準の遵守）',
+    'ticket.clause1': '本回数券（チケット）は記載の有効期間内にご利用いただけます。期間を過ぎますと、残回数および特典は失効する場合があります。',
+    'ticket.clause2': '<strong>中途解約・返金：</strong>関連法令（訪問販売法および消費者紛争解決基準）に基づき、すでにご利用の回は<strong>割引前の1回通常施術料金</strong>で控除され、違約金（残額の10％以内）および決済手数料を差し引いた残額が返金されます。（ノベルティ・無料追加施術の提供時は、その相当額が控除される場合があります。）',
+    'ticket.clause3': 'ご予約の変更・キャンセルは少なくとも前日までにご連絡ください。当日キャンセル・無断キャンセルの場合は、ご案内の控除規定が適用されます。',
+    'ticket.mName': 'ご購入者様のお名前',
+    'ticket.mOwnerExtra': '院長による追記事項（特約・詳細条件）',
+    'ticket.mOwnerExtraPh': '例：10回券購入時はティンティング5回無料、現金／口座決済の条件など、追加内容をご記入ください。（任意）',
+
+    'exp.kicker': 'INFLUENCER · REVIEW',
+    'exp.title': 'モニター・提供施術同意書',
+    'exp.desc': '無料／割引で提供する施術後の投稿期限、掲載期間、肖像権の利用に関する相互の約束書です。',
+    'exp.eService': '提供施術名',
+    'exp.eServicePh': '例：オーダーメイドまつ毛パーマ＋ケア',
+    'exp.ePrice': '施術通常料金（未履行時の基準金額）',
+    'exp.ePricePh': '例：60,000ウォン',
+    'exp.eChannel': '投稿チャネル',
+    'exp.eChannelPh': '例：Instagramリール／Naverブログ',
+    'exp.eDeadline': '投稿期限',
+    'exp.eDeadlinePh': '例：施術日から7日以内',
+    'exp.eKeep': '投稿の最低掲載期間',
+    'exp.eKeepPh': '例：投稿日から6か月以上掲載',
+    'exp.eTags': '必須ハッシュタグ / 位置タグ',
+    'exp.eTagsPh': '例：#店名 #キーワード',
+    'exp.clauseTitle': '📌 モニター・提供施術の履行および肖像権のご案内',
+    'exp.clause1': '<strong>未履行・任意削除の基準：</strong>約束の期限までにレビューが投稿されない場合、または最低掲載期間内に任意で削除・非公開に変更した場合、提供した施術の<strong>通常料金全額をご請求することがある</strong>ことに同意します。',
+    'exp.clause2': '<strong>肖像権および二次利用の同意：</strong>施術前後に撮影した写真・動画および作成されたレビューコンテンツは、サロン宣伝（SNS・ブログ・プレイス・ホームページなど）目的の二次資料として利用されることがあります。',
+    'exp.clause3': '<strong>公正取引委員会の表記：</strong>提供・モニター投稿の際は、関連法令に従い「一定の施術を受けて作成した」など経済的利益関係を明確に表記します。',
+    'exp.eName': 'モニター様のお名前',
+    'exp.eOwnerExtra': '院長による追記事項（ガイド・特約）',
+    'exp.eOwnerExtraPh': '例：リール15秒以上、ビフォー／アフターカット必須など、追加ガイドをご記入ください。（任意）',
+
+    'vault.kicker': 'LOCAL ARCHIVE',
+    'vault.title': '📁 この端末の同意書保管庫',
+    'vault.desc': '外部サーバーには送信されず、<strong>現在お使いのタブレット／スマートフォン内のみ</strong>に安全に保管されます。保存日から<strong>1年（365日）が経過すると自動的に破棄</strong>されます。',
+    'vault.clearAll': 'すべて削除',
+    'vault.searchPh': 'お名前またはご連絡先で検索...',
+    'vault.empty': 'この端末に保存された同意書はまだありません。',
+    'vault.savePng': '🖼️ PNG保存',
+    'vault.delete': '削除',
+
+    'common.kicker': 'AGREEMENT & SIGNATURE',
+    'common.title': '法的告知の確認・署名',
+    'common.privacyTitle': '🔒 個人情報の収集・利用および美容施術に関するご案内',
+    'common.privacyBody': '収集項目：お名前、ご連絡先、施術・利用チェック内容、署名／利用目的：カウンセリング、安全な施術、ご予約およびアフターケア／保有期間：目的達成後1年（または関連法令に基づく期間）。同意を拒否する権利がありますが、同意がない場合、施術および回数券・モニターの実施が制限されることがあります。本施術は医療行為ではなく、美容目的のサービスです。',
+    'common.agPrivacy': '<strong>【必須】</strong>上記の個人情報の収集・利用および本同意書の案内条項をすべて確認し、これに同意します。 <span class="req">*</span>',
+    'common.agPhoto': '<strong>【任意】</strong>施術前後の写真撮影およびサロンのポートフォリオ（SNS／ブログ）への掲載に同意します。（モザイク・トリミング処理可）',
+    'common.sigLabel': 'お客様の自筆署名',
+    'common.sigHint': '（指またはペンで署名）',
+    'common.clear': 'クリア',
+    'common.submit': '同意書の記入を完了する',
+    'common.shopExtraPrefix': '📌 サロンからの追加案内',
+
+    'done.title': '電子同意書の記入が完了しました',
+    'done.desc': '下のボタンから、院長の端末に画像（PNG）またはPDFとしてすぐに保存できます。',
+    'done.png': '🖼️ 同意書画像（PNG）を保存',
+    'done.sms': '📩 施術後の注意事項をSMSで送る',
+    'done.print': '🖨️ 印刷 / PDF',
+    'done.new': '新しい同意書を作成',
+
+    'doc.treat': '施術電子同意書',
+    'doc.ticket': '回数券・チケット同意書',
+    'doc.exp': 'モニター・提供施術同意書',
+
+    'sum.store': '店舗名',
+    'sum.type': '同意書の種類',
+    'sum.time': '作成日時',
+    'sum.client': 'お客様名 / 連絡先',
+    'sum.photo': '写真・ポートフォリオ同意',
+    'sum.notice': '店舗共通案内',
+    'sum.treat': '施術メニュー',
+    'sum.health': '健康・安全チェック',
+    'sum.owner': '院長追記事項',
+    'sum.pass': '券種 / プログラム',
+    'sum.amount': 'お支払い金額',
+    'sum.sessions': '回数 / 特典',
+    'sum.validity': '有効期間',
+    'sum.deposit': '予約金 / 返金',
+    'sum.cancel': 'キャンセル / 無断キャンセル',
+    'sum.share': '譲渡・共同利用',
+    'sum.service': '提供施術',
+    'sum.price': '通常料金（基準額）',
+    'sum.channel': '投稿チャネル',
+    'sum.deadline': '投稿期限',
+    'sum.keep': '最低掲載期間',
+    'sum.tags': '必須ハッシュタグ',
+    'opt.notChecked': '未チェック',
+    'opt.agreed': '同意済み',
+    'opt.notAgreed': '未同意',
+    'png.sigLine': 'お客様の自筆署名（法的告知および利用規約への同意完了）',
+
+    'sms.head': '【{shop}】{name}様、本日は{cat}の施術をご利用いただきありがとうございました 💛',
+    'sms.after': '【施術後の注意事項】',
+
+    'err.name': 'お客様のお名前をご入力ください。',
+    'err.phone': 'ご連絡先を正確にご入力ください。',
+    'err.privacy': '必須の個人情報および利用同意にチェックしてください。',
+    'err.sign': '下の署名欄に自筆署名をしてください。',
+    'err.ticket': '券種名とお支払い金額をご入力ください。',
+    'err.exp': '提供施術名と通常料金をご入力ください。',
+    'toast.submit': '同意書が完了し、この端末の保管庫に保存されました！',
+    'toast.png': '同意書画像が保存されました！',
+    'toast.vaultCleared': 'この端末の保管庫を空にしました'
+  },
+
+  zh: {
+    'doc.title': 'BeautyChart · 美容院综合电子同意书',
+    'hdr.defaultTitle': '美容院综合电子同意书',
+    'hdr.defaultSub': '为安全施术与透明服务说明提供的标准电子同意书',
+    'hdr.badge': 'BEAUTY CONSENT',
+
+    'tab.treat': '施术同意书',
+    'tab.ticket': '会员券',
+    'tab.exp': '体验达人',
+    'tab.vault': '保管箱',
+
+    'treat.step1': 'STEP 01 · 分类',
+    'treat.title': '选择施术项目',
+    'treat.desc': '选择您要接受的施术后，将显示适合该施术的安全检查与注意事项。',
+    'treat.step2': 'STEP 02 · 客户信息',
+    'treat.infoTitle': '客户信息及特约事项',
+    'treat.name': '客户姓名',
+    'treat.namePh': '请输入姓名',
+    'treat.phone': '联系电话',
+    'treat.ownerExtra': '院长/现场补充填写事项（特约·注意事项备忘）',
+    'treat.ownerExtraPh': '请填写院长在现场追加说明或与客户达成协议的内容。（选填）',
+    'treat.checkAll': '（请勾选所有适用项）',
+    'treat.noticeHead': '⚠️ 施术前后的必要说明',
+
+    'cat.lash.name': '✨ 睫毛烫 · 嫁接',
+    'cat.lash.sub': '烫睫毛 · 嫁接 · 营养护理',
+    'cat.lash.short': '睫毛烫 · 嫁接',
+    'cat.pmu.name': '🖋️ 半永久施术',
+    'cat.pmu.sub': '眉毛 · 眼线 · 唇 · SMP',
+    'cat.pmu.short': '半永久施术',
+    'cat.esthe.name': '🌿 皮肤管理',
+    'cat.esthe.sub': '皮肤护理 · 焕肤 · 仪器管理',
+    'cat.esthe.short': '皮肤管理',
+    'cat.nail.name': '💅 美甲 · 足甲',
+    'cat.nail.sub': '凝胶美甲 · 足甲 · 护理',
+    'cat.nail.short': '美甲 · 足甲',
+    'cat.wax.name': '🍯 蜜蜡脱毛',
+    'cat.wax.sub': '面部 · 身体 · 巴西式',
+    'cat.wax.short': '蜜蜡脱毛',
+
+    'ticket.kicker': 'MEMBERSHIP · TICKETING',
+    'ticket.title': '会员券 · 次卡使用同意书',
+    'ticket.desc': '请填写院长门店的券种、金额、有效期及取消·退款标准后使用。',
+    'ticket.mTitle': '券种 / 项目名称',
+    'ticket.mTitlePh': '例：睫毛烫5次卡 / 皮肤护理定额卡',
+    'ticket.mPrice': '支付金额（韩元）',
+    'ticket.mPricePh': '例：275,000韩元',
+    'ticket.mCount': '使用次数 / 赠送权益',
+    'ticket.mCountPh': '例：共5次（或50万韩元券）',
+    'ticket.mExpire': '有效期',
+    'ticket.mExpirePh': '例：自购买日起1年',
+    'ticket.mDeposit': '订金及退款标准',
+    'ticket.mDepositPh': '例：订金1万韩元（正常到店时抵扣/退还）',
+    'ticket.mNoshow': '当日取消·变更 / 未到店规定',
+    'ticket.mNoshowPh': '例：当日取消·未到店时扣除1次',
+    'ticket.mShare': '家属·熟人转让及共同使用与否',
+    'ticket.share1': '仅限本人使用（不可转让）',
+    'ticket.share2': '家属及熟人可共同使用',
+    'ticket.share3': '咨询后可转让',
+    'ticket.clauseTitle': '📌 会员券·次卡标准使用及退款说明（遵循法定标准）',
+    'ticket.clause1': '本会员券（次卡）可在所列有效期内使用；期间届满后，剩余次数及权益可能失效。',
+    'ticket.clause2': '<strong>中途解约与退款：</strong>依据相关法令（上门销售法及消费者纠纷解决标准），已使用的次数按<strong>折扣前的单次正常施术价</strong>扣除，扣除违约金（剩余金额的10%以内）及支付手续费后的余额予以退还。（提供赠品·免费追加施术时，其相应金额可能被扣除。）',
+    'ticket.clause3': '预约变更及取消请至少提前一天联系；当日取消·未到店（no-show）时，将适用告知的扣除规定。',
+    'ticket.mName': '购买客户姓名',
+    'ticket.mOwnerExtra': '院长补充填写事项（特约·具体条件）',
+    'ticket.mOwnerExtraPh': '例：购买10次卡时包含5次免费染眉、现金/转账结算条件等，请填写追加内容。（选填）',
+
+    'exp.kicker': 'INFLUENCER · REVIEW',
+    'exp.title': '体验达人 · 赞助施术同意书',
+    'exp.desc': '就免费/折扣赞助施术后的上传期限、保留期间及肖像权使用达成的相互约定书。',
+    'exp.eService': '提供施术名称',
+    'exp.eServicePh': '例：定制睫毛烫 + 护理',
+    'exp.ePrice': '施术正常价（未履行时的标准金额）',
+    'exp.ePricePh': '例：60,000韩元',
+    'exp.eChannel': '上传渠道',
+    'exp.eChannelPh': '例：Instagram Reels / Naver博客',
+    'exp.eDeadline': '上传截止期限',
+    'exp.eDeadlinePh': '例：施术日起7天内',
+    'exp.eKeep': '帖子最低保留期间',
+    'exp.eKeepPh': '例：自上传日起保留6个月以上',
+    'exp.eTags': '必需话题标签 / 位置标签',
+    'exp.eTagsPh': '例：#门店名 #关键词',
+    'exp.clauseTitle': '📌 体验达人·赞助履行及肖像权说明',
+    'exp.clause1': '<strong>未履行·擅自删除标准：</strong>若未在约定截止日期内上传评价，或在最低保留期内擅自删除·转为不公开，您同意我方<strong>可按所提供施术的正常价格全额收费</strong>。',
+    'exp.clause2': '<strong>肖像权及二次使用同意：</strong>施术前后的照片/视频及撰写的评价内容，可用于门店宣传（SNS·博客·Place·官网等）目的的二次素材。',
+    'exp.clause3': '<strong>公平交易标识：</strong>发布赞助·体验内容时，依相关法令明确标注“因获得一定施术而撰写”等经济利益关系。',
+    'exp.eName': '体验达人姓名',
+    'exp.eOwnerExtra': '院长补充填写事项（指南·特约）',
+    'exp.eOwnerExtraPh': '例：Reels时长15秒以上、必须包含前后对比镜头等追加指南，请填写。（选填）',
+
+    'vault.kicker': 'LOCAL ARCHIVE',
+    'vault.title': '📁 本机同意书保管箱',
+    'vault.desc': '不会发送至外部服务器，仅<strong>安全保存在当前使用的平板/手机内</strong>。保存日起<strong>1年（365天）后将自动销毁</strong>。',
+    'vault.clearAll': '全部清空',
+    'vault.searchPh': '搜索客户姓名或联系电话...',
+    'vault.empty': '本机尚未保存任何同意书。',
+    'vault.savePng': '🖼️ 保存PNG',
+    'vault.delete': '删除',
+
+    'common.kicker': 'AGREEMENT & SIGNATURE',
+    'common.title': '法律告知确认与签名',
+    'common.privacyTitle': '🔒 个人信息收集·使用及美容施术说明',
+    'common.privacyBody': '收集项目：姓名、联系电话、施术·使用勾选内容、签名／目的：客户咨询、安全施术、预约及后续管理／保存期间：达成目的后1年（或依相关法律规定）。您有权拒绝同意，但未同意时施术及会员券·体验达人项目可能受限。本施术非医疗行为，属美容目的的服务。',
+    'common.agPrivacy': '<strong>【必需】</strong>本人已确认上述个人信息收集·使用及本同意书的全部说明条款，并同意。 <span class="req">*</span>',
+    'common.agPhoto': '<strong>【选填】</strong>本人同意施术前后拍照及在门店作品集（SNS/博客）中发布。（可打码/裁剪）',
+    'common.sigLabel': '客户亲笔签名',
+    'common.sigHint': '（用手指或笔签名）',
+    'common.clear': '清除',
+    'common.submit': '完成同意书填写',
+    'common.shopExtraPrefix': '📌 门店追加须知',
+
+    'done.title': '电子同意书填写已完成',
+    'done.desc': '可通过下方按钮立即以图片（PNG）或PDF形式保存在院长设备中。',
+    'done.png': '🖼️ 保存同意书图片（PNG）',
+    'done.sms': '📩 发送施术后注意事项短信',
+    'done.print': '🖨️ 打印 / PDF',
+    'done.new': '填写新同意书',
+
+    'doc.treat': '施术电子同意书',
+    'doc.ticket': '会员券·次卡同意书',
+    'doc.exp': '体验达人·赞助同意书',
+
+    'sum.store': '门店名称',
+    'sum.type': '同意书类型',
+    'sum.time': '填写时间',
+    'sum.client': '客户姓名 / 电话',
+    'sum.photo': '照片·作品集同意',
+    'sum.notice': '门店共通须知',
+    'sum.treat': '施术项目',
+    'sum.health': '健康·安全检查',
+    'sum.owner': '院长补充事项',
+    'sum.pass': '券种 / 项目',
+    'sum.amount': '支付金额',
+    'sum.sessions': '次数 / 权益',
+    'sum.validity': '有效期',
+    'sum.deposit': '订金 / 退款',
+    'sum.cancel': '取消 / 未到店',
+    'sum.share': '转让·共用',
+    'sum.service': '提供施术',
+    'sum.price': '正常价（标准额）',
+    'sum.channel': '上传渠道',
+    'sum.deadline': '上传期限',
+    'sum.keep': '最低保留期',
+    'sum.tags': '必需话题标签',
+    'opt.notChecked': '未勾选',
+    'opt.agreed': '已同意',
+    'opt.notAgreed': '未同意',
+    'png.sigLine': '客户亲笔签名（已完成法律告知及使用规定同意）',
+
+    'sms.head': '【{shop}】{name}，感谢您今天接受{cat}施术 💛',
+    'sms.after': '【施术后注意事项】',
+
+    'err.name': '请输入客户姓名。',
+    'err.phone': '请输入正确的联系电话。',
+    'err.privacy': '请勾选必需的个人信息及使用同意。',
+    'err.sign': '请在下方签名栏亲笔签名。',
+    'err.ticket': '请输入券种名称和支付金额。',
+    'err.exp': '请输入提供施术名称和正常价。',
+    'toast.submit': '同意书已完成，并保存至本机保管箱！',
+    'toast.png': '同意书图片已保存！',
+    'toast.vaultCleared': '本机保管箱已清空'
+  }
+};
+
+/* 업종별 안전 체크 · 주의사항 (4개 언어) */
+const CAT_TEXTS = {
+  ko: {
+    lash: {
+      title: '속눈썹펌 · 연장 안전 체크 & 주의사항',
+      checks: [
+        '현재 안구질환(다래끼·결막염·충혈) 있음',
+        '최근 1개월 내 눈·눈 주변 수술/시술 있음',
+        '눈 주변 피부가 예민하거나 알러지 있음',
+        '속눈썹 생장제/영양제 사용 중',
+        '콘택트렌즈 착용 중',
+        '특이사항 없음'
+      ],
+      notice: '• 시술 중 눈을 뜨거나 움직이면 펌제·글루가 들어가 따가울 수 있으니 눈을 꼭 감아주세요.\n• 시술 후 4~6시간 동안 물 세안·사우나·눈 비비기를 피해 주세요.\n• 개인 모질과 모근 성장 주기에 따라 유지력 및 컬 느낌에 차이가 있을 수 있습니다.',
+      aftercare: '• 시술 후 4~6시간은 물 세안·스팀·눈 비비기를 피해 주세요.\n• 3일간 사우나·수영·찜질방 및 엎드려 자기는 피하는 게 좋아요.\n• 속눈썹 영양제를 꾸준히 발라주시면 컬과 유지력이 더 오래갑니다.'
+    },
+    pmu: {
+      title: '반영구 (눈썹·아이라인·입술·SMP) 안전 체크 & 주의사항',
+      checks: [
+        '켈로이드성 피부 / 상처 치유 지연 체질',
+        '임신·수유 중 또는 최근 6개월 내 호르몬 변화',
+        '당뇨·고혈압·혈액응고장애·아스피린 복용',
+        '기존 반영구 시술 이력 / 레이저 제거 이력 있음',
+        '피부염·포진(헤르페스)·아토피 등 피부질환 있음',
+        '특이사항 없음'
+      ],
+      notice: '• 반영구는 1회로 완성되지 않으며, 탈각 후 피부 타입·유분기에 따라 색소 착색률 차이가 있어 리터치 과정이 필요할 수 있습니다.\n• 사람 얼굴의 골격·근육 비대칭으로 인해 100% 완벽한 대칭은 어렵습니다.\n• 시술 후 1주일간 물·땀·사우나·음주·스크럽을 피하고, 딱지를 억지로 떼지 마세요.',
+      aftercare: '• 시술 후 1주일간 시술 부위 물 세안·사우나·수영·음주·스크럽을 피해 주세요.\n• 각질이나 딱지가 생겨도 손으로 억지로 떼지 마세요.\n• 안내해 드린 재생크림을 면봉으로 얇게 발라 건조하지 않게 관리해 주세요.'
+    },
+    esthe: {
+      title: '에스테틱 (피부·필링·기기관리) 안전 체크 & 주의사항',
+      checks: [
+        '최근 2주 내 피부과 시술(레이저·필링·보톡스 등)',
+        '여드름약(이소티논 등) 또는 스테로이드 복용/도포',
+        '금속 알러지 또는 특정 화장품 성분 알러지',
+        '임신 중 또는 심장질환·체내 금속 보형물 있음',
+        '심한 홍조·접촉성 피부염·아토피',
+        '특이사항 없음'
+      ],
+      notice: '• 관리 후 일시적인 붉음증·열감·각질 탈락·명현 반응이 나타날 수 있으며 보통 수일 내 완화됩니다.\n• 시술 후 3~5일간 고온 사우나·격한 운동·레티놀/AHA 등 자극성 화장품 사용을 피해 주세요.\n• 외출 시 자외선 차단제를 꼼꼼히 발라 색소침착을 예방해 주세요.',
+      aftercare: '• 관리 후 3~5일간 고온 사우나·격한 운동·레티놀/AHA 등 자극성 화장품 사용을 피해 주세요.\n• 붉음증이나 각질이 올라올 때는 수분·진정 보습 관리에 집중해 주세요.\n• 외출 시 자외선 차단제를 꼼꼼히 발라 주세요.'
+    },
+    nail: {
+      title: '네일 · 패디 안전 체크 & 주의사항',
+      checks: [
+        '손·발톱 무좀, 내성발톱, 염증/상처 있음',
+        '젤 알러지 또는 아세톤·프라이머 자극 경험',
+        '손·발톱이 얇아져 찢어짐/들뜸 심함',
+        '당뇨 등 말초 순환 질환 있음',
+        '특이사항 없음'
+      ],
+      notice: '• 젤 네일·패디는 손·발톱 상태 및 생활 습관(물 접촉·열기)에 따라 유지 기간에 차이가 있습니다.\n• 유지 기간 경과 후 억지로 뜯어내면 손·발톱 표면 손상이 발생하므로 반드시 샵에서 안전 제거를 권장합니다.\n• 3~4주 이상 장기 방치 시 들뜬 틈으로 습기가 차 녹농균이 발생할 수 있습니다.',
+      aftercare: '• 손톱 끝으로 캔을 따거나 긁는 습관은 젤 들뜸·손상의 원인이 되니 피해 주세요.\n• 큐티클 오일과 핸드크림으로 손톱 주변을 촉촉하게 관리해 주세요.\n• 3~4주 유지 기간 후에는 억지로 뜯지 마시고 샵에서 안전하게 제거·교체해 주세요.'
+    },
+    wax: {
+      title: '왁싱 (페이스·바디·브라질리언) 안전 체크 & 주의사항',
+      checks: [
+        '최근 2주 내 레이저 제모·태닝·필링·스크럽',
+        '피부과 처방 연고(레티놀·스테로이드) 사용 중',
+        '아토피·습진·모낭염·상처·정맥류 있음',
+        '임신 중 또는 생리 기간(피부 예민 상태)',
+        '특이사항 없음'
+      ],
+      notice: '• 왁싱 시 각질층과 모근이 함께 탈락되며 일시적인 붉음증, 모낭 부종, 미세 스킨탈락(각질 벗겨짐)이 발생할 수 있습니다.\n• 시술 후 48시간 동안 사우나·수영·태닝·격한 운동·오일/향료 제품 사용을 피해 주세요.\n• 인그로운 헤어(매몰모) 예방을 위해 시술 3~5일 후부터 주 1~2회 부드러운 스크럽 및 보습을 권장합니다.',
+      aftercare: '• 시술 후 48시간 동안 사우나·수영·태닝·격한 운동·향료/오일 제품 사용을 피해 주세요.\n• 붉음증이나 열감이 느껴질 때는 냉찜질과 진정 수딩젤로 부드럽게 진정해 주세요.\n• 인그로운 헤어 예방을 위해 시술 3~5일 후부터 주 1~2회 순한 스크럽과 보습을 권장합니다.'
+    }
+  },
+  en: {
+    lash: {
+      title: 'Lash Lift · Extensions — Safety Check & Precautions',
+      checks: [
+        'Current eye condition (stye, conjunctivitis, redness)',
+        'Eye or eye-area surgery/procedure within the last month',
+        'Sensitive skin or allergy around the eyes',
+        'Using a lash growth serum or conditioner',
+        'Wearing contact lenses',
+        'No special notes'
+      ],
+      notice: '• Keep your eyes closed during the treatment — opening or moving them may let the perm solution or glue get in and sting.\n• For 4–6 hours afterwards, avoid washing your face with water, saunas, and rubbing your eyes.\n• Hold and curl can vary depending on your natural lashes and growth cycle.',
+      aftercare: '• For 4–6 hours after the treatment, avoid washing with water, steam, and rubbing your eyes.\n• For 3 days, avoid saunas, swimming, jjimjilbang and sleeping face-down.\n• Applying a lash serum regularly helps the curl and hold last longer.'
+    },
+    pmu: {
+      title: 'Semi-Permanent Makeup (Brows · Eyeliner · Lips · SMP) — Safety Check & Precautions',
+      checks: [
+        'Keloid-prone skin / slow wound healing',
+        'Pregnant, breastfeeding, or hormonal changes in the last 6 months',
+        'Diabetes, hypertension, bleeding disorder, or taking aspirin',
+        'Previous semi-permanent makeup / laser removal',
+        'Skin conditions such as dermatitis, herpes, or atopic dermatitis',
+        'No special notes'
+      ],
+      notice: '• Semi-permanent makeup is not completed in one session; pigment retention varies by skin type and sebum levels, so a touch-up may be needed.\n• 100% perfect symmetry is difficult because of differences in facial bone structure and muscle.\n• For one week afterwards, avoid water, sweat, saunas, alcohol and scrubs, and do not pick off the scabs.',
+      aftercare: '• For one week after the treatment, avoid washing the treated area with water, saunas, swimming, alcohol and scrubs.\n• Do not pull off flaking or scabs by hand.\n• Apply the provided repair cream thinly with a cotton swab so the area does not dry out.'
+    },
+    esthe: {
+      title: 'Esthetics (Skincare · Peeling · Device Care) — Safety Check & Precautions',
+      checks: [
+        'Dermatology treatment (laser, peeling, Botox, etc.) within the last 2 weeks',
+        'Taking acne medication (e.g. isotretinoin) or steroids, or using steroid cream',
+        'Metal allergy, or allergy to specific cosmetic ingredients',
+        'Pregnant, or have a heart condition or metal implant in the body',
+        'Severe flushing, contact dermatitis, or atopic dermatitis',
+        'No special notes'
+      ],
+      notice: '• Temporary redness, heat, flaking or a healing reaction may appear after care and usually settles within a few days.\n• For 3–5 days afterwards, avoid high-temperature saunas, intense exercise, and irritating cosmetics such as retinol/AHA.\n• Apply sunscreen carefully when going out to prevent pigmentation.',
+      aftercare: '• For 3–5 days after care, avoid high-temperature saunas, intense exercise, and irritating cosmetics such as retinol/AHA.\n• When redness or flaking appears, focus on hydrating and soothing care.\n• Apply sunscreen carefully when going out.'
+    },
+    nail: {
+      title: 'Nails · Pedicure — Safety Check & Precautions',
+      checks: [
+        'Fungal nail infection, ingrown toenail, inflammation or wound',
+        'Gel allergy, or irritation from acetone/primer',
+        'Nails are thin, with heavy splitting or lifting',
+        'Peripheral circulatory disease such as diabetes',
+        'No special notes'
+      ],
+      notice: '• Gel nails and pedicures last differently depending on nail condition and daily habits (water contact, heat).\n• Pulling them off after the wear period damages the nail surface, so please have them removed safely at the salon.\n• Left on for more than 3–4 weeks, moisture can get under lifted edges and cause a Pseudomonas (green nail) infection.',
+      aftercare: '• Avoid habits such as opening cans or scratching with your nails — they cause lifting and damage.\n• Use cuticle oil and hand cream to keep the area around the nails moisturised.\n• After the 3–4 week wear period, do not pull them off — have them removed and replaced safely at the salon.'
+    },
+    wax: {
+      title: 'Waxing (Face · Body · Brazilian) — Safety Check & Precautions',
+      checks: [
+        'Laser hair removal, tanning, peeling or scrub within the last 2 weeks',
+        'Using prescription ointments (retinol, steroids)',
+        'Atopic dermatitis, eczema, folliculitis, wounds or varicose veins',
+        'Pregnant, or menstruating (skin is in a sensitive state)',
+        'No special notes'
+      ],
+      notice: '• Waxing removes the stratum corneum along with the hair root, which can cause temporary redness, follicle swelling and micro skin loss (flaking).\n• For 48 hours afterwards, avoid saunas, swimming, tanning, intense exercise and oil/fragrance products.\n• To prevent ingrown hairs, gentle scrubbing 1–2 times a week and moisturising are recommended from 3–5 days after the treatment.',
+      aftercare: '• For 48 hours after the treatment, avoid saunas, swimming, tanning, intense exercise and fragrance/oil products.\n• When you feel redness or heat, gently soothe the area with a cold compress and soothing gel.\n• To prevent ingrown hairs, gentle scrubs 1–2 times a week and moisturising are recommended from 3–5 days after the treatment.'
+    }
+  },
+  ja: {
+    lash: {
+      title: 'まつ毛パーマ・エクステ 安全チェック＆注意事項',
+      checks: [
+        '現在、眼の病気（ものもらい・結膜炎・充血）がある',
+        '過去1か月以内に目・目の周りの手術／施術を受けた',
+        '目の周りの皮膚が敏感、またはアレルギーがある',
+        'まつ毛育毛剤・美容液を使用中',
+        'コンタクトレンズを装用中',
+        '特に該当なし'
+      ],
+      notice: '• 施術中は目を開けたり動かしたりするとパーマ液やグルーが入ってしみることがありますので、必ず目を閉じてください。\n• 施術後4～6時間は水での洗顔・サウナ・目をこする行為を避けてください。\n• 自まつ毛の質や毛根の成長周期により、持ちやカールの感じ方には個人差があります。',
+      aftercare: '• 施術後4～6時間は水洗顔・スチーム・目をこする行為を避けてください。\n• 3日間はサウナ・プール・チムジルバン・うつ伏せ寝を避けるのがおすすめです。\n• まつ毛美容液を継続して塗ると、カールと持ちが長続きします。'
+    },
+    pmu: {
+      title: 'アートメイク（眉・アイライン・唇・SMP）安全チェック＆注意事項',
+      checks: [
+        'ケロイド体質／傷の治りが遅い体質',
+        '妊娠中・授乳中、または過去6か月以内のホルモン変化',
+        '糖尿病・高血圧・血液凝固障害・アスピリン服用',
+        '過去のアートメイク施術歴／レーザー除去歴がある',
+        '皮膚炎・ヘルペス・アトピーなどの皮膚疾患がある',
+        '特に該当なし'
+      ],
+      notice: '• アートメイクは1回で完成するものではなく、色素の定着率は肌質や皮脂量により異なるため、リタッチが必要になる場合があります。\n• 顔の骨格や筋肉の左右差により、100％完璧な左右対称は困難です。\n• 施術後1週間は水・汗・サウナ・飲酒・スクラブを避け、かさぶたを無理にはがさないでください。',
+      aftercare: '• 施術後1週間は施術部位の水洗顔・サウナ・プール・飲酒・スクラブを避けてください。\n• 角質やかさぶたができても、手で無理にはがさないでください。\n• ご案内した再生クリームを綿棒で薄く塗り、乾燥しないようにケアしてください。'
+    },
+    esthe: {
+      title: 'エステ（スキンケア・ピーリング・機器管理）安全チェック＆注意事項',
+      checks: [
+        '過去2週間以内に皮膚科の施術（レーザー・ピーリング・ボトックスなど）',
+        'ニキビ治療薬（イソトレチノインなど）またはステロイドの服用／塗布',
+        '金属アレルギー、または特定の化粧品成分へのアレルギー',
+        '妊娠中、または心疾患・体内の金属インプラントがある',
+        'ひどい赤ら顔・接触性皮膚炎・アトピー',
+        '特に該当なし'
+      ],
+      notice: '• 施術後に一時的な赤み・ほてり・角質の脱落・好転反応が出ることがありますが、通常は数日で落ち着きます。\n• 施術後3～5日は高温サウナ・激しい運動・レチノール／AHAなど刺激の強い化粧品の使用を避けてください。\n• 外出時は日焼け止めをこまめに塗り、色素沈着を防いでください。',
+      aftercare: '• 施術後3～5日は高温サウナ・激しい運動・レチノール／AHAなど刺激の強い化粧品を避けてください。\n• 赤みや角質が出たときは、水分・鎮静の保湿ケアに集中してください。\n• 外出時は日焼け止めをこまめに塗ってください。'
+    },
+    nail: {
+      title: 'ネイル・ペディキュア 安全チェック＆注意事項',
+      checks: [
+        '爪の水虫・巻き爪・炎症／傷がある',
+        'ジェルアレルギー、またはアセトン・プライマーでの刺激経験',
+        '爪が薄くなり割れ・浮きがひどい',
+        '糖尿病など末梢循環の疾患がある',
+        '特に該当なし'
+      ],
+      notice: '• ジェルネイル・ペディキュアの持ちは、爪の状態や生活習慣（水仕事・熱）により異なります。\n• 持ち期間を過ぎて無理にはがすと爪表面が傷むため、必ずサロンでの安全なオフをおすすめします。\n• 3～4週間以上放置すると浮いた隙間から湿気が入り、緑膿菌が発生することがあります。',
+      aftercare: '• 爪先で缶を開けたり引っかいたりする癖は、ジェルの浮き・破損の原因になるので避けてください。\n• キューティクルオイルとハンドクリームで爪周りをしっとりケアしてください。\n• 3～4週間の持ち期間後は無理にはがさず、サロンで安全にオフ・付け替えをしてください。'
+    },
+    wax: {
+      title: 'ワックス脱毛（フェイス・ボディ・ブラジリアン）安全チェック＆注意事項',
+      checks: [
+        '過去2週間以内にレーザー脱毛・日焼け・ピーリング・スクラブ',
+        '皮膚科処方の軟膏（レチノール・ステロイド）を使用中',
+        'アトピー・湿疹・毛嚢炎・傷・静脈瘤がある',
+        '妊娠中、または生理中（肌が敏感な状態）',
+        '特に該当なし'
+      ],
+      notice: '• ワックス脱毛では角質層も毛根と一緒にはがれるため、一時的な赤み・毛嚢の腫れ・微細な肌のはがれ（角質落ち）が起こることがあります。\n• 施術後48時間はサウナ・プール・日焼け・激しい運動・オイル／香料製品の使用を避けてください。\n• 埋没毛の予防のため、施術3～5日後から週1～2回の優しいスクラブと保湿をおすすめします。',
+      aftercare: '• 施術後48時間はサウナ・プール・日焼け・激しい運動・香料／オイル製品を避けてください。\n• 赤みやほてりを感じたら、冷罨法と鎮静ジェルでやさしく落ち着かせてください。\n• 埋没毛の予防のため、施術3～5日後から週1～2回の優しいスクラブと保湿をおすすめします。'
+    }
+  },
+  zh: {
+    lash: {
+      title: '睫毛烫·嫁接 安全检查与注意事项',
+      checks: [
+        '目前有眼部疾病（麦粒肿·结膜炎·充血）',
+        '最近1个月内做过眼部或眼周手术/施术',
+        '眼周皮肤敏感或有过敏',
+        '正在使用睫毛生长液/营养液',
+        '正在佩戴隐形眼镜',
+        '无特别事项'
+      ],
+      notice: '• 施术过程中请保持闭眼，睁眼或移动可能使烫睫毛液、胶水进入眼中引起刺痛。\n• 施术后4~6小时内请避免用水洗脸、桑拿和揉眼。\n• 根据个人睫毛质地与毛根生长周期，持久度和卷翘效果可能有所差异。',
+      aftercare: '• 施术后4~6小时内请避免用水洗脸、蒸汽和揉眼。\n• 3天内建议避免桑拿、游泳、汗蒸房和趴睡。\n• 坚持涂抹睫毛营养液，可使卷翘和持久度更长久。'
+    },
+    pmu: {
+      title: '半永久（眉毛·眼线·唇·SMP）安全检查与注意事项',
+      checks: [
+        '疤痕（蟹足肿）体质/伤口愈合缓慢体质',
+        '怀孕、哺乳中，或最近6个月内有过激素变化',
+        '糖尿病、高血压、凝血障碍或正在服用阿司匹林',
+        '过去做过半永久施术/激光去除',
+        '有皮炎、疱疹、特应性皮炎等皮肤疾病',
+        '无特别事项'
+      ],
+      notice: '• 半永久并非一次即可完成，色素上色率因肤质与油脂分泌不同而有差异，可能需要补色。\n• 受面部骨骼与肌肉左右差异影响，难以做到100%完全对称。\n• 施术后一周内请避免水、汗水、桑拿、饮酒和磨砂，不要强行剥除结痂。',
+      aftercare: '• 施术后一周内请避免施术部位水洗、桑拿、游泳、饮酒和磨砂。\n• 即使出现角质或结痂，也不要用手强行剥除。\n• 请用棉签薄涂提供的修复霜，做好保湿以防干燥。'
+    },
+    esthe: {
+      title: '皮肤管理（护理·焕肤·仪器管理）安全检查与注意事项',
+      checks: [
+        '最近2周内做过皮肤科施术（激光·焕肤·肉毒素等）',
+        '正在服用/涂抹祛痘药（异维A酸等）或类固醇',
+        '金属过敏或对特定化妆品成分过敏',
+        '怀孕中，或有心脏疾病·体内金属植入物',
+        '严重泛红·接触性皮炎·特应性皮炎',
+        '无特别事项'
+      ],
+      notice: '• 护理后可能出现暂时性泛红·发热·脱屑·好转反应，通常数日内会缓解。\n• 施术后3~5天内请避免高温桑拿、剧烈运动及视黄醇/AHA等刺激性化妆品。\n• 外出时请认真涂抹防晒，预防色素沉着。',
+      aftercare: '• 护理后3~5天内请避免高温桑拿、剧烈运动及视黄醇/AHA等刺激性化妆品。\n• 出现泛红或脱屑时，请集中进行补水与舒缓保湿护理。\n• 外出时请认真涂抹防晒。'
+    },
+    nail: {
+      title: '美甲·足甲 安全检查与注意事项',
+      checks: [
+        '手指·脚趾甲有灰指甲、嵌甲、炎症/伤口',
+        '对凝胶过敏，或有过丙酮·底胶刺激经历',
+        '指甲变薄，劈裂/起翘严重',
+        '患有糖尿病等末梢循环疾病',
+        '无特别事项'
+      ],
+      notice: '• 凝胶美甲·足甲的持久度因指甲状态与生活习惯（接触水·高温）而异。\n• 超过持久期后强行撕除会损伤甲面，务必在店内安全卸除。\n• 放置超过3~4周，起翘缝隙易进潮气，可能滋生绿脓菌。',
+      aftercare: '• 请避免用指甲开罐或刮擦的习惯，这会导致起翘·损伤。\n• 请用指缘油和护手霜保持指甲周围滋润。\n• 3~4周持久期后请勿强行撕除，建议在店内安全卸除并更换。'
+    },
+    wax: {
+      title: '蜜蜡脱毛（面部·身体·巴西式）安全检查与注意事项',
+      checks: [
+        '最近2周内做过激光脱毛·美黑·焕肤·磨砂',
+        '正在使用皮肤科处方药膏（视黄醇·类固醇）',
+        '有特应性皮炎·湿疹·毛囊炎·伤口·静脉瘤',
+        '怀孕中或月经期（皮肤敏感状态）',
+        '无特别事项'
+      ],
+      notice: '• 蜜蜡脱毛会使角质层随毛根一同脱落，可能出现暂时性泛红·毛囊肿胀·微小脱皮（角质剥离）。\n• 施术后48小时内请避免桑拿·游泳·美黑·剧烈运动及油类/香精产品。\n• 为预防毛发倒生，建议施术3~5天后每周1~2次温和磨砂并做好保湿。',
+      aftercare: '• 施术后48小时内请避免桑拿·游泳·美黑·剧烈运动及香精/油类产品。\n• 感到泛红或发热时，请用冷敷和舒缓凝胶轻柔镇静。\n• 为预防毛发倒生，建议施术3~5天后每周1~2次温和磨砂并做好保湿。'
+    }
+  }
+};
+
+function tL(l, key) {
+  const d = I18N[l] || I18N.ko;
+  if (d[key] !== undefined) return d[key];
+  if (I18N.ko[key] !== undefined) return I18N.ko[key];
+  return key;
+}
+function t(key) { return tL(lang, key); }
+
+function getCatData() {
+  const pack = CAT_TEXTS[lang] || CAT_TEXTS.ko;
+  return pack[currentCat] || CAT_TEXTS.ko[currentCat];
+}
+
+function refreshShopHeader() {
+  const nameEl = document.getElementById('setShopName');
+  const subEl = document.getElementById('setShopSub');
+  const name = nameEl ? nameEl.value.trim() : '';
+  const sub = subEl ? subEl.value.trim() : '';
+  document.getElementById('hdrShopName').textContent = name || t('hdr.defaultTitle');
+  document.getElementById('hdrShopSub').textContent = sub || t('hdr.defaultSub');
+  document.getElementById('hdrBadge').textContent = name ? name.toUpperCase() : t('hdr.badge');
+}
+
+function refreshExtraBanner() {
+  const el = document.getElementById('setShopExtra');
+  const extra = el ? el.value.trim() : '';
+  const banner = document.getElementById('shopExtraDisplay');
+  if (!banner) return;
+  if (extra) {
+    banner.textContent = t('common.shopExtraPrefix') + '\n' + extra;
+    banner.classList.remove('hidden');
+  } else {
+    banner.classList.add('hidden');
+  }
+}
+
+function applyLang(next, opts) {
+  opts = opts || {};
+  lang = I18N[next] ? next : 'ko';
+  if (opts.save !== false) {
+    try { localStorage.setItem('bty_consent_lang', lang); } catch (e) {}
+  }
+  const htmlLang = { ko: 'ko', en: 'en', ja: 'ja', zh: 'zh-CN' }[lang];
+  document.documentElement.setAttribute('lang', htmlLang);
+  document.title = t('doc.title');
+
+  document.querySelectorAll('[data-i18n]').forEach(function (el) {
+    const key = el.getAttribute('data-i18n');
+    const val = I18N[lang][key];
+    if (val === undefined) return;
+    if (el.getAttribute('data-i18n-html') === '1') el.innerHTML = val;
+    else el.textContent = val;
+  });
+
+  document.querySelectorAll('[data-i18n-ph]').forEach(function (el) {
+    const key = el.getAttribute('data-i18n-ph');
+    const val = I18N[lang][key];
+    if (val !== undefined) el.setAttribute('placeholder', val);
+  });
+
+  document.querySelectorAll('.lang-btn').forEach(function (b) {
+    b.classList.toggle('active', b.getAttribute('data-lang') === lang);
+  });
+
+  refreshShopHeader();
+  refreshExtraBanner();
+  renderCatSafety();
+  if (currentTab === 'vault') renderLocalVault();
+}
+
+let currentTab = 'treat';
+let currentCat = 'lash';
+let selectedChecks = new Set();
+let agrees = { privacy: false, photo: false };
+let lastSubmitted = null;
+
+function switchTab(tab) {
+  currentTab = tab;
+  ['treat', 'ticket', 'exp', 'vault'].forEach(t => {
+    document.getElementById('tab' + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle('active', t === tab);
+    document.getElementById('view' + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle('hidden', t !== tab);
+  });
+  document.getElementById('commonSignCard').classList.toggle('hidden', tab === 'vault');
+  document.getElementById('doneCard').classList.add('hidden');
+  document.getElementById('errBanner').classList.remove('show');
+  if (tab === 'vault') renderLocalVault();
+  else setTimeout(initSigCanvas, 40);
+}
+
+function selectCat(cat) {
+  currentCat = cat;
+  selectedChecks.clear();
+  Object.keys(CAT_TEXTS.ko).forEach(k => {
+    document.getElementById('cat_' + k).classList.toggle('selected', k === cat);
+  });
+  renderCatSafety();
+}
+
+function renderCatSafety() {
+  const data = getCatData();
+  const wrap = document.getElementById('catSafetyWrap');
+  const noneIdx = data.checks.length - 1;
+  wrap.innerHTML = `
+    <div style="font-size:13px;font-weight:800;margin:6px 0 8px;">${esc(data.title)} ${esc(t('treat.checkAll'))}</div>
+    <div class="chip-wrap" id="safetyChips">
+      ${data.checks.map((c, idx) => {
+        const isNone = idx === noneIdx;
+        const sel = selectedChecks.has(idx);
+        return `<button type="button" class="chip ${isNone ? '' : 'warn'} ${sel ? 'selected' : ''}" onclick="toggleCheck(${idx})">${esc(c)}</button>`;
+      }).join('')}
+    </div>
+    <div class="clause-box" style="white-space:pre-line;"><strong>${esc(t('treat.noticeHead'))}</strong>\n${esc(data.notice)}</div>
+  `;
+}
+
+function toggleCheck(idx) {
+  const noneIdx = getCatData().checks.length - 1;
+  if (idx === noneIdx) {
+    if (selectedChecks.has(idx)) selectedChecks.delete(idx);
+    else { selectedChecks.clear(); selectedChecks.add(idx); }
+  } else {
+    selectedChecks.delete(noneIdx);
+    if (selectedChecks.has(idx)) selectedChecks.delete(idx);
+    else selectedChecks.add(idx);
+  }
+  renderCatSafety();
+}
+
+function toggleAgree(key) {
+  agrees[key] = !agrees[key];
+  const btn = document.getElementById(key === 'privacy' ? 'agPrivacy' : 'agPhoto');
+  const chk = document.getElementById(key === 'privacy' ? 'chkPrivacy' : 'chkPhoto');
+  btn.classList.toggle('checked', agrees[key]);
+  chk.textContent = agrees[key] ? '✓' : '';
+}
+
+/* Signature Canvas (Touch + Pointer for Galaxy Tab S-Pen & iPad) */
+const sigCanvas = document.getElementById('sigCanvas');
+const sigCtx = sigCanvas.getContext('2d');
+let isDrawing = false;
+let hasSigned = false;
+
+function initSigCanvas() {
+  const ratio = Math.max(window.devicePixelRatio || 1, 1);
+  const w = sigCanvas.clientWidth || 320;
+  const h = 130;
+  sigCanvas.width = w * ratio;
+  sigCanvas.height = h * ratio;
+  sigCtx.setTransform(1, 0, 0, 1, 0, 0);
+  sigCtx.scale(ratio, ratio);
+  sigCtx.lineWidth = 2.4;
+  sigCtx.lineCap = 'round';
+  sigCtx.lineJoin = 'round';
+  sigCtx.strokeStyle = '#1C1B18';
+}
+
+function getPt(e) {
+  const r = sigCanvas.getBoundingClientRect();
+  const src = e.touches && e.touches[0] ? e.touches[0] : e;
+  return { x: src.clientX - r.left, y: src.clientY - r.top };
+}
+sigCanvas.addEventListener('pointerdown', e => {
+  e.preventDefault();
+  isDrawing = true; hasSigned = true;
+  const p = getPt(e);
+  sigCtx.beginPath(); sigCtx.moveTo(p.x, p.y);
+});
+sigCanvas.addEventListener('pointermove', e => {
+  if (!isDrawing) return;
+  e.preventDefault();
+  const p = getPt(e);
+  sigCtx.lineTo(p.x, p.y); sigCtx.stroke();
+});
+window.addEventListener('pointerup', () => { isDrawing = false; });
+
+function clearSig() {
+  sigCtx.clearRect(0, 0, sigCanvas.width, sigCanvas.height);
+  hasSigned = false;
+}
+
+/* Shop Settings & Shareable URL */
+function toggleSettings() {
+  const box = document.getElementById('settingsBox');
+  const btn = document.getElementById('gearBtn');
+  box.classList.toggle('hidden');
+  btn.classList.toggle('active', !box.classList.contains('hidden'));
+}
+
+function applyShopSettings() {
+  refreshShopHeader();
+  refreshExtraBanner();
+}
+
+function encodeUtf8B64(str) {
+  const bytes = new TextEncoder().encode(str);
+  let bin = '';
+  bytes.forEach(b => bin += String.fromCharCode(b));
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+function decodeUtf8B64(b64) {
+  const norm = b64.replace(/-/g, '+').replace(/_/g, '/');
+  const bin = atob(norm);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new TextDecoder().decode(bytes);
+}
+
+const SB_URL = 'https://kjavwewsnhvdbfieofcj.supabase.co';
+const SB_KEY = 'sb_publishable_NIrVQBVcDcpcZz9l7dlLGw_OFfOW9_3';
+
+async function logConsentEvent(eventType, shopName, message) {
+  try {
+    await fetch(`${SB_URL}/rest/v1/consent_logs`, {
+      method: 'POST',
+      headers: {
+        'apikey': SB_KEY,
+        'Authorization': `Bearer ${SB_KEY}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        event_type: eventType,
+        shop_name: (shopName || '').slice(0, 80) || null,
+        message: message ? String(message).slice(0, 1000) : null
+      })
+    });
+  } catch (e) {}
+}
+
+let wmTaps = 0;
+function handleWatermarkTap() {
+  wmTaps++;
+  if (wmTaps >= 5) {
+    wmTaps = 0;
+    document.getElementById('gearBtn').classList.remove('hidden');
+    showToast('원장님 설정 버튼이 열렸습니다');
+  }
+}
+
+let ordPlan = 'basic';
+function pickOrderPlan(p) {
+  ordPlan = p;
+  document.getElementById('ordPlanBasic').classList.toggle('selected', p === 'basic');
+  document.getElementById('ordPlanPro').classList.toggle('selected', p === 'pro');
+}
+
+async function submitCustomOrder() {
+  const shop = (document.getElementById('ordShop').value || '').trim();
+  const depositor = (document.getElementById('ordDepositor').value || '').trim();
+  const contact = (document.getElementById('ordContact').value || '').trim();
+  const note = (document.getElementById('ordNote').value || '').trim();
+  if (!shop || !depositor || !contact) {
+    showToast('매장명, 입금자명, 연락처를 모두 입력해 주세요');
+    return;
+  }
+  const planLabel = ordPlan === 'pro' ? '프리미엄 실시간 연동 (오픈특가 149,000원)' : '기본 맞춤 세팅 (오픈특가 99,000원)';
+  await logConsentEvent('custom_order', shop, JSON.stringify({ plan: planLabel, depositor, contact, note }));
+  document.getElementById('ordDoneAmt').textContent = ordPlan === 'pro' ? '149,000원' : '99,000원';
+  document.getElementById('ordDoneBox').classList.remove('hidden');
+  showToast('맞춤 제작 신청이 접수되었습니다!');
+}
+
+function copyBankAcct() {
+  const txt = '3333348970179';
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(() => showToast('계좌번호가 복사되었습니다!'));
+  } else {
+    showToast('3333-34-8970179 카카오뱅크 김현정');
+  }
+}
+
+async function sendOwnerFeedback() {
+  const msg = (document.getElementById('fbMessage').value || '').trim();
+  if (!msg) { showToast('내용을 먼저 입력해 주세요'); return; }
+  const shopName = (document.getElementById('setShopName').value || '').trim() || '미입력 원장님';
+  await logConsentEvent('feedback', shopName, msg);
+  document.getElementById('fbMessage').value = '';
+  showToast('쩡원장님께 소중한 의견이 전달되었습니다!');
+}
+
+function renderSavedShopLink(url) {
+  const box = document.getElementById('savedShopLinkBox');
+  if (!url) { box.classList.add('hidden'); return; }
+  document.getElementById('savedShopLinkUrl').textContent = url;
+  document.getElementById('savedShopLinkOpen').href = url;
+  box.classList.remove('hidden');
+}
+
+function copySavedShopLink() {
+  const url = localStorage.getItem('beauty_consent_saved_link');
+  if (!url) return;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(url).then(() => showToast('저장된 내 샵 전용 링크가 다시 복사되었어요!'));
+  } else {
+    prompt('아래 링크를 복사해 사용하세요:', url);
+  }
+}
+
+function copyShopLink() {
+  const payload = {
+    n: document.getElementById('setShopName').value.trim(),
+    s: document.getElementById('setShopSub').value.trim(),
+    e: document.getElementById('setShopExtra').value.trim()
+  };
+  const base = location.origin + location.pathname;
+  const url = (payload.n || payload.s || payload.e) ? `${base}?s=${encodeUtf8B64(JSON.stringify(payload))}` : base;
+  localStorage.setItem('beauty_consent_saved_link', url);
+  localStorage.setItem('beauty_consent_saved_cfg', JSON.stringify(payload));
+  renderSavedShopLink(url);
+  logConsentEvent('shop_link', payload.n || '기본매장', null);
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(url).then(() => showToast('내 샵 전용 링크가 저장 & 복사되었습니다!'));
+  } else {
+    prompt('아래 링크를 복사해 사용하세요:', url);
+  }
+}
+
+function resetShopSettings() {
+  document.getElementById('setShopName').value = '';
+  document.getElementById('setShopSub').value = '';
+  document.getElementById('setShopExtra').value = '';
+  localStorage.removeItem('beauty_consent_saved_link');
+  localStorage.removeItem('beauty_consent_saved_cfg');
+  renderSavedShopLink('');
+  applyShopSettings();
+  if (location.search) history.replaceState(null, '', location.pathname);
+  showToast('설정이 초기화되었습니다');
+}
+
+const IS_PRO_DEMO = new URLSearchParams(location.search).get('pro') === '1';
+if (IS_PRO_DEMO) {
+  document.querySelector('.watermark').classList.add('hidden');
+}
+
+function loadSettingsFromUrl() {
+  try {
+    const sp = new URLSearchParams(location.search);
+    const s = sp.get('s');
+    if (s) {
+      const obj = JSON.parse(decodeUtf8B64(s));
+      if (obj.n) document.getElementById('setShopName').value = obj.n;
+      if (obj.s) document.getElementById('setShopSub').value = obj.s;
+      if (obj.e) document.getElementById('setShopExtra').value = obj.e;
+      applyShopSettings();
+      document.getElementById('gearBtn').classList.add('hidden');
+      document.querySelector('.brand-mark').classList.add('hidden');
+    } else {
+      const savedUrl = localStorage.getItem('beauty_consent_saved_link');
+      if (savedUrl) renderSavedShopLink(savedUrl);
+      const savedCfg = JSON.parse(localStorage.getItem('beauty_consent_saved_cfg') || 'null');
+      if (savedCfg) {
+        if (savedCfg.n) document.getElementById('setShopName').value = savedCfg.n;
+        if (savedCfg.s) document.getElementById('setShopSub').value = savedCfg.s;
+        if (savedCfg.e) document.getElementById('setShopExtra').value = savedCfg.e;
+        applyShopSettings();
+      }
+    }
+  } catch (e) {}
+}
+
+/* Submit & PNG Certificate Generator */
+function submitForm() {
+  const err = document.getElementById('errBanner');
+  err.classList.remove('show');
+
+  let name = '', phone = '', rows = [], title = '';
+  const shopName = document.getElementById('hdrShopName').textContent;
+  const shopExtra = document.getElementById('setShopExtra').value.trim();
+
+  if (currentTab === 'treat') {
+    name = document.getElementById('tName').value.trim();
+    phone = document.getElementById('tPhone').value.trim();
+    const extra = document.getElementById('tOwnerExtra').value.trim();
+    title = t('doc.treat');
+    const checkedList = Array.from(selectedChecks).sort((a, b) => a - b).map(i => getCatData().checks[i]);
+    rows = [
+      [t('sum.treat'), t('cat.' + currentCat + '.short')],
+      [t('sum.health'), checkedList.length ? checkedList.join(', ') : t('opt.notChecked')],
+      [t('sum.owner'), extra || '-']
+    ];
+  } else if (currentTab === 'ticket') {
+    const mTitle = document.getElementById('mTitle').value.trim();
+    const mPrice = document.getElementById('mPrice').value.trim();
+    name = document.getElementById('mName').value.trim();
+    phone = document.getElementById('mPhone').value.trim();
+    if (!mTitle || !mPrice) { showErr(t('err.ticket')); return; }
+    title = t('doc.ticket');
+    const mShareEl = document.getElementById('mShare');
+    const shareTxt = (mShareEl.selectedOptions && mShareEl.selectedOptions[0]) ? mShareEl.selectedOptions[0].text : mShareEl.value;
+    rows = [
+      [t('sum.pass'), mTitle],
+      [t('sum.amount'), mPrice],
+      [t('sum.sessions'), document.getElementById('mCount').value.trim() || '-'],
+      [t('sum.validity'), document.getElementById('mExpire').value.trim() || '-'],
+      [t('sum.deposit'), document.getElementById('mDeposit').value.trim() || '-'],
+      [t('sum.cancel'), document.getElementById('mNoshow').value.trim() || '-'],
+      [t('sum.share'), shareTxt],
+      [t('sum.owner'), document.getElementById('mOwnerExtra').value.trim() || '-']
+    ];
+  } else {
+    const eService = document.getElementById('eService').value.trim();
+    const ePrice = document.getElementById('ePrice').value.trim();
+    name = document.getElementById('eName').value.trim();
+    phone = document.getElementById('ePhone').value.trim();
+    if (!eService || !ePrice) { showErr(t('err.exp')); return; }
+    title = t('doc.exp');
+    rows = [
+      [t('sum.service'), eService],
+      [t('sum.price'), ePrice],
+      [t('sum.channel'), document.getElementById('eChannel').value.trim() || '-'],
+      [t('sum.deadline'), document.getElementById('eDeadline').value.trim() || '-'],
+      [t('sum.keep'), document.getElementById('eKeep').value.trim() || '-'],
+      [t('sum.tags'), document.getElementById('eTags').value.trim() || '-'],
+      [t('sum.owner'), document.getElementById('eOwnerExtra').value.trim() || '-']
+    ];
+  }
+
+  if (!name) { showErr(t('err.name')); return; }
+  if (phone.replace(/\D/g, '').length < 9) { showErr(t('err.phone')); return; }
+  if (!agrees.privacy) { showErr(t('err.privacy')); return; }
+  if (!hasSigned) { showErr(t('err.sign')); return; }
+
+  const nowIso = new Date().toISOString();
+  const localeMap = { ko: 'ko-KR', en: 'en-US', ja: 'ja-JP', zh: 'zh-CN' };
+  const nowStr = new Date().toLocaleString(localeMap[lang] || 'ko-KR');
+  const sigDataUrl = sigCanvas.toDataURL('image/png');
+  lastSubmitted = {
+    id: 'bty_consent_' + Date.now(),
+    createdAt: nowIso,
+    lang: lang,
+    shopName,
+    shopExtra,
+    title,
+    name,
+    phone,
+    nowStr,
+    photoAgree: agrees.photo ? t('opt.agreed') : t('opt.notAgreed'),
+    rows,
+    sigDataUrl
+  };
+  saveToLocalVault(lastSubmitted);
+
+  const sumHtml = [
+    [t('sum.store'), shopName],
+    [t('sum.type'), title],
+    [t('sum.time'), nowStr],
+    [t('sum.client'), `${name} (${phone})`],
+    ...rows,
+    ...(shopExtra ? [[t('sum.notice'), shopExtra]] : []),
+    [t('sum.photo'), lastSubmitted.photoAgree]
+  ].map(([k, v]) => `<div class="sum-row"><span class="sum-k">${esc(k)}</span><span class="sum-v">${esc(v)}</span></div>`).join('');
+
+  document.getElementById('doneSummary').innerHTML = sumHtml;
+  const smsBtn = document.getElementById('smsAftercareBtn');
+  if (IS_PRO_DEMO && currentTab === 'treat') {
+    const digits = phone.replace(/\D/g, '');
+    const smsBody = t('sms.head').replace('{shop}', shopName).replace('{name}', name).replace('{cat}', t('cat.' + currentCat + '.short'))
+      + '\n\n' + t('sms.after') + '\n' + getCatData().aftercare;
+    smsBtn.href = `sms:${digits}?&body=${encodeURIComponent(smsBody)}`;
+    smsBtn.classList.remove('hidden');
+  } else {
+    smsBtn.classList.add('hidden');
+  }
+  document.getElementById('viewTreat').classList.add('hidden');
+  document.getElementById('viewTicket').classList.add('hidden');
+  document.getElementById('viewExp').classList.add('hidden');
+  document.getElementById('commonSignCard').classList.add('hidden');
+  document.getElementById('doneCard').classList.remove('hidden');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  logConsentEvent(IS_PRO_DEMO ? 'submit_pro' : 'submit', shopName, title);
+  showToast(t('toast.submit'));
+}
+
+/* Local Device Vault (Auto-purge after 365 days) */
+const VAULT_KEY = 'bty_local_consent_vault_v1';
+function getLocalVault() {
+  try {
+    const raw = localStorage.getItem(VAULT_KEY);
+    const list = raw ? JSON.parse(raw) : [];
+    const cutoff = Date.now() - 365 * 24 * 60 * 60 * 1000;
+    const valid = Array.isArray(list) ? list.filter(x => !x.createdAt || new Date(x.createdAt).getTime() >= cutoff) : [];
+    if (valid.length !== list.length) localStorage.setItem(VAULT_KEY, JSON.stringify(valid));
+    return valid;
+  } catch (e) { return []; }
+}
+function saveToLocalVault(item) {
+  try {
+    const list = getLocalVault();
+    list.unshift(item);
+    localStorage.setItem(VAULT_KEY, JSON.stringify(list.slice(0, 200)));
+    updateVaultCount();
+  } catch (e) {}
+}
+function updateVaultCount() {
+  const el = document.getElementById('vaultCnt');
+  if (el) el.textContent = getLocalVault().length;
+}
+function deleteVaultItem(id) {
+  const list = getLocalVault().filter(x => x.id !== id);
+  localStorage.setItem(VAULT_KEY, JSON.stringify(list));
+  updateVaultCount();
+  renderLocalVault();
+}
+function clearAllLocalVault() {
+  localStorage.removeItem(VAULT_KEY);
+  updateVaultCount();
+  renderLocalVault();
+  showToast(t('toast.vaultCleared'));
+}
+function downloadVaultPng(id) {
+  const item = getLocalVault().find(x => x.id === id);
+  if (!item) return;
+  lastSubmitted = item;
+  downloadReceiptPng();
+}
+function renderLocalVault() {
+  const q = (document.getElementById('vaultSearch').value || '').trim().toLowerCase();
+  const list = getLocalVault().filter(x => !q || (x.name || '').toLowerCase().includes(q) || (x.phone || '').includes(q));
+  const el = document.getElementById('vaultList');
+  if (!list.length) {
+    el.innerHTML = `<p class="sec-desc" style="text-align:center;padding:24px 0;">${esc(t('vault.empty'))}</p>`;
+    return;
+  }
+  el.innerHTML = list.map(x => `
+    <div style="border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px;background:#FAF9F6;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <div style="font-size:14px;font-weight:800;">${esc(x.name)} <span style="font-size:12px;font-weight:600;color:var(--ink-sub);">${esc(x.phone)}</span></div>
+        <span style="font-size:11px;font-weight:700;color:var(--gold);background:var(--gold-bg);border:1px solid var(--gold-border);padding:2px 8px;border-radius:999px;">${esc(x.title)}</span>
+      </div>
+      <div style="font-size:12px;color:var(--ink-muted);margin:4px 0 8px;">${esc(x.nowStr)} · ${esc(x.shopName)}</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button type="button" class="btn-secondary" style="padding:6px 10px;font-size:12px;" onclick="downloadVaultPng('${esc(x.id)}')">${esc(t('vault.savePng'))}</button>
+        <button type="button" class="btn-secondary" style="padding:6px 10px;font-size:12px;color:var(--danger);" onclick="deleteVaultItem('${esc(x.id)}')">${esc(t('vault.delete'))}</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function showErr(msg) {
+  const err = document.getElementById('errBanner');
+  err.textContent = msg;
+  err.classList.add('show');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function resetCurrentForm() {
+  clearSig();
+  agrees = { privacy: false, photo: false };
+  ['agPrivacy', 'agPhoto'].forEach(id => document.getElementById(id).classList.remove('checked'));
+  ['chkPrivacy', 'chkPhoto'].forEach(id => document.getElementById(id).textContent = '');
+  ['tName','tPhone','tOwnerExtra','mName','mPhone','mOwnerExtra','eName','ePhone','eOwnerExtra'].forEach(id => {
+    const el = document.getElementById(id); if (el) el.value = '';
+  });
+  switchTab(currentTab);
+}
+
+function downloadReceiptPng() {
+  if (!lastSubmitted) return;
+  const d = lastSubmitted;
+  const dl = d.lang || lang;
+  const canvas = document.createElement('canvas');
+  const W = 900;
+  const lines = [
+    [tL(dl, 'sum.store'), d.shopName],
+    [tL(dl, 'sum.type'), d.title],
+    [tL(dl, 'sum.time'), d.nowStr],
+    [tL(dl, 'sum.client'), `${d.name} (${d.phone})`],
+    ...d.rows,
+    ...(d.shopExtra ? [[tL(dl, 'sum.notice'), d.shopExtra]] : []),
+    [tL(dl, 'sum.photo'), d.photoAgree]
+  ];
+  const H = 340 + lines.length * 46 + 220;
+  canvas.width = W;
+  canvas.height = H;
+  const ctx = canvas.getContext('2d');
+
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fillRect(0, 0, W, H);
+
+  ctx.fillStyle = '#1C1B18';
+  ctx.fillRect(0, 0, W, 120);
+  ctx.fillStyle = '#E5D5B5';
+  ctx.font = 'bold 20px sans-serif';
+  ctx.fillText(d.shopName, 48, 48);
+  ctx.fillStyle = '#FFFFFF';
+  ctx.font = 'bold 34px sans-serif';
+  ctx.fillText(d.title, 48, 92);
+
+  let y = 175;
+  lines.forEach(([k, v]) => {
+    ctx.fillStyle = '#8C887E';
+    ctx.font = 'bold 18px sans-serif';
+    ctx.fillText(fitText(ctx, k, 196), 48, y);
+    ctx.fillStyle = '#1C1B18';
+    ctx.font = '20px sans-serif';
+    ctx.fillText(fitText(ctx, v, 596), 250, y);
+    ctx.strokeStyle = '#EFECE6';
+    ctx.beginPath(); ctx.moveTo(48, y + 16); ctx.lineTo(W - 48, y + 16); ctx.stroke();
+    y += 46;
+  });
+
+  ctx.fillStyle = '#5A574F';
+  ctx.font = 'bold 20px sans-serif';
+  ctx.fillText(tL(dl, 'png.sigLine'), 48, y + 25);
+
+  const img = new Image();
+  img.onload = () => {
+    ctx.strokeStyle = '#E5D5B5';
+    ctx.strokeRect(48, y + 40, 360, 120);
+    ctx.drawImage(img, 54, y + 44, 348, 112);
+
+    ctx.fillStyle = '#B08D57';
+    ctx.font = 'bold 18px sans-serif';
+    ctx.fillText('뷰티차트 BeautyChart · Created by 뷰티더영® 쩡원장 · SINCE 2019 (등록상표 제40-2592097·2592101·2592108호)', 92, H - 34);
+
+    const logo = new Image();
+    logo.onload = () => {
+      ctx.drawImage(logo, 48, H - 56, 34, 34);
+      const a = document.createElement('a');
+      a.download = `${d.title}_${d.name}.png`;
+      a.href = canvas.toDataURL('image/png');
+      a.click();
+      logConsentEvent(IS_PRO_DEMO ? 'download_png_pro' : 'download_png', d.shopName, d.title);
+      showToast(tL(dl, 'toast.png'));
+    };
+    logo.onerror = () => {
+      const a = document.createElement('a');
+      a.download = `${d.title}_${d.name}.png`;
+      a.href = canvas.toDataURL('image/png');
+      a.click();
+      logConsentEvent(IS_PRO_DEMO ? 'download_png_pro' : 'download_png', d.shopName, d.title);
+      showToast(tL(dl, 'toast.png'));
+    };
+    logo.src = '../beauty/assets/logo-96.png';
+  };
+  img.src = d.sigDataUrl;
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+function esc(str) {
+  return String(str || '').replace(/[&<>"']/g, m => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[m]));
+}
+
+/* Canvas 텍스트가 칸을 넘지 않도록 줄임표 처리 */
+function fitText(ctx2, txt, maxW) {
+  let s = String(txt == null ? '' : txt);
+  if (ctx2.measureText(s).width <= maxW) return s;
+  while (s.length > 1 && ctx2.measureText(s + '…').width > maxW) s = s.slice(0, -1);
+  return s + '…';
+}
+
+loadSettingsFromUrl();
+let initialLang = 'ko';
+try {
+  const q = new URLSearchParams(location.search);
+  const urlLang = q.get('lang');
+  const savedLang = localStorage.getItem('bty_consent_lang');
+  if (urlLang && I18N[urlLang]) initialLang = urlLang;
+  else if (savedLang && I18N[savedLang]) initialLang = savedLang;
+} catch (e) {}
+applyLang(initialLang, { save: false });
+updateVaultCount();
+setTimeout(initSigCanvas, 80);
+if (!sessionStorage.getItem('consent_visited')) {
+  sessionStorage.setItem('consent_visited', '1');
+  logConsentEvent(IS_PRO_DEMO ? 'visit_pro' : 'visit', document.getElementById('hdrShopName').textContent, null);
+}
+</script>
+</body>
+</html>
