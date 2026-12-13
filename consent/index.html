@@ -4,6 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>뷰티차트 BeautyChart · 뷰티샵 통합 전자동의서 | 뷰티더영 쩡원장</title>
+<script>
+  /* 내 샵 전용 링크(?s=)로 열린 경우 상단 헤더 로고를 처음부터 숨긴다 */
+  try {
+    if (new URLSearchParams(location.search).get('s')) {
+      document.documentElement.classList.add('custom-shop');
+    }
+  } catch (e) {}
+</script>
 <style>
   :root {
     --bg: #FEF8E2;
@@ -50,6 +58,8 @@
     opacity: .85; pointer-events: none; user-select: none;
   }
   .brand-mark img { display: block; width: 100%; height: 100%; }
+  /* ?s= 내 샵 링크에서는 상단 헤더 로고만 숨김 (하단 푸터 로고·워터마크는 유지) */
+  .custom-shop .brand-mark { display: none !important; }
   .app-name {
     margin: 7px 0 0; font-size: 10px; font-weight: 800;
     letter-spacing: .16em; color: var(--gold); opacity: .82;
@@ -1113,6 +1123,7 @@ function loadSettingsFromUrl() {
       if (obj.e) document.getElementById('setShopExtra').value = obj.e;
       applyShopSettings();
       document.getElementById('gearBtn').classList.add('hidden');
+      document.querySelector('.brand-mark').classList.add('hidden');
     } else {
       const savedUrl = localStorage.getItem('beauty_consent_saved_link');
       if (savedUrl) renderSavedShopLink(savedUrl);
