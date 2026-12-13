@@ -359,15 +359,66 @@
   }
   .toast.show { opacity: 1; }
 
+  /* Language Switch (🇰🇷 🇺🇸 🇯🇵 🇨🇳) */
+  .lang-switch {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 5px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 5px;
+    margin-bottom: 10px;
+    box-shadow: 0 2px 8px rgba(28,27,24,0.04);
+  }
+  .lang-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    border: none;
+    background: transparent;
+    color: var(--ink-sub);
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1;
+    padding: 10px 2px;
+    border-radius: 10px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: 0.15s;
+  }
+  .lang-btn .flag { font-size: 15px; line-height: 1; }
+  .lang-btn.active { background: var(--ink); color: #fff; }
+  .lang-btn:active { transform: scale(0.97); }
+  @media (max-width: 420px) {
+    .lang-btn { font-size: 11.5px; padding: 9px 1px; gap: 3px; }
+    .lang-btn .flag { font-size: 13.5px; }
+  }
+  @media (max-width: 340px) {
+    .lang-btn { font-size: 10.5px; }
+    .lang-btn .flag { font-size: 12px; }
+  }
+
   @media print {
     body { background: #fff; }
-    .tabs, .btn-gear, .settings-box, .btn-row, .toast { display: none !important; }
+    .tabs, .btn-gear, .settings-box, .btn-row, .toast, .lang-switch { display: none !important; }
     .card, .header { box-shadow: none; border-color: #ccc; }
   }
 </style>
 </head>
 <body>
 <div class="wrap">
+  <!-- LANGUAGE SWITCH -->
+  <div class="lang-switch" role="group" aria-label="Language / 언어 / 言語 / 语言">
+    <button type="button" class="lang-btn active" data-lang="ko" onclick="applyLang('ko')"><span class="flag">🇰🇷</span><span>한국어</span></button>
+    <button type="button" class="lang-btn" data-lang="en" onclick="applyLang('en')"><span class="flag">🇺🇸</span><span>English</span></button>
+    <button type="button" class="lang-btn" data-lang="ja" onclick="applyLang('ja')"><span class="flag">🇯🇵</span><span>日本語</span></button>
+    <button type="button" class="lang-btn" data-lang="zh" onclick="applyLang('zh')"><span class="flag">🇨🇳</span><span>中文</span></button>
+  </div>
+
   <!-- HEADER -->
   <header class="header">
     <img class="brand-mark" src="data:image/png;base64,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" alt="" aria-hidden="true">
@@ -378,7 +429,7 @@
         <p class="shop-sub" id="hdrShopSub">안전한 시술과 투명한 이용 안내를 위한 표준 전자동의서</p>
         <p class="app-name">뷰티차트 <em>BEAUTYCHART</em></p>
       </div>
-      <button type="button" class="btn-gear" id="gearBtn" onclick="toggleSettings()">⚙ 내 샵 설정</button>
+      <button type="button" class="btn-gear" id="gearBtn" onclick="toggleSettings()" data-i18n="gear.label">⚙ 내 샵 설정</button>
     </div>
 
     <!-- OWNER SHOP SETTINGS -->
@@ -481,10 +532,10 @@
 
   <!-- TABS -->
   <nav class="tabs" id="mainTabs" style="grid-template-columns: repeat(4, 1fr);">
-    <button type="button" class="tab-btn active" id="tabTreat" onclick="switchTab('treat')">시술동의서</button>
-    <button type="button" class="tab-btn" id="tabTicket" onclick="switchTab('ticket')">회원권</button>
-    <button type="button" class="tab-btn" id="tabExp" onclick="switchTab('exp')">체험단</button>
-    <button type="button" class="tab-btn" id="tabVault" onclick="switchTab('vault')">보관함 <span id="vaultCnt" style="font-size:11px;opacity:0.8;">0</span></button>
+    <button type="button" class="tab-btn active" id="tabTreat" onclick="switchTab('treat')" data-i18n="tab.treat">시술동의서</button>
+    <button type="button" class="tab-btn" id="tabTicket" onclick="switchTab('ticket')" data-i18n="tab.ticket">회원권</button>
+    <button type="button" class="tab-btn" id="tabExp" onclick="switchTab('exp')" data-i18n="tab.exp">체험단</button>
+    <button type="button" class="tab-btn" id="tabVault" onclick="switchTab('vault')"><span data-i18n="tab.vault">보관함</span> <span id="vaultCnt" style="font-size:11px;opacity:0.8;">0</span></button>
   </nav>
 
   <div class="err-banner" id="errBanner"></div>
@@ -492,30 +543,30 @@
   <!-- TAB 1: TREATMENT CONSENT -->
   <div id="viewTreat">
     <section class="card">
-      <div class="sec-kicker">STEP 01 · CATEGORY</div>
-      <h2 class="sec-title">시술 종목 선택</h2>
-      <p class="sec-desc">받으시는 시술을 선택하시면 해당 시술에 맞는 안전 체크와 주의사항이 표시됩니다.</p>
+      <div class="sec-kicker" data-i18n="treat.step1">STEP 01 · CATEGORY</div>
+      <h2 class="sec-title" data-i18n="treat.title">시술 종목 선택</h2>
+      <p class="sec-desc" data-i18n="treat.desc">받으시는 시술을 선택하시면 해당 시술에 맞는 안전 체크와 주의사항이 표시됩니다.</p>
 
       <div class="cat-grid">
         <button type="button" class="cat-btn selected" id="cat_lash" onclick="selectCat('lash')">
-          <span class="cat-name">✨ 속눈썹펌 · 연장</span>
-          <span class="cat-sub">펌 · 연장 · 영양케어</span>
+          <span class="cat-name" data-i18n="cat.lash.name">✨ 속눈썹펌 · 연장</span>
+          <span class="cat-sub" data-i18n="cat.lash.sub">펌 · 연장 · 영양케어</span>
         </button>
         <button type="button" class="cat-btn" id="cat_pmu" onclick="selectCat('pmu')">
-          <span class="cat-name">🖋️ 반영구 시술</span>
-          <span class="cat-sub">눈썹 · 아이라인 · 입술 · SMP</span>
+          <span class="cat-name" data-i18n="cat.pmu.name">🖋️ 반영구 시술</span>
+          <span class="cat-sub" data-i18n="cat.pmu.sub">눈썹 · 아이라인 · 입술 · SMP</span>
         </button>
         <button type="button" class="cat-btn" id="cat_esthe" onclick="selectCat('esthe')">
-          <span class="cat-name">🌿 에스테틱</span>
-          <span class="cat-sub">피부관리 · 필링 · 기기관리</span>
+          <span class="cat-name" data-i18n="cat.esthe.name">🌿 에스테틱</span>
+          <span class="cat-sub" data-i18n="cat.esthe.sub">피부관리 · 필링 · 기기관리</span>
         </button>
         <button type="button" class="cat-btn" id="cat_nail" onclick="selectCat('nail')">
-          <span class="cat-name">💅 네일 · 패디</span>
-          <span class="cat-sub">젤네일 · 패디 · 케어</span>
+          <span class="cat-name" data-i18n="cat.nail.name">💅 네일 · 패디</span>
+          <span class="cat-sub" data-i18n="cat.nail.sub">젤네일 · 패디 · 케어</span>
         </button>
         <button type="button" class="cat-btn" id="cat_wax" onclick="selectCat('wax')">
-          <span class="cat-name">🍯 왁싱</span>
-          <span class="cat-sub">페이스 · 바디 · 브라질리언</span>
+          <span class="cat-name" data-i18n="cat.wax.name">🍯 왁싱</span>
+          <span class="cat-sub" data-i18n="cat.wax.sub">페이스 · 바디 · 브라질리언</span>
         </button>
       </div>
 
@@ -523,21 +574,21 @@
     </section>
 
     <section class="card">
-      <div class="sec-kicker">STEP 02 · CLIENT INFO</div>
-      <h2 class="sec-title">고객 정보 및 특약 사항</h2>
+      <div class="sec-kicker" data-i18n="treat.step2">STEP 02 · CLIENT INFO</div>
+      <h2 class="sec-title" data-i18n="treat.infoTitle">고객 정보 및 특약 사항</h2>
       <div class="grid-2">
         <div class="field">
-          <label>고객 성함 <span class="req">*</span></label>
-          <input type="text" id="tName" placeholder="성함을 입력해 주세요">
+          <label><span data-i18n="treat.name">고객 성함</span> <span class="req">*</span></label>
+          <input type="text" id="tName" data-i18n-ph="treat.namePh" placeholder="성함을 입력해 주세요">
         </div>
         <div class="field">
-          <label>연락처 <span class="req">*</span></label>
+          <label><span data-i18n="treat.phone">연락처</span> <span class="req">*</span></label>
           <input type="tel" id="tPhone" placeholder="010-0000-0000" inputmode="tel">
         </div>
       </div>
       <div class="field">
-        <label>원장님 / 현장 추가 기입 사항 (특약·주의사항 메모)</label>
-        <textarea id="tOwnerExtra" placeholder="원장님이 현장에서 추가로 안내하거나 고객님과 합의한 내용을 자유롭게 적어주세요. (선택)"></textarea>
+        <label data-i18n="treat.ownerExtra">원장님 / 현장 추가 기입 사항 (특약·주의사항 메모)</label>
+        <textarea id="tOwnerExtra" data-i18n-ph="treat.ownerExtraPh" placeholder="원장님이 현장에서 추가로 안내하거나 고객님과 합의한 내용을 자유롭게 적어주세요. (선택)"></textarea>
       </div>
     </section>
   </div>
@@ -545,75 +596,75 @@
   <!-- TAB 2: MEMBERSHIP / TICKET CONSENT -->
   <div id="viewTicket" class="hidden">
     <section class="card">
-      <div class="sec-kicker">MEMBERSHIP · TICKETING</div>
-      <h2 class="sec-title">회원권 · 티켓팅 이용 동의서</h2>
-      <p class="sec-desc">원장님 매장의 권종과 금액, 유효기간 및 취소·환불 기준을 직접 기입하여 사용하세요.</p>
+      <div class="sec-kicker" data-i18n="ticket.kicker">MEMBERSHIP · TICKETING</div>
+      <h2 class="sec-title" data-i18n="ticket.title">회원권 · 티켓팅 이용 동의서</h2>
+      <p class="sec-desc" data-i18n="ticket.desc">원장님 매장의 권종과 금액, 유효기간 및 취소·환불 기준을 직접 기입하여 사용하세요.</p>
 
       <div class="grid-2">
         <div class="field">
-          <label>권종 / 프로그램명 <span class="req">*</span></label>
-          <input type="text" id="mTitle" placeholder="예: 속눈썹펌 5회권 / 피부관리 정액권">
+          <label><span data-i18n="ticket.mTitle">권종 / 프로그램명</span> <span class="req">*</span></label>
+          <input type="text" id="mTitle" data-i18n-ph="ticket.mTitlePh" placeholder="예: 속눈썹펌 5회권 / 피부관리 정액권">
         </div>
         <div class="field">
-          <label>결제 금액 (원) <span class="req">*</span></label>
-          <input type="text" id="mPrice" placeholder="예: 275,000원">
+          <label><span data-i18n="ticket.mPrice">결제 금액 (원)</span> <span class="req">*</span></label>
+          <input type="text" id="mPrice" data-i18n-ph="ticket.mPricePh" placeholder="예: 275,000원">
         </div>
       </div>
 
       <div class="grid-2">
         <div class="field">
-          <label>이용 회차 / 적립 혜택</label>
-          <input type="text" id="mCount" placeholder="예: 총 5회 (또는 50만원권)">
+          <label data-i18n="ticket.mCount">이용 회차 / 적립 혜택</label>
+          <input type="text" id="mCount" data-i18n-ph="ticket.mCountPh" placeholder="예: 총 5회 (또는 50만원권)">
         </div>
         <div class="field">
-          <label>유효기간</label>
-          <input type="text" id="mExpire" placeholder="예: 구매일로부터 1년">
+          <label data-i18n="ticket.mExpire">유효기간</label>
+          <input type="text" id="mExpire" data-i18n-ph="ticket.mExpirePh" placeholder="예: 구매일로부터 1년">
         </div>
       </div>
 
       <div class="grid-2">
         <div class="field">
-          <label>예약금 및 환불 기준</label>
-          <input type="text" id="mDeposit" placeholder="예: 예약금 1만원(정상 방문 시 차감/환불)">
+          <label data-i18n="ticket.mDeposit">예약금 및 환불 기준</label>
+          <input type="text" id="mDeposit" data-i18n-ph="ticket.mDepositPh" placeholder="예: 예약금 1만원(정상 방문 시 차감/환불)">
         </div>
         <div class="field">
-          <label>당일 취소·변경 / 노쇼 규정</label>
-          <input type="text" id="mNoshow" placeholder="예: 당일 취소·노쇼 시 1회 차감">
+          <label data-i18n="ticket.mNoshow">당일 취소·변경 / 노쇼 규정</label>
+          <input type="text" id="mNoshow" data-i18n-ph="ticket.mNoshowPh" placeholder="예: 당일 취소·노쇼 시 1회 차감">
         </div>
       </div>
 
       <div class="field">
-        <label>가족·지인 양도 및 공동 사용 여부</label>
+        <label data-i18n="ticket.mShare">가족·지인 양도 및 공동 사용 여부</label>
         <select id="mShare">
-          <option value="본인만 사용 가능 (양도 불가)">본인만 사용 가능 (양도 불가)</option>
-          <option value="가족 및 지인 공동 사용 가능">가족 및 지인 공동 사용 가능</option>
-          <option value="사전 문의 후 양도 가능">사전 문의 후 양도 가능</option>
+          <option value="본인만 사용 가능 (양도 불가)" data-i18n="ticket.share1">본인만 사용 가능 (양도 불가)</option>
+          <option value="가족 및 지인 공동 사용 가능" data-i18n="ticket.share2">가족 및 지인 공동 사용 가능</option>
+          <option value="사전 문의 후 양도 가능" data-i18n="ticket.share3">사전 문의 후 양도 가능</option>
         </select>
       </div>
 
       <div class="clause-box">
-        <strong>📌 회원권 · 티켓팅 표준 이용 및 환불 안내 (법정 기준 준수)</strong>
+        <strong data-i18n="ticket.clauseTitle">📌 회원권 · 티켓팅 표준 이용 및 환불 안내 (법정 기준 준수)</strong>
         <ul>
-          <li>본 회원권(티켓팅)은 기재된 유효기간 내에 사용 가능하며, 기간 경과 시 잔여 회차 및 혜택은 소멸될 수 있습니다.</li>
-          <li><strong>중도 해지 및 환불:</strong> 관련 법령(방문판매법 및 소비자분쟁해결기준)에 따라, 이미 이용하신 회차는 <strong>할인 전 1회 정상 시술가</strong>로 공제되며, 위약금(잔여 금액의 10% 이내) 및 결제 수수료를 제외한 잔액이 환불됩니다. (사은품·무료 추가 시술 제공 시 해당 가액이 공제될 수 있습니다.)</li>
-          <li>예약 변경 및 취소는 최소 하루 전까지 연락 부탁드리며, 당일 취소·노쇼 시 안내된 차감 규정이 적용됩니다.</li>
+          <li data-i18n="ticket.clause1">본 회원권(티켓팅)은 기재된 유효기간 내에 사용 가능하며, 기간 경과 시 잔여 회차 및 혜택은 소멸될 수 있습니다.</li>
+          <li data-i18n="ticket.clause2" data-i18n-html="1"><strong>중도 해지 및 환불:</strong> 관련 법령(방문판매법 및 소비자분쟁해결기준)에 따라, 이미 이용하신 회차는 <strong>할인 전 1회 정상 시술가</strong>로 공제되며, 위약금(잔여 금액의 10% 이내) 및 결제 수수료를 제외한 잔액이 환불됩니다. (사은품·무료 추가 시술 제공 시 해당 가액이 공제될 수 있습니다.)</li>
+          <li data-i18n="ticket.clause3">예약 변경 및 취소는 최소 하루 전까지 연락 부탁드리며, 당일 취소·노쇼 시 안내된 차감 규정이 적용됩니다.</li>
         </ul>
       </div>
 
       <div class="grid-2">
         <div class="field">
-          <label>구매 고객 성함 <span class="req">*</span></label>
-          <input type="text" id="mName" placeholder="성함을 입력해 주세요">
+          <label><span data-i18n="ticket.mName">구매 고객 성함</span> <span class="req">*</span></label>
+          <input type="text" id="mName" data-i18n-ph="treat.namePh" placeholder="성함을 입력해 주세요">
         </div>
         <div class="field">
-          <label>연락처 <span class="req">*</span></label>
+          <label><span data-i18n="treat.phone">연락처</span> <span class="req">*</span></label>
           <input type="tel" id="mPhone" placeholder="010-0000-0000" inputmode="tel">
         </div>
       </div>
 
       <div class="field">
-        <label>원장님 추가 기입 사항 (특약·세부 조건)</label>
-        <textarea id="mOwnerExtra" placeholder="예: 10회권 구매 시 틴팅 5회 무료 포함, 현금/계좌결제 조건 등 추가 내용을 적어주세요. (선택)"></textarea>
+        <label data-i18n="ticket.mOwnerExtra">원장님 추가 기입 사항 (특약·세부 조건)</label>
+        <textarea id="mOwnerExtra" data-i18n-ph="ticket.mOwnerExtraPh" placeholder="예: 10회권 구매 시 틴팅 5회 무료 포함, 현금/계좌결제 조건 등 추가 내용을 적어주세요. (선택)"></textarea>
       </div>
     </section>
   </div>
@@ -621,66 +672,66 @@
   <!-- TAB 3: EXPERIENCE / SPONSORED CONSENT -->
   <div id="viewExp" class="hidden">
     <section class="card">
-      <div class="sec-kicker">INFLUENCER · REVIEW</div>
-      <h2 class="sec-title">체험단 · 협찬 시술 동의서</h2>
-      <p class="sec-desc">무상/할인 협찬 시술 후 업로드 기한, 유지 기간, 초상권 활용에 대한 상호 약속서입니다.</p>
+      <div class="sec-kicker" data-i18n="exp.kicker">INFLUENCER · REVIEW</div>
+      <h2 class="sec-title" data-i18n="exp.title">체험단 · 협찬 시술 동의서</h2>
+      <p class="sec-desc" data-i18n="exp.desc">무상/할인 협찬 시술 후 업로드 기한, 유지 기간, 초상권 활용에 대한 상호 약속서입니다.</p>
 
       <div class="grid-2">
         <div class="field">
-          <label>제공 시술명 <span class="req">*</span></label>
-          <input type="text" id="eService" placeholder="예: 맞춤 속눈썹펌 + 케어">
+          <label><span data-i18n="exp.eService">제공 시술명</span> <span class="req">*</span></label>
+          <input type="text" id="eService" data-i18n-ph="exp.eServicePh" placeholder="예: 맞춤 속눈썹펌 + 케어">
         </div>
         <div class="field">
-          <label>시술 정상가 (미이행 시 기준금액) <span class="req">*</span></label>
-          <input type="text" id="ePrice" placeholder="예: 60,000원">
+          <label><span data-i18n="exp.ePrice">시술 정상가 (미이행 시 기준금액)</span> <span class="req">*</span></label>
+          <input type="text" id="ePrice" data-i18n-ph="exp.ePricePh" placeholder="예: 60,000원">
         </div>
       </div>
 
       <div class="grid-2">
         <div class="field">
-          <label>업로드 채널</label>
-          <input type="text" id="eChannel" placeholder="예: 인스타그램 릴스 / 네이버 블로그">
+          <label data-i18n="exp.eChannel">업로드 채널</label>
+          <input type="text" id="eChannel" data-i18n-ph="exp.eChannelPh" placeholder="예: 인스타그램 릴스 / 네이버 블로그">
         </div>
         <div class="field">
-          <label>업로드 마감 기한</label>
-          <input type="text" id="eDeadline" placeholder="예: 시술일로부터 7일 이내">
+          <label data-i18n="exp.eDeadline">업로드 마감 기한</label>
+          <input type="text" id="eDeadline" data-i18n-ph="exp.eDeadlinePh" placeholder="예: 시술일로부터 7일 이내">
         </div>
       </div>
 
       <div class="grid-2">
         <div class="field">
-          <label>게시글 최소 유지 기간</label>
-          <input type="text" id="eKeep" placeholder="예: 업로드일로부터 6개월 이상 유지">
+          <label data-i18n="exp.eKeep">게시글 최소 유지 기간</label>
+          <input type="text" id="eKeep" data-i18n-ph="exp.eKeepPh" placeholder="예: 업로드일로부터 6개월 이상 유지">
         </div>
         <div class="field">
-          <label>필수 해시태그 / 위치태그</label>
-          <input type="text" id="eTags" placeholder="예: #매장명 #키워드">
+          <label data-i18n="exp.eTags">필수 해시태그 / 위치태그</label>
+          <input type="text" id="eTags" data-i18n-ph="exp.eTagsPh" placeholder="예: #매장명 #키워드">
         </div>
       </div>
 
       <div class="clause-box">
-        <strong>📌 체험단 · 협찬 이행 및 초상권 안내</strong>
+        <strong data-i18n="exp.clauseTitle">📌 체험단 · 협찬 이행 및 초상권 안내</strong>
         <ul>
-          <li><strong>미이행·임의 삭제 기준:</strong> 약속된 마감 기한 내 리뷰가 업로드되지 않거나 최소 유지 기간 내 임의 삭제·비공개 전환 시, 제공받은 시술의 <strong>정상 시술가 전액이 청구</strong>될 수 있음에 동의합니다.</li>
-          <li><strong>초상권 및 2차 활용 동의:</strong> 시술 전·후 촬영된 사진/영상 및 작성된 리뷰 콘텐츠는 매장 홍보(SNS, 블로그, 플레이스, 홈페이지 등) 목적의 2차 자료로 활용될 수 있습니다.</li>
-          <li><strong>공정위 표기:</strong> 협찬·체험단 게시글 작성 시 관련 법령에 따라 '소정의 시술을 제공받아 작성함' 등 경제적 이해관계를 명확히 표기합니다.</li>
+          <li data-i18n="exp.clause1" data-i18n-html="1"><strong>미이행·임의 삭제 기준:</strong> 약속된 마감 기한 내 리뷰가 업로드되지 않거나 최소 유지 기간 내 임의 삭제·비공개 전환 시, 제공받은 시술의 <strong>정상 시술가 전액이 청구</strong>될 수 있음에 동의합니다.</li>
+          <li data-i18n="exp.clause2" data-i18n-html="1"><strong>초상권 및 2차 활용 동의:</strong> 시술 전·후 촬영된 사진/영상 및 작성된 리뷰 콘텐츠는 매장 홍보(SNS, 블로그, 플레이스, 홈페이지 등) 목적의 2차 자료로 활용될 수 있습니다.</li>
+          <li data-i18n="exp.clause3" data-i18n-html="1"><strong>공정위 표기:</strong> 협찬·체험단 게시글 작성 시 관련 법령에 따라 '소정의 시술을 제공받아 작성함' 등 경제적 이해관계를 명확히 표기합니다.</li>
         </ul>
       </div>
 
       <div class="grid-2">
         <div class="field">
-          <label>체험단 성함 <span class="req">*</span></label>
-          <input type="text" id="eName" placeholder="성함을 입력해 주세요">
+          <label><span data-i18n="exp.eName">체험단 성함</span> <span class="req">*</span></label>
+          <input type="text" id="eName" data-i18n-ph="treat.namePh" placeholder="성함을 입력해 주세요">
         </div>
         <div class="field">
-          <label>연락처 <span class="req">*</span></label>
+          <label><span data-i18n="treat.phone">연락처</span> <span class="req">*</span></label>
           <input type="tel" id="ePhone" placeholder="010-0000-0000" inputmode="tel">
         </div>
       </div>
 
       <div class="field">
-        <label>원장님 추가 기입 사항 (가이드·특약)</label>
-        <textarea id="eOwnerExtra" placeholder="예: 릴스 15초 이상, 비포/애프터 컷 필수 포함 등 추가 가이드를 적어주세요. (선택)"></textarea>
+        <label data-i18n="exp.eOwnerExtra">원장님 추가 기입 사항 (가이드·특약)</label>
+        <textarea id="eOwnerExtra" data-i18n-ph="exp.eOwnerExtraPh" placeholder="예: 릴스 15초 이상, 비포/애프터 컷 필수 포함 등 추가 가이드를 적어주세요. (선택)"></textarea>
       </div>
     </section>
   </div>
@@ -690,13 +741,13 @@
     <section class="card">
       <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;">
         <div>
-          <div class="sec-kicker">LOCAL ARCHIVE</div>
-          <h2 class="sec-title">📁 이 기기 동의서 보관함</h2>
-          <p class="sec-desc" style="margin-bottom:8px;">외부 서버에 전송되지 않고 <strong>현재 사용 중인 태블릿/폰 안에만</strong> 안전하게 보관됩니다. 보관일로부터 <strong>1년(365일)이 지나면 자동 폐기</strong>됩니다.</p>
+          <div class="sec-kicker" data-i18n="vault.kicker">LOCAL ARCHIVE</div>
+          <h2 class="sec-title" data-i18n="vault.title">📁 이 기기 동의서 보관함</h2>
+          <p class="sec-desc" style="margin-bottom:8px;" data-i18n="vault.desc" data-i18n-html="1">외부 서버에 전송되지 않고 <strong>현재 사용 중인 태블릿/폰 안에만</strong> 안전하게 보관됩니다. 보관일로부터 <strong>1년(365일)이 지나면 자동 폐기</strong>됩니다.</p>
         </div>
-        <button type="button" class="btn-secondary" style="padding:7px 11px;font-size:12px;" onclick="clearAllLocalVault()">전체 비우기</button>
+        <button type="button" class="btn-secondary" style="padding:7px 11px;font-size:12px;" onclick="clearAllLocalVault()" data-i18n="vault.clearAll">전체 비우기</button>
       </div>
-      <input type="text" id="vaultSearch" placeholder="고객명 또는 연락처 검색..." oninput="renderLocalVault()" style="margin-bottom:12px;">
+      <input type="text" id="vaultSearch" data-i18n-ph="vault.searchPh" placeholder="고객명 또는 연락처 검색..." oninput="renderLocalVault()" style="margin-bottom:12px;">
       <div id="vaultList"></div>
     </section>
   </div>
@@ -705,50 +756,50 @@
   <section class="card" id="commonSignCard">
     <div id="shopExtraDisplay" class="shop-extra-banner hidden"></div>
 
-    <div class="sec-kicker">AGREEMENT &amp; SIGNATURE</div>
-    <h2 class="sec-title">법적 고지 확인 및 서명</h2>
+    <div class="sec-kicker" data-i18n="common.kicker">AGREEMENT &amp; SIGNATURE</div>
+    <h2 class="sec-title" data-i18n="common.title">법적 고지 확인 및 서명</h2>
 
     <div class="clause-box" style="margin-bottom:10px;">
-      <strong>🔒 개인정보 수집·이용 및 미용 시술 안내</strong><br>
-      수집 항목: 성함, 연락처, 시술·이용 체크 내용, 서명 / 목적: 고객 상담, 안전 시술, 예약 및 사후 관리 / 보유 기간: 목적 달성 후 1년(또는 관계 법령 기준). 동의를 거부할 권리가 있으나, 미동의 시 시술 및 회원권·체험단 진행이 제한될 수 있습니다. 본 시술은 의료 행위가 아닌 미용 목적의 서비스입니다.
+      <strong data-i18n="common.privacyTitle">🔒 개인정보 수집·이용 및 미용 시술 안내</strong><br>
+      <span data-i18n="common.privacyBody">수집 항목: 성함, 연락처, 시술·이용 체크 내용, 서명 / 목적: 고객 상담, 안전 시술, 예약 및 사후 관리 / 보유 기간: 목적 달성 후 1년(또는 관계 법령 기준). 동의를 거부할 권리가 있으나, 미동의 시 시술 및 회원권·체험단 진행이 제한될 수 있습니다. 본 시술은 의료 행위가 아닌 미용 목적의 서비스입니다.</span>
     </div>
 
     <button type="button" class="agree-item" id="agPrivacy" onclick="toggleAgree('privacy')">
       <div class="chk-box" id="chkPrivacy"></div>
-      <div><strong>[필수]</strong> 위 개인정보 수집·이용 및 해당 동의서 안내 조항을 모두 확인하였으며 이에 동의합니다. <span class="req">*</span></div>
+      <div data-i18n="common.agPrivacy" data-i18n-html="1"><strong>[필수]</strong> 위 개인정보 수집·이용 및 해당 동의서 안내 조항을 모두 확인하였으며 이에 동의합니다. <span class="req">*</span></div>
     </button>
 
     <button type="button" class="agree-item" id="agPhoto" onclick="toggleAgree('photo')">
       <div class="chk-box" id="chkPhoto"></div>
-      <div><strong>[선택]</strong> 시술 전·후 사진 촬영 및 매장 포트폴리오(SNS/블로그) 게시에 동의합니다. (모자이크/크롭 처리 가능)</div>
+      <div data-i18n="common.agPhoto" data-i18n-html="1"><strong>[선택]</strong> 시술 전·후 사진 촬영 및 매장 포트폴리오(SNS/블로그) 게시에 동의합니다. (모자이크/크롭 처리 가능)</div>
     </button>
 
     <div class="sig-box">
       <div class="sig-head">
-        <span>고객 자필 서명 <span class="req">*</span> <span style="font-weight:500;color:var(--ink-muted);">(손가락 또는 펜으로 서명)</span></span>
-        <button type="button" class="btn-secondary" style="padding:4px 10px;font-size:11.5px;" onclick="clearSig()">지우기</button>
+        <span><span data-i18n="common.sigLabel">고객 자필 서명</span> <span class="req">*</span> <span style="font-weight:500;color:var(--ink-muted);" data-i18n="common.sigHint">(손가락 또는 펜으로 서명)</span></span>
+        <button type="button" class="btn-secondary" style="padding:4px 10px;font-size:11.5px;" onclick="clearSig()" data-i18n="common.clear">지우기</button>
       </div>
       <canvas id="sigCanvas" class="sig-canvas"></canvas>
     </div>
 
     <div class="btn-row">
-      <button type="button" class="btn-primary" onclick="submitForm()">동의서 작성 완료하기</button>
+      <button type="button" class="btn-primary" onclick="submitForm()" data-i18n="common.submit">동의서 작성 완료하기</button>
     </div>
   </section>
 
   <!-- DONE VIEW -->
   <section class="card hidden" id="doneCard" style="text-align:center;">
     <div class="done-badge">✓</div>
-    <h2 style="margin:0 0 4px;font-size:20px;font-weight:800;">전자동의서 작성이 완료되었습니다</h2>
-    <p style="margin:0;font-size:13px;color:var(--ink-sub);">아래 버튼으로 원장님 기기에 이미지(PNG) 또는 PDF로 바로 보관하실 수 있어요.</p>
+    <h2 style="margin:0 0 4px;font-size:20px;font-weight:800;" data-i18n="done.title">전자동의서 작성이 완료되었습니다</h2>
+    <p style="margin:0;font-size:13px;color:var(--ink-sub);" data-i18n="done.desc">아래 버튼으로 원장님 기기에 이미지(PNG) 또는 PDF로 바로 보관하실 수 있어요.</p>
 
     <div class="sum-table" id="doneSummary" style="text-align:left;"></div>
 
     <div class="btn-row">
-      <button type="button" class="btn-primary" onclick="downloadReceiptPng()">🖼️ 동의서 이미지(PNG) 저장</button>
-      <a id="smsAftercareBtn" href="#" class="btn-gold hidden" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;">📩 시술 후 주의사항 문자 보내기</a>
-      <button type="button" class="btn-secondary" onclick="window.print()">🖨️ 인쇄 / PDF</button>
-      <button type="button" class="btn-secondary" onclick="resetCurrentForm()">새 동의서 작성</button>
+      <button type="button" class="btn-primary" onclick="downloadReceiptPng()" data-i18n="done.png">🖼️ 동의서 이미지(PNG) 저장</button>
+      <a id="smsAftercareBtn" href="#" class="btn-gold hidden" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;" data-i18n="done.sms">📩 시술 후 주의사항 문자 보내기</a>
+      <button type="button" class="btn-secondary" onclick="window.print()" data-i18n="done.print">🖨️ 인쇄 / PDF</button>
+      <button type="button" class="btn-secondary" onclick="resetCurrentForm()" data-i18n="done.new">새 동의서 작성</button>
     </div>
   </section>
 
@@ -770,71 +821,1002 @@
 <div class="toast" id="toast"></div>
 
 <script>
-const CAT_DATA = {
-  lash: {
-    title: '속눈썹펌 · 연장 안전 체크 & 주의사항',
-    checks: [
-      '현재 안구질환(다래끼·결막염·충혈) 있음',
-      '최근 1개월 내 눈·눈 주변 수술/시술 있음',
-      '눈 주변 피부가 예민하거나 알러지 있음',
-      '속눈썹 생장제/영양제 사용 중',
-      '콘택트렌즈 착용 중',
-      '특이사항 없음'
-    ],
-    notice: '• 시술 중 눈을 뜨거나 움직이면 펌제·글루가 들어가 따가울 수 있으니 눈을 꼭 감아주세요.\n• 시술 후 4~6시간 동안 물 세안·사우나·눈 비비기를 피해 주세요.\n• 개인 모질과 모근 성장 주기에 따라 유지력 및 컬 느낌에 차이가 있을 수 있습니다.',
-    aftercare: '• 시술 후 4~6시간은 물 세안·스팀·눈 비비기를 피해 주세요.\n• 3일간 사우나·수영·찜질방 및 엎드려 자기는 피하는 게 좋아요.\n• 속눈썹 영양제를 꾸준히 발라주시면 컬과 유지력이 더 오래갑니다.'
+/* ============================================================
+   다국어 지원 · Multilingual (🇰🇷 한국어 / 🇺🇸 English / 🇯🇵 日本語 / 🇨🇳 中文)
+   ============================================================ */
+let lang = 'ko';
+
+const I18N = {
+  ko: {
+    'doc.title': '뷰티차트 BeautyChart · 뷰티샵 통합 전자동의서',
+    'hdr.defaultTitle': '뷰티샵 통합 전자동의서',
+    'hdr.defaultSub': '안전한 시술과 투명한 이용 안내를 위한 표준 전자동의서',
+    'hdr.badge': 'BEAUTY CONSENT',
+
+    'tab.treat': '시술동의서',
+    'tab.ticket': '회원권',
+    'tab.exp': '체험단',
+    'tab.vault': '보관함',
+    'gear.label': '⚙ 내 샵 설정',
+
+    'treat.step1': 'STEP 01 · CATEGORY',
+    'treat.title': '시술 종목 선택',
+    'treat.desc': '받으시는 시술을 선택하시면 해당 시술에 맞는 안전 체크와 주의사항이 표시됩니다.',
+    'treat.step2': 'STEP 02 · CLIENT INFO',
+    'treat.infoTitle': '고객 정보 및 특약 사항',
+    'treat.name': '고객 성함',
+    'treat.namePh': '성함을 입력해 주세요',
+    'treat.phone': '연락처',
+    'treat.ownerExtra': '원장님 / 현장 추가 기입 사항 (특약·주의사항 메모)',
+    'treat.ownerExtraPh': '원장님이 현장에서 추가로 안내하거나 고객님과 합의한 내용을 자유롭게 적어주세요. (선택)',
+    'treat.checkAll': '(해당 항목 모두 선택)',
+    'treat.noticeHead': '⚠️ 시술 전·후 필수 안내',
+
+    'cat.lash.name': '✨ 속눈썹펌 · 연장',
+    'cat.lash.sub': '펌 · 연장 · 영양케어',
+    'cat.lash.short': '속눈썹펌 · 연장',
+    'cat.pmu.name': '🖋️ 반영구 시술',
+    'cat.pmu.sub': '눈썹 · 아이라인 · 입술 · SMP',
+    'cat.pmu.short': '반영구 시술',
+    'cat.esthe.name': '🌿 에스테틱',
+    'cat.esthe.sub': '피부관리 · 필링 · 기기관리',
+    'cat.esthe.short': '에스테틱',
+    'cat.nail.name': '💅 네일 · 패디',
+    'cat.nail.sub': '젤네일 · 패디 · 케어',
+    'cat.nail.short': '네일 · 패디',
+    'cat.wax.name': '🍯 왁싱',
+    'cat.wax.sub': '페이스 · 바디 · 브라질리언',
+    'cat.wax.short': '왁싱',
+
+    'ticket.kicker': 'MEMBERSHIP · TICKETING',
+    'ticket.title': '회원권 · 티켓팅 이용 동의서',
+    'ticket.desc': '원장님 매장의 권종과 금액, 유효기간 및 취소·환불 기준을 직접 기입하여 사용하세요.',
+    'ticket.mTitle': '권종 / 프로그램명',
+    'ticket.mTitlePh': '예: 속눈썹펌 5회권 / 피부관리 정액권',
+    'ticket.mPrice': '결제 금액 (원)',
+    'ticket.mPricePh': '예: 275,000원',
+    'ticket.mCount': '이용 회차 / 적립 혜택',
+    'ticket.mCountPh': '예: 총 5회 (또는 50만원권)',
+    'ticket.mExpire': '유효기간',
+    'ticket.mExpirePh': '예: 구매일로부터 1년',
+    'ticket.mDeposit': '예약금 및 환불 기준',
+    'ticket.mDepositPh': '예: 예약금 1만원(정상 방문 시 차감/환불)',
+    'ticket.mNoshow': '당일 취소·변경 / 노쇼 규정',
+    'ticket.mNoshowPh': '예: 당일 취소·노쇼 시 1회 차감',
+    'ticket.mShare': '가족·지인 양도 및 공동 사용 여부',
+    'ticket.share1': '본인만 사용 가능 (양도 불가)',
+    'ticket.share2': '가족 및 지인 공동 사용 가능',
+    'ticket.share3': '사전 문의 후 양도 가능',
+    'ticket.clauseTitle': '📌 회원권 · 티켓팅 표준 이용 및 환불 안내 (법정 기준 준수)',
+    'ticket.clause1': '본 회원권(티켓팅)은 기재된 유효기간 내에 사용 가능하며, 기간 경과 시 잔여 회차 및 혜택은 소멸될 수 있습니다.',
+    'ticket.clause2': '<strong>중도 해지 및 환불:</strong> 관련 법령(방문판매법 및 소비자분쟁해결기준)에 따라, 이미 이용하신 회차는 <strong>할인 전 1회 정상 시술가</strong>로 공제되며, 위약금(잔여 금액의 10% 이내) 및 결제 수수료를 제외한 잔액이 환불됩니다. (사은품·무료 추가 시술 제공 시 해당 가액이 공제될 수 있습니다.)',
+    'ticket.clause3': '예약 변경 및 취소는 최소 하루 전까지 연락 부탁드리며, 당일 취소·노쇼 시 안내된 차감 규정이 적용됩니다.',
+    'ticket.mName': '구매 고객 성함',
+    'ticket.mOwnerExtra': '원장님 추가 기입 사항 (특약·세부 조건)',
+    'ticket.mOwnerExtraPh': '예: 10회권 구매 시 틴팅 5회 무료 포함, 현금/계좌결제 조건 등 추가 내용을 적어주세요. (선택)',
+
+    'exp.kicker': 'INFLUENCER · REVIEW',
+    'exp.title': '체험단 · 협찬 시술 동의서',
+    'exp.desc': '무상/할인 협찬 시술 후 업로드 기한, 유지 기간, 초상권 활용에 대한 상호 약속서입니다.',
+    'exp.eService': '제공 시술명',
+    'exp.eServicePh': '예: 맞춤 속눈썹펌 + 케어',
+    'exp.ePrice': '시술 정상가 (미이행 시 기준금액)',
+    'exp.ePricePh': '예: 60,000원',
+    'exp.eChannel': '업로드 채널',
+    'exp.eChannelPh': '예: 인스타그램 릴스 / 네이버 블로그',
+    'exp.eDeadline': '업로드 마감 기한',
+    'exp.eDeadlinePh': '예: 시술일로부터 7일 이내',
+    'exp.eKeep': '게시글 최소 유지 기간',
+    'exp.eKeepPh': '예: 업로드일로부터 6개월 이상 유지',
+    'exp.eTags': '필수 해시태그 / 위치태그',
+    'exp.eTagsPh': '예: #매장명 #키워드',
+    'exp.clauseTitle': '📌 체험단 · 협찬 이행 및 초상권 안내',
+    'exp.clause1': '<strong>미이행·임의 삭제 기준:</strong> 약속된 마감 기한 내 리뷰가 업로드되지 않거나 최소 유지 기간 내 임의 삭제·비공개 전환 시, 제공받은 시술의 <strong>정상 시술가 전액이 청구</strong>될 수 있음에 동의합니다.',
+    'exp.clause2': '<strong>초상권 및 2차 활용 동의:</strong> 시술 전·후 촬영된 사진/영상 및 작성된 리뷰 콘텐츠는 매장 홍보(SNS, 블로그, 플레이스, 홈페이지 등) 목적의 2차 자료로 활용될 수 있습니다.',
+    'exp.clause3': '<strong>공정위 표기:</strong> 협찬·체험단 게시글 작성 시 관련 법령에 따라 \'소정의 시술을 제공받아 작성함\' 등 경제적 이해관계를 명확히 표기합니다.',
+    'exp.eName': '체험단 성함',
+    'exp.eOwnerExtra': '원장님 추가 기입 사항 (가이드·특약)',
+    'exp.eOwnerExtraPh': '예: 릴스 15초 이상, 비포/애프터 컷 필수 포함 등 추가 가이드를 적어주세요. (선택)',
+
+    'vault.kicker': 'LOCAL ARCHIVE',
+    'vault.title': '📁 이 기기 동의서 보관함',
+    'vault.desc': '외부 서버에 전송되지 않고 <strong>현재 사용 중인 태블릿/폰 안에만</strong> 안전하게 보관됩니다. 보관일로부터 <strong>1년(365일)이 지나면 자동 폐기</strong>됩니다.',
+    'vault.clearAll': '전체 비우기',
+    'vault.searchPh': '고객명 또는 연락처 검색...',
+    'vault.empty': '이 기기에 저장된 동의서가 아직 없습니다.',
+    'vault.savePng': '🖼️ PNG 저장',
+    'vault.delete': '삭제',
+
+    'common.kicker': 'AGREEMENT & SIGNATURE',
+    'common.title': '법적 고지 확인 및 서명',
+    'common.privacyTitle': '🔒 개인정보 수집·이용 및 미용 시술 안내',
+    'common.privacyBody': '수집 항목: 성함, 연락처, 시술·이용 체크 내용, 서명 / 목적: 고객 상담, 안전 시술, 예약 및 사후 관리 / 보유 기간: 목적 달성 후 1년(또는 관계 법령 기준). 동의를 거부할 권리가 있으나, 미동의 시 시술 및 회원권·체험단 진행이 제한될 수 있습니다. 본 시술은 의료 행위가 아닌 미용 목적의 서비스입니다.',
+    'common.agPrivacy': '<strong>[필수]</strong> 위 개인정보 수집·이용 및 해당 동의서 안내 조항을 모두 확인하였으며 이에 동의합니다. <span class="req">*</span>',
+    'common.agPhoto': '<strong>[선택]</strong> 시술 전·후 사진 촬영 및 매장 포트폴리오(SNS/블로그) 게시에 동의합니다. (모자이크/크롭 처리 가능)',
+    'common.sigLabel': '고객 자필 서명',
+    'common.sigHint': '(손가락 또는 펜으로 서명)',
+    'common.clear': '지우기',
+    'common.submit': '동의서 작성 완료하기',
+    'common.shopExtraPrefix': '📌 매장 추가 안내사항',
+
+    'done.title': '전자동의서 작성이 완료되었습니다',
+    'done.desc': '아래 버튼으로 원장님 기기에 이미지(PNG) 또는 PDF로 바로 보관하실 수 있어요.',
+    'done.png': '🖼️ 동의서 이미지(PNG) 저장',
+    'done.sms': '📩 시술 후 주의사항 문자 보내기',
+    'done.print': '🖨️ 인쇄 / PDF',
+    'done.new': '새 동의서 작성',
+
+    'doc.treat': '시술 전자동의서',
+    'doc.ticket': '회원권·티켓팅 동의서',
+    'doc.exp': '체험단·협찬 동의서',
+
+    'sum.store': '매장명',
+    'sum.type': '동의서 종류',
+    'sum.time': '작성 일시',
+    'sum.client': '고객명 / 연락처',
+    'sum.photo': '사진·포트폴리오 동의',
+    'sum.notice': '매장 공통 안내',
+    'sum.treat': '시술 종목',
+    'sum.health': '건강·안전 체크',
+    'sum.owner': '원장님 추가사항',
+    'sum.pass': '권종 / 프로그램',
+    'sum.amount': '결제 금액',
+    'sum.sessions': '회차 / 혜택',
+    'sum.validity': '유효기간',
+    'sum.deposit': '예약금 / 환불',
+    'sum.cancel': '취소 / 노쇼 규정',
+    'sum.share': '양도·공동사용',
+    'sum.service': '제공 시술',
+    'sum.price': '정상가(기준금액)',
+    'sum.channel': '업로드 채널',
+    'sum.deadline': '업로드 기한',
+    'sum.keep': '최소 유지기간',
+    'sum.tags': '필수 해시태그',
+    'opt.notChecked': '미체크',
+    'opt.agreed': '동의함',
+    'opt.notAgreed': '미동의',
+    'png.sigLine': '고객 자필 서명 (법적 고지 및 이용 규정 동의 완료)',
+
+    'sms.head': '[{shop}] {name}님, 오늘 {cat} 시술 감사드립니다 💛',
+    'sms.after': '[시술 후 주의사항]',
+
+    'err.name': '고객 성함을 입력해 주세요.',
+    'err.phone': '연락처를 정확히 입력해 주세요.',
+    'err.privacy': '필수 개인정보 및 이용 동의에 체크해 주세요.',
+    'err.sign': '하단 서명란에 자필 서명을 해 주세요.',
+    'err.ticket': '권종명과 결제 금액을 입력해 주세요.',
+    'err.exp': '제공 시술명과 정상가를 입력해 주세요.',
+    'toast.submit': '동의서가 완료되어 이 기기 보관함에 저장되었습니다!',
+    'toast.png': '동의서 이미지가 저장되었습니다!',
+    'toast.vaultCleared': '이 기기 보관함을 비웠습니다'
   },
-  pmu: {
-    title: '반영구 (눈썹·아이라인·입술·SMP) 안전 체크 & 주의사항',
-    checks: [
-      '켈로이드성 피부 / 상처 치유 지연 체질',
-      '임신·수유 중 또는 최근 6개월 내 호르몬 변화',
-      '당뇨·고혈압·혈액응고장애·아스피린 복용',
-      '기존 반영구 시술 이력 / 레이저 제거 이력 있음',
-      '피부염·포진(헤르페스)·아토피 등 피부질환 있음',
-      '특이사항 없음'
-    ],
-    notice: '• 반영구는 1회로 완성되지 않으며, 탈각 후 피부 타입·유분기에 따라 색소 착색률 차이가 있어 리터치 과정이 필요할 수 있습니다.\n• 사람 얼굴의 골격·근육 비대칭으로 인해 100% 완벽한 대칭은 어렵습니다.\n• 시술 후 1주일간 물·땀·사우나·음주·스크럽을 피하고, 딱지를 억지로 떼지 마세요.',
-    aftercare: '• 시술 후 1주일간 시술 부위 물 세안·사우나·수영·음주·스크럽을 피해 주세요.\n• 각질이나 딱지가 생겨도 손으로 억지로 떼지 마세요.\n• 안내해 드린 재생크림을 면봉으로 얇게 발라 건조하지 않게 관리해 주세요.'
+
+  en: {
+    'doc.title': 'BeautyChart · Digital Beauty Salon Consent',
+    'hdr.defaultTitle': 'Beauty Salon Digital Consent',
+    'hdr.defaultSub': 'A standard e-consent form for safe treatments and transparent service',
+    'hdr.badge': 'BEAUTY CONSENT',
+
+    'tab.treat': 'Treatment',
+    'tab.ticket': 'Pass',
+    'tab.exp': 'Reviewer',
+    'tab.vault': 'Archive',
+    'gear.label': '⚙ Shop Settings',
+
+    'treat.step1': 'STEP 01 · CATEGORY',
+    'treat.title': 'Select Treatment',
+    'treat.desc': 'Choose the treatment you are receiving, and the safety checks and precautions for that treatment will appear.',
+    'treat.step2': 'STEP 02 · CLIENT INFO',
+    'treat.infoTitle': 'Client Information & Special Terms',
+    'treat.name': 'Client Name',
+    'treat.namePh': 'Please enter your name',
+    'treat.phone': 'Phone Number',
+    'treat.ownerExtra': 'Additional Notes by the Owner (special terms & precautions)',
+    'treat.ownerExtraPh': 'Any extra guidance given on site or agreed with the client. (Optional)',
+    'treat.checkAll': '(select all that apply)',
+    'treat.noticeHead': '⚠️ Essential Before & After Treatment',
+
+    'cat.lash.name': '✨ Lash Lift · Extensions',
+    'cat.lash.sub': 'Lift · Extensions · Nourishing Care',
+    'cat.lash.short': 'Lash Lift · Extensions',
+    'cat.pmu.name': '🖋️ Semi-Permanent Makeup',
+    'cat.pmu.sub': 'Brows · Eyeliner · Lips · SMP',
+    'cat.pmu.short': 'Semi-Permanent Makeup',
+    'cat.esthe.name': '🌿 Esthetics',
+    'cat.esthe.sub': 'Skincare · Peeling · Device Care',
+    'cat.esthe.short': 'Esthetics',
+    'cat.nail.name': '💅 Nails · Pedicure',
+    'cat.nail.sub': 'Gel Nails · Pedicure · Care',
+    'cat.nail.short': 'Nails · Pedicure',
+    'cat.wax.name': '🍯 Waxing',
+    'cat.wax.sub': 'Face · Body · Brazilian',
+    'cat.wax.short': 'Waxing',
+
+    'ticket.kicker': 'MEMBERSHIP · TICKETING',
+    'ticket.title': 'Membership & Ticket Consent',
+    'ticket.desc': 'Enter your shop’s pass types, prices, validity period and cancellation·refund terms yourself.',
+    'ticket.mTitle': 'Pass / Program Name',
+    'ticket.mTitlePh': 'e.g. Lash Lift 5-Session Pass / Skincare Flat-Rate Pass',
+    'ticket.mPrice': 'Payment Amount (KRW)',
+    'ticket.mPricePh': 'e.g. 275,000 KRW',
+    'ticket.mCount': 'Sessions / Bonus Benefits',
+    'ticket.mCountPh': 'e.g. 5 sessions in total (or a 500,000 KRW voucher)',
+    'ticket.mExpire': 'Validity Period',
+    'ticket.mExpirePh': 'e.g. 1 year from the purchase date',
+    'ticket.mDeposit': 'Deposit & Refund Terms',
+    'ticket.mDepositPh': 'e.g. 10,000 KRW deposit (credited/refunded on a normal visit)',
+    'ticket.mNoshow': 'Same-day Cancellation / No-show Terms',
+    'ticket.mNoshowPh': 'e.g. 1 session deducted for a same-day cancellation or no-show',
+    'ticket.mShare': 'Transfer & Shared Use with Family / Friends',
+    'ticket.share1': 'Owner only (not transferable)',
+    'ticket.share2': 'Shared use with family and friends allowed',
+    'ticket.share3': 'Transferable after prior inquiry',
+    'ticket.clauseTitle': '📌 Standard Use & Refund Notice for Memberships / Tickets (per legal standards)',
+    'ticket.clause1': 'This membership (ticket) may be used within the stated validity period, and remaining sessions and benefits may expire after that period.',
+    'ticket.clause2': '<strong>Mid-term cancellation & refund:</strong> In accordance with applicable law (the Act on Door-to-Door Sales and the Consumer Dispute Resolution Standards), sessions already used are deducted at <strong>the full regular price per session before any discount</strong>, and the remaining balance is refunded after deducting a penalty (within 10% of the remaining amount) and payment fees. (The value of free gifts or complimentary treatments may also be deducted.)',
+    'ticket.clause3': 'Please contact us at least one day in advance for booking changes or cancellations. For same-day cancellations and no-shows, the deduction rules stated above apply.',
+    'ticket.mName': 'Purchaser Name',
+    'ticket.mOwnerExtra': 'Additional Notes by the Owner (special terms & details)',
+    'ticket.mOwnerExtraPh': 'e.g. A 10-session pass includes 5 free tinting sessions, cash/bank-transfer conditions, etc. (Optional)',
+
+    'exp.kicker': 'INFLUENCER · REVIEW',
+    'exp.title': 'Reviewer & Sponsored Treatment Consent',
+    'exp.desc': 'A mutual agreement covering the upload deadline, retention period and use of portrait rights after a complimentary or discounted sponsored treatment.',
+    'exp.eService': 'Treatment Provided',
+    'exp.eServicePh': 'e.g. Customized lash lift + care',
+    'exp.ePrice': 'Regular Price (base amount if not fulfilled)',
+    'exp.ePricePh': 'e.g. 60,000 KRW',
+    'exp.eChannel': 'Upload Channel',
+    'exp.eChannelPh': 'e.g. Instagram Reels / Naver Blog',
+    'exp.eDeadline': 'Upload Deadline',
+    'exp.eDeadlinePh': 'e.g. Within 7 days of the treatment date',
+    'exp.eKeep': 'Minimum Post Retention Period',
+    'exp.eKeepPh': 'e.g. Keep for at least 6 months from the upload date',
+    'exp.eTags': 'Required Hashtags / Location Tag',
+    'exp.eTagsPh': 'e.g. #shopname #keyword',
+    'exp.clauseTitle': '📌 Reviewer / Sponsorship Fulfilment & Portrait Rights Notice',
+    'exp.clause1': '<strong>Non-fulfilment / arbitrary deletion:</strong> I agree that if the review is not uploaded within the agreed deadline, or is arbitrarily deleted or made private within the minimum retention period, <strong>the full regular price of the treatment provided may be charged</strong>.',
+    'exp.clause2': '<strong>Portrait rights & secondary use:</strong> Photos/videos taken before and after the treatment and the review content I create may be used as secondary materials for shop promotion (SNS, blog, Place, website, etc.).',
+    'exp.clause3': '<strong>Fair Trade labeling:</strong> When posting sponsorship or reviewer content, economic interests such as “written after receiving a complimentary treatment” are clearly stated in accordance with applicable law.',
+    'exp.eName': 'Reviewer Name',
+    'exp.eOwnerExtra': 'Additional Notes by the Owner (guidelines & terms)',
+    'exp.eOwnerExtraPh': 'e.g. Reels of 15 seconds or longer, before/after shots required, etc. (Optional)',
+
+    'vault.kicker': 'LOCAL ARCHIVE',
+    'vault.title': '📁 Consent Archive on This Device',
+    'vault.desc': 'Nothing is sent to an external server — everything is kept safely <strong>only on the tablet/phone you are using now</strong>. Records are <strong>automatically deleted 1 year (365 days) after saving</strong>.',
+    'vault.clearAll': 'Clear All',
+    'vault.searchPh': 'Search by name or phone number...',
+    'vault.empty': 'No consent forms are saved on this device yet.',
+    'vault.savePng': '🖼️ Save PNG',
+    'vault.delete': 'Delete',
+
+    'common.kicker': 'AGREEMENT & SIGNATURE',
+    'common.title': 'Legal Notice & Signature',
+    'common.privacyTitle': '🔒 Personal Information & Beauty Treatment Notice',
+    'common.privacyBody': 'Items collected: name, phone number, treatment/service check items, signature / Purpose: client consultation, safe treatment, booking and aftercare / Retention: 1 year after the purpose is fulfilled (or as required by applicable law). You have the right to refuse consent, but treatment, memberships and reviewer programmes may be limited without it. These treatments are beauty services for cosmetic purposes, not medical procedures.',
+    'common.agPrivacy': '<strong>[Required]</strong> I have read all of the personal information notice above and the guidance in this consent form, and I agree to them. <span class="req">*</span>',
+    'common.agPhoto': '<strong>[Optional]</strong> I agree to before/after photos being taken and posted as part of the shop portfolio (SNS/blog). (Mosaic/crop possible)',
+    'common.sigLabel': 'Client Signature',
+    'common.sigHint': '(sign with finger or pen)',
+    'common.clear': 'Clear',
+    'common.submit': 'Complete Consent Form',
+    'common.shopExtraPrefix': '📌 Additional Shop Notice',
+
+    'done.title': 'Your e-consent form is complete',
+    'done.desc': 'Use the buttons below to save it right away as an image (PNG) or PDF on the owner’s device.',
+    'done.png': '🖼️ Save Consent Image (PNG)',
+    'done.sms': '📩 Send Aftercare Text Message',
+    'done.print': '🖨️ Print / PDF',
+    'done.new': 'New Consent Form',
+
+    'doc.treat': 'Treatment Consent',
+    'doc.ticket': 'Membership / Ticket Consent',
+    'doc.exp': 'Reviewer / Sponsorship Consent',
+
+    'sum.store': 'Shop',
+    'sum.type': 'Consent Type',
+    'sum.time': 'Date & Time',
+    'sum.client': 'Client / Phone',
+    'sum.photo': 'Photo / Portfolio Consent',
+    'sum.notice': 'Shop Notice',
+    'sum.treat': 'Treatment',
+    'sum.health': 'Health & Safety Check',
+    'sum.owner': 'Owner Notes',
+    'sum.pass': 'Pass / Program',
+    'sum.amount': 'Amount Paid',
+    'sum.sessions': 'Sessions / Benefits',
+    'sum.validity': 'Validity',
+    'sum.deposit': 'Deposit / Refund',
+    'sum.cancel': 'Cancellation / No-show',
+    'sum.share': 'Transfer / Shared Use',
+    'sum.service': 'Treatment Provided',
+    'sum.price': 'Regular Price',
+    'sum.channel': 'Upload Channel',
+    'sum.deadline': 'Upload Deadline',
+    'sum.keep': 'Min. Retention',
+    'sum.tags': 'Required Hashtags',
+    'opt.notChecked': 'Not checked',
+    'opt.agreed': 'Agreed',
+    'opt.notAgreed': 'Not agreed',
+    'png.sigLine': 'Client signature (legal notice and terms of use agreed)',
+
+    'sms.head': '[{shop}] {name}, thank you for your {cat} treatment today 💛',
+    'sms.after': '[Aftercare]',
+
+    'err.name': 'Please enter the client name.',
+    'err.phone': 'Please enter a valid phone number.',
+    'err.privacy': 'Please check the required personal information and use consent.',
+    'err.sign': 'Please sign in the signature box below.',
+    'err.ticket': 'Please enter the pass name and the payment amount.',
+    'err.exp': 'Please enter the treatment provided and its regular price.',
+    'toast.submit': 'Consent completed and saved to this device’s archive!',
+    'toast.png': 'The consent image has been saved!',
+    'toast.vaultCleared': 'The archive on this device has been cleared'
   },
-  esthe: {
-    title: '에스테틱 (피부·필링·기기관리) 안전 체크 & 주의사항',
-    checks: [
-      '최근 2주 내 피부과 시술(레이저·필링·보톡스 등)',
-      '여드름약(이소티논 등) 또는 스테로이드 복용/도포',
-      '금속 알러지 또는 특정 화장품 성분 알러지',
-      '임신 중 또는 심장질환·체내 금속 보형물 있음',
-      '심한 홍조·접촉성 피부염·아토피',
-      '특이사항 없음'
-    ],
-    notice: '• 관리 후 일시적인 붉음증·열감·각질 탈락·명현 반응이 나타날 수 있으며 보통 수일 내 완화됩니다.\n• 시술 후 3~5일간 고온 사우나·격한 운동·레티놀/AHA 등 자극성 화장품 사용을 피해 주세요.\n• 외출 시 자외선 차단제를 꼼꼼히 발라 색소침착을 예방해 주세요.',
-    aftercare: '• 관리 후 3~5일간 고온 사우나·격한 운동·레티놀/AHA 등 자극성 화장품 사용을 피해 주세요.\n• 붉음증이나 각질이 올라올 때는 수분·진정 보습 관리에 집중해 주세요.\n• 외출 시 자외선 차단제를 꼼꼼히 발라 주세요.'
+
+  ja: {
+    'doc.title': 'BeautyChart · 美容サロン統合電子同意書',
+    'hdr.defaultTitle': '美容サロン統合電子同意書',
+    'hdr.defaultSub': '安全な施術と透明なご利用案内のための標準電子同意書',
+    'hdr.badge': 'BEAUTY CONSENT',
+
+    'tab.treat': '施術同意書',
+    'tab.ticket': '回数券',
+    'tab.exp': 'モニター',
+    'tab.vault': '保管庫',
+    'gear.label': '⚙ 店舗設定',
+
+    'treat.step1': 'STEP 01 · カテゴリー',
+    'treat.title': '施術メニューの選択',
+    'treat.desc': '受ける施術を選択すると、その施術に合った安全チェックと注意事項が表示されます。',
+    'treat.step2': 'STEP 02 · お客様情報',
+    'treat.infoTitle': 'お客様情報・特約事項',
+    'treat.name': 'お客様のお名前',
+    'treat.namePh': 'お名前をご入力ください',
+    'treat.phone': 'ご連絡先',
+    'treat.ownerExtra': '院長・現場での追記事項（特約・注意事項メモ）',
+    'treat.ownerExtraPh': '院長が現場で追加説明した内容や、お客様と合意した内容をご記入ください。（任意）',
+    'treat.checkAll': '（該当する項目をすべて選択）',
+    'treat.noticeHead': '⚠️ 施術前後の必須案内',
+
+    'cat.lash.name': '✨ まつ毛パーマ · エクステ',
+    'cat.lash.sub': 'パーマ · エクステ · 栄養ケア',
+    'cat.lash.short': 'まつ毛パーマ · エクステ',
+    'cat.pmu.name': '🖋️ アートメイク',
+    'cat.pmu.sub': '眉 · アイライン · 唇 · SMP',
+    'cat.pmu.short': 'アートメイク',
+    'cat.esthe.name': '🌿 エステ',
+    'cat.esthe.sub': 'スキンケア · ピーリング · 機器管理',
+    'cat.esthe.short': 'エステ',
+    'cat.nail.name': '💅 ネイル · ペディ',
+    'cat.nail.sub': 'ジェルネイル · ペディキュア · ケア',
+    'cat.nail.short': 'ネイル · ペディ',
+    'cat.wax.name': '🍯 ワックス脱毛',
+    'cat.wax.sub': 'フェイス · ボディ · ブラジリアン',
+    'cat.wax.short': 'ワックス脱毛',
+
+    'ticket.kicker': 'MEMBERSHIP · TICKETING',
+    'ticket.title': '回数券・チケット利用同意書',
+    'ticket.desc': '院長のサロンの券種・金額・有効期間・キャンセル／返金の基準をご記入のうえご使用ください。',
+    'ticket.mTitle': '券種 / プログラム名',
+    'ticket.mTitlePh': '例：まつ毛パーマ5回券／スキンケア定額券',
+    'ticket.mPrice': 'お支払い金額（ウォン）',
+    'ticket.mPricePh': '例：275,000ウォン',
+    'ticket.mCount': '利用回数 / 特典',
+    'ticket.mCountPh': '例：全5回（または50万ウォン券）',
+    'ticket.mExpire': '有効期間',
+    'ticket.mExpirePh': '例：購入日より1年間',
+    'ticket.mDeposit': '予約金および返金基準',
+    'ticket.mDepositPh': '例：予約金1万ウォン（通常ご来店時に充当／返金）',
+    'ticket.mNoshow': '当日キャンセル・変更 / 無断キャンセル規定',
+    'ticket.mNoshowPh': '例：当日キャンセル・無断キャンセルは1回分を控除',
+    'ticket.mShare': 'ご家族・知人への譲渡および共同利用の可否',
+    'ticket.share1': '本人のみ利用可（譲渡不可）',
+    'ticket.share2': 'ご家族・知人との共同利用可',
+    'ticket.share3': '事前相談のうえ譲渡可',
+    'ticket.clauseTitle': '📌 回数券・チケットの標準利用および返金のご案内（法定基準の遵守）',
+    'ticket.clause1': '本回数券（チケット）は記載の有効期間内にご利用いただけます。期間を過ぎますと、残回数および特典は失効する場合があります。',
+    'ticket.clause2': '<strong>中途解約・返金：</strong>関連法令（訪問販売法および消費者紛争解決基準）に基づき、すでにご利用の回は<strong>割引前の1回通常施術料金</strong>で控除され、違約金（残額の10％以内）および決済手数料を差し引いた残額が返金されます。（ノベルティ・無料追加施術の提供時は、その相当額が控除される場合があります。）',
+    'ticket.clause3': 'ご予約の変更・キャンセルは少なくとも前日までにご連絡ください。当日キャンセル・無断キャンセルの場合は、ご案内の控除規定が適用されます。',
+    'ticket.mName': 'ご購入者様のお名前',
+    'ticket.mOwnerExtra': '院長による追記事項（特約・詳細条件）',
+    'ticket.mOwnerExtraPh': '例：10回券購入時はティンティング5回無料、現金／口座決済の条件など、追加内容をご記入ください。（任意）',
+
+    'exp.kicker': 'INFLUENCER · REVIEW',
+    'exp.title': 'モニター・提供施術同意書',
+    'exp.desc': '無料／割引で提供する施術後の投稿期限、掲載期間、肖像権の利用に関する相互の約束書です。',
+    'exp.eService': '提供施術名',
+    'exp.eServicePh': '例：オーダーメイドまつ毛パーマ＋ケア',
+    'exp.ePrice': '施術通常料金（未履行時の基準金額）',
+    'exp.ePricePh': '例：60,000ウォン',
+    'exp.eChannel': '投稿チャネル',
+    'exp.eChannelPh': '例：Instagramリール／Naverブログ',
+    'exp.eDeadline': '投稿期限',
+    'exp.eDeadlinePh': '例：施術日から7日以内',
+    'exp.eKeep': '投稿の最低掲載期間',
+    'exp.eKeepPh': '例：投稿日から6か月以上掲載',
+    'exp.eTags': '必須ハッシュタグ / 位置タグ',
+    'exp.eTagsPh': '例：#店名 #キーワード',
+    'exp.clauseTitle': '📌 モニター・提供施術の履行および肖像権のご案内',
+    'exp.clause1': '<strong>未履行・任意削除の基準：</strong>約束の期限までにレビューが投稿されない場合、または最低掲載期間内に任意で削除・非公開に変更した場合、提供した施術の<strong>通常料金全額をご請求することがある</strong>ことに同意します。',
+    'exp.clause2': '<strong>肖像権および二次利用の同意：</strong>施術前後に撮影した写真・動画および作成されたレビューコンテンツは、サロン宣伝（SNS・ブログ・プレイス・ホームページなど）目的の二次資料として利用されることがあります。',
+    'exp.clause3': '<strong>公正取引委員会の表記：</strong>提供・モニター投稿の際は、関連法令に従い「一定の施術を受けて作成した」など経済的利益関係を明確に表記します。',
+    'exp.eName': 'モニター様のお名前',
+    'exp.eOwnerExtra': '院長による追記事項（ガイド・特約）',
+    'exp.eOwnerExtraPh': '例：リール15秒以上、ビフォー／アフターカット必須など、追加ガイドをご記入ください。（任意）',
+
+    'vault.kicker': 'LOCAL ARCHIVE',
+    'vault.title': '📁 この端末の同意書保管庫',
+    'vault.desc': '外部サーバーには送信されず、<strong>現在お使いのタブレット／スマートフォン内のみ</strong>に安全に保管されます。保存日から<strong>1年（365日）が経過すると自動的に破棄</strong>されます。',
+    'vault.clearAll': 'すべて削除',
+    'vault.searchPh': 'お名前またはご連絡先で検索...',
+    'vault.empty': 'この端末に保存された同意書はまだありません。',
+    'vault.savePng': '🖼️ PNG保存',
+    'vault.delete': '削除',
+
+    'common.kicker': 'AGREEMENT & SIGNATURE',
+    'common.title': '法的告知の確認・署名',
+    'common.privacyTitle': '🔒 個人情報の収集・利用および美容施術に関するご案内',
+    'common.privacyBody': '収集項目：お名前、ご連絡先、施術・利用チェック内容、署名／利用目的：カウンセリング、安全な施術、ご予約およびアフターケア／保有期間：目的達成後1年（または関連法令に基づく期間）。同意を拒否する権利がありますが、同意がない場合、施術および回数券・モニターの実施が制限されることがあります。本施術は医療行為ではなく、美容目的のサービスです。',
+    'common.agPrivacy': '<strong>【必須】</strong>上記の個人情報の収集・利用および本同意書の案内条項をすべて確認し、これに同意します。 <span class="req">*</span>',
+    'common.agPhoto': '<strong>【任意】</strong>施術前後の写真撮影およびサロンのポートフォリオ（SNS／ブログ）への掲載に同意します。（モザイク・トリミング処理可）',
+    'common.sigLabel': 'お客様の自筆署名',
+    'common.sigHint': '（指またはペンで署名）',
+    'common.clear': 'クリア',
+    'common.submit': '同意書の記入を完了する',
+    'common.shopExtraPrefix': '📌 サロンからの追加案内',
+
+    'done.title': '電子同意書の記入が完了しました',
+    'done.desc': '下のボタンから、院長の端末に画像（PNG）またはPDFとしてすぐに保存できます。',
+    'done.png': '🖼️ 同意書画像（PNG）を保存',
+    'done.sms': '📩 施術後の注意事項をSMSで送る',
+    'done.print': '🖨️ 印刷 / PDF',
+    'done.new': '新しい同意書を作成',
+
+    'doc.treat': '施術電子同意書',
+    'doc.ticket': '回数券・チケット同意書',
+    'doc.exp': 'モニター・提供施術同意書',
+
+    'sum.store': '店舗名',
+    'sum.type': '同意書の種類',
+    'sum.time': '作成日時',
+    'sum.client': 'お客様名 / 連絡先',
+    'sum.photo': '写真・ポートフォリオ同意',
+    'sum.notice': '店舗共通案内',
+    'sum.treat': '施術メニュー',
+    'sum.health': '健康・安全チェック',
+    'sum.owner': '院長追記事項',
+    'sum.pass': '券種 / プログラム',
+    'sum.amount': 'お支払い金額',
+    'sum.sessions': '回数 / 特典',
+    'sum.validity': '有効期間',
+    'sum.deposit': '予約金 / 返金',
+    'sum.cancel': 'キャンセル / 無断キャンセル',
+    'sum.share': '譲渡・共同利用',
+    'sum.service': '提供施術',
+    'sum.price': '通常料金（基準額）',
+    'sum.channel': '投稿チャネル',
+    'sum.deadline': '投稿期限',
+    'sum.keep': '最低掲載期間',
+    'sum.tags': '必須ハッシュタグ',
+    'opt.notChecked': '未チェック',
+    'opt.agreed': '同意済み',
+    'opt.notAgreed': '未同意',
+    'png.sigLine': 'お客様の自筆署名（法的告知および利用規約への同意完了）',
+
+    'sms.head': '【{shop}】{name}様、本日は{cat}の施術をご利用いただきありがとうございました 💛',
+    'sms.after': '【施術後の注意事項】',
+
+    'err.name': 'お客様のお名前をご入力ください。',
+    'err.phone': 'ご連絡先を正確にご入力ください。',
+    'err.privacy': '必須の個人情報および利用同意にチェックしてください。',
+    'err.sign': '下の署名欄に自筆署名をしてください。',
+    'err.ticket': '券種名とお支払い金額をご入力ください。',
+    'err.exp': '提供施術名と通常料金をご入力ください。',
+    'toast.submit': '同意書が完了し、この端末の保管庫に保存されました！',
+    'toast.png': '同意書画像が保存されました！',
+    'toast.vaultCleared': 'この端末の保管庫を空にしました'
   },
-  nail: {
-    title: '네일 · 패디 안전 체크 & 주의사항',
-    checks: [
-      '손·발톱 무좀, 내성발톱, 염증/상처 있음',
-      '젤 알러지 또는 아세톤·프라이머 자극 경험',
-      '손·발톱이 얇아져 찢어짐/들뜸 심함',
-      '당뇨 등 말초 순환 질환 있음',
-      '특이사항 없음'
-    ],
-    notice: '• 젤 네일·패디는 손·발톱 상태 및 생활 습관(물 접촉·열기)에 따라 유지 기간에 차이가 있습니다.\n• 유지 기간 경과 후 억지로 뜯어내면 손·발톱 표면 손상이 발생하므로 반드시 샵에서 안전 제거를 권장합니다.\n• 3~4주 이상 장기 방치 시 들뜬 틈으로 습기가 차 녹농균이 발생할 수 있습니다.',
-    aftercare: '• 손톱 끝으로 캔을 따거나 긁는 습관은 젤 들뜸·손상의 원인이 되니 피해 주세요.\n• 큐티클 오일과 핸드크림으로 손톱 주변을 촉촉하게 관리해 주세요.\n• 3~4주 유지 기간 후에는 억지로 뜯지 마시고 샵에서 안전하게 제거·교체해 주세요.'
-  },
-  wax: {
-    title: '왁싱 (페이스·바디·브라질리언) 안전 체크 & 주의사항',
-    checks: [
-      '최근 2주 내 레이저 제모·태닝·필링·스크럽',
-      '피부과 처방 연고(레티놀·스테로이드) 사용 중',
-      '아토피·습진·모낭염·상처·정맥류 있음',
-      '임신 중 또는 생리 기간(피부 예민 상태)',
-      '특이사항 없음'
-    ],
-    notice: '• 왁싱 시 각질층과 모근이 함께 탈락되며 일시적인 붉음증, 모낭 부종, 미세 스킨탈락(각질 벗겨짐)이 발생할 수 있습니다.\n• 시술 후 48시간 동안 사우나·수영·태닝·격한 운동·오일/향료 제품 사용을 피해 주세요.\n• 인그로운 헤어(매몰모) 예방을 위해 시술 3~5일 후부터 주 1~2회 부드러운 스크럽 및 보습을 권장합니다.',
-    aftercare: '• 시술 후 48시간 동안 사우나·수영·태닝·격한 운동·향료/오일 제품 사용을 피해 주세요.\n• 붉음증이나 열감이 느껴질 때는 냉찜질과 진정 수딩젤로 부드럽게 진정해 주세요.\n• 인그로운 헤어 예방을 위해 시술 3~5일 후부터 주 1~2회 순한 스크럽과 보습을 권장합니다.'
+
+  zh: {
+    'doc.title': 'BeautyChart · 美容院综合电子同意书',
+    'hdr.defaultTitle': '美容院综合电子同意书',
+    'hdr.defaultSub': '为安全施术与透明服务说明提供的标准电子同意书',
+    'hdr.badge': 'BEAUTY CONSENT',
+
+    'tab.treat': '施术同意书',
+    'tab.ticket': '会员券',
+    'tab.exp': '体验达人',
+    'tab.vault': '保管箱',
+    'gear.label': '⚙ 门店设置',
+
+    'treat.step1': 'STEP 01 · 分类',
+    'treat.title': '选择施术项目',
+    'treat.desc': '选择您要接受的施术后，将显示适合该施术的安全检查与注意事项。',
+    'treat.step2': 'STEP 02 · 客户信息',
+    'treat.infoTitle': '客户信息及特约事项',
+    'treat.name': '客户姓名',
+    'treat.namePh': '请输入姓名',
+    'treat.phone': '联系电话',
+    'treat.ownerExtra': '院长/现场补充填写事项（特约·注意事项备忘）',
+    'treat.ownerExtraPh': '请填写院长在现场追加说明或与客户达成协议的内容。（选填）',
+    'treat.checkAll': '（请勾选所有适用项）',
+    'treat.noticeHead': '⚠️ 施术前后的必要说明',
+
+    'cat.lash.name': '✨ 睫毛烫 · 嫁接',
+    'cat.lash.sub': '烫睫毛 · 嫁接 · 营养护理',
+    'cat.lash.short': '睫毛烫 · 嫁接',
+    'cat.pmu.name': '🖋️ 半永久施术',
+    'cat.pmu.sub': '眉毛 · 眼线 · 唇 · SMP',
+    'cat.pmu.short': '半永久施术',
+    'cat.esthe.name': '🌿 皮肤管理',
+    'cat.esthe.sub': '皮肤护理 · 焕肤 · 仪器管理',
+    'cat.esthe.short': '皮肤管理',
+    'cat.nail.name': '💅 美甲 · 足甲',
+    'cat.nail.sub': '凝胶美甲 · 足甲 · 护理',
+    'cat.nail.short': '美甲 · 足甲',
+    'cat.wax.name': '🍯 蜜蜡脱毛',
+    'cat.wax.sub': '面部 · 身体 · 巴西式',
+    'cat.wax.short': '蜜蜡脱毛',
+
+    'ticket.kicker': 'MEMBERSHIP · TICKETING',
+    'ticket.title': '会员券 · 次卡使用同意书',
+    'ticket.desc': '请填写院长门店的券种、金额、有效期及取消·退款标准后使用。',
+    'ticket.mTitle': '券种 / 项目名称',
+    'ticket.mTitlePh': '例：睫毛烫5次卡 / 皮肤护理定额卡',
+    'ticket.mPrice': '支付金额（韩元）',
+    'ticket.mPricePh': '例：275,000韩元',
+    'ticket.mCount': '使用次数 / 赠送权益',
+    'ticket.mCountPh': '例：共5次（或50万韩元券）',
+    'ticket.mExpire': '有效期',
+    'ticket.mExpirePh': '例：自购买日起1年',
+    'ticket.mDeposit': '订金及退款标准',
+    'ticket.mDepositPh': '例：订金1万韩元（正常到店时抵扣/退还）',
+    'ticket.mNoshow': '当日取消·变更 / 未到店规定',
+    'ticket.mNoshowPh': '例：当日取消·未到店时扣除1次',
+    'ticket.mShare': '家属·熟人转让及共同使用与否',
+    'ticket.share1': '仅限本人使用（不可转让）',
+    'ticket.share2': '家属及熟人可共同使用',
+    'ticket.share3': '咨询后可转让',
+    'ticket.clauseTitle': '📌 会员券·次卡标准使用及退款说明（遵循法定标准）',
+    'ticket.clause1': '本会员券（次卡）可在所列有效期内使用；期间届满后，剩余次数及权益可能失效。',
+    'ticket.clause2': '<strong>中途解约与退款：</strong>依据相关法令（上门销售法及消费者纠纷解决标准），已使用的次数按<strong>折扣前的单次正常施术价</strong>扣除，扣除违约金（剩余金额的10%以内）及支付手续费后的余额予以退还。（提供赠品·免费追加施术时，其相应金额可能被扣除。）',
+    'ticket.clause3': '预约变更及取消请至少提前一天联系；当日取消·未到店（no-show）时，将适用告知的扣除规定。',
+    'ticket.mName': '购买客户姓名',
+    'ticket.mOwnerExtra': '院长补充填写事项（特约·具体条件）',
+    'ticket.mOwnerExtraPh': '例：购买10次卡时包含5次免费染眉、现金/转账结算条件等，请填写追加内容。（选填）',
+
+    'exp.kicker': 'INFLUENCER · REVIEW',
+    'exp.title': '体验达人 · 赞助施术同意书',
+    'exp.desc': '就免费/折扣赞助施术后的上传期限、保留期间及肖像权使用达成的相互约定书。',
+    'exp.eService': '提供施术名称',
+    'exp.eServicePh': '例：定制睫毛烫 + 护理',
+    'exp.ePrice': '施术正常价（未履行时的标准金额）',
+    'exp.ePricePh': '例：60,000韩元',
+    'exp.eChannel': '上传渠道',
+    'exp.eChannelPh': '例：Instagram Reels / Naver博客',
+    'exp.eDeadline': '上传截止期限',
+    'exp.eDeadlinePh': '例：施术日起7天内',
+    'exp.eKeep': '帖子最低保留期间',
+    'exp.eKeepPh': '例：自上传日起保留6个月以上',
+    'exp.eTags': '必需话题标签 / 位置标签',
+    'exp.eTagsPh': '例：#门店名 #关键词',
+    'exp.clauseTitle': '📌 体验达人·赞助履行及肖像权说明',
+    'exp.clause1': '<strong>未履行·擅自删除标准：</strong>若未在约定截止日期内上传评价，或在最低保留期内擅自删除·转为不公开，您同意我方<strong>可按所提供施术的正常价格全额收费</strong>。',
+    'exp.clause2': '<strong>肖像权及二次使用同意：</strong>施术前后的照片/视频及撰写的评价内容，可用于门店宣传（SNS·博客·Place·官网等）目的的二次素材。',
+    'exp.clause3': '<strong>公平交易标识：</strong>发布赞助·体验内容时，依相关法令明确标注“因获得一定施术而撰写”等经济利益关系。',
+    'exp.eName': '体验达人姓名',
+    'exp.eOwnerExtra': '院长补充填写事项（指南·特约）',
+    'exp.eOwnerExtraPh': '例：Reels时长15秒以上、必须包含前后对比镜头等追加指南，请填写。（选填）',
+
+    'vault.kicker': 'LOCAL ARCHIVE',
+    'vault.title': '📁 本机同意书保管箱',
+    'vault.desc': '不会发送至外部服务器，仅<strong>安全保存在当前使用的平板/手机内</strong>。保存日起<strong>1年（365天）后将自动销毁</strong>。',
+    'vault.clearAll': '全部清空',
+    'vault.searchPh': '搜索客户姓名或联系电话...',
+    'vault.empty': '本机尚未保存任何同意书。',
+    'vault.savePng': '🖼️ 保存PNG',
+    'vault.delete': '删除',
+
+    'common.kicker': 'AGREEMENT & SIGNATURE',
+    'common.title': '法律告知确认与签名',
+    'common.privacyTitle': '🔒 个人信息收集·使用及美容施术说明',
+    'common.privacyBody': '收集项目：姓名、联系电话、施术·使用勾选内容、签名／目的：客户咨询、安全施术、预约及后续管理／保存期间：达成目的后1年（或依相关法律规定）。您有权拒绝同意，但未同意时施术及会员券·体验达人项目可能受限。本施术非医疗行为，属美容目的的服务。',
+    'common.agPrivacy': '<strong>【必需】</strong>本人已确认上述个人信息收集·使用及本同意书的全部说明条款，并同意。 <span class="req">*</span>',
+    'common.agPhoto': '<strong>【选填】</strong>本人同意施术前后拍照及在门店作品集（SNS/博客）中发布。（可打码/裁剪）',
+    'common.sigLabel': '客户亲笔签名',
+    'common.sigHint': '（用手指或笔签名）',
+    'common.clear': '清除',
+    'common.submit': '完成同意书填写',
+    'common.shopExtraPrefix': '📌 门店追加须知',
+
+    'done.title': '电子同意书填写已完成',
+    'done.desc': '可通过下方按钮立即以图片（PNG）或PDF形式保存在院长设备中。',
+    'done.png': '🖼️ 保存同意书图片（PNG）',
+    'done.sms': '📩 发送施术后注意事项短信',
+    'done.print': '🖨️ 打印 / PDF',
+    'done.new': '填写新同意书',
+
+    'doc.treat': '施术电子同意书',
+    'doc.ticket': '会员券·次卡同意书',
+    'doc.exp': '体验达人·赞助同意书',
+
+    'sum.store': '门店名称',
+    'sum.type': '同意书类型',
+    'sum.time': '填写时间',
+    'sum.client': '客户姓名 / 电话',
+    'sum.photo': '照片·作品集同意',
+    'sum.notice': '门店共通须知',
+    'sum.treat': '施术项目',
+    'sum.health': '健康·安全检查',
+    'sum.owner': '院长补充事项',
+    'sum.pass': '券种 / 项目',
+    'sum.amount': '支付金额',
+    'sum.sessions': '次数 / 权益',
+    'sum.validity': '有效期',
+    'sum.deposit': '订金 / 退款',
+    'sum.cancel': '取消 / 未到店',
+    'sum.share': '转让·共用',
+    'sum.service': '提供施术',
+    'sum.price': '正常价（标准额）',
+    'sum.channel': '上传渠道',
+    'sum.deadline': '上传期限',
+    'sum.keep': '最低保留期',
+    'sum.tags': '必需话题标签',
+    'opt.notChecked': '未勾选',
+    'opt.agreed': '已同意',
+    'opt.notAgreed': '未同意',
+    'png.sigLine': '客户亲笔签名（已完成法律告知及使用规定同意）',
+
+    'sms.head': '【{shop}】{name}，感谢您今天接受{cat}施术 💛',
+    'sms.after': '【施术后注意事项】',
+
+    'err.name': '请输入客户姓名。',
+    'err.phone': '请输入正确的联系电话。',
+    'err.privacy': '请勾选必需的个人信息及使用同意。',
+    'err.sign': '请在下方签名栏亲笔签名。',
+    'err.ticket': '请输入券种名称和支付金额。',
+    'err.exp': '请输入提供施术名称和正常价。',
+    'toast.submit': '同意书已完成，并保存至本机保管箱！',
+    'toast.png': '同意书图片已保存！',
+    'toast.vaultCleared': '本机保管箱已清空'
   }
 };
+
+/* 업종별 안전 체크 · 주의사항 (4개 언어) */
+const CAT_TEXTS = {
+  ko: {
+    lash: {
+      title: '속눈썹펌 · 연장 안전 체크 & 주의사항',
+      checks: [
+        '현재 안구질환(다래끼·결막염·충혈) 있음',
+        '최근 1개월 내 눈·눈 주변 수술/시술 있음',
+        '눈 주변 피부가 예민하거나 알러지 있음',
+        '속눈썹 생장제/영양제 사용 중',
+        '콘택트렌즈 착용 중',
+        '특이사항 없음'
+      ],
+      notice: '• 시술 중 눈을 뜨거나 움직이면 펌제·글루가 들어가 따가울 수 있으니 눈을 꼭 감아주세요.\n• 시술 후 4~6시간 동안 물 세안·사우나·눈 비비기를 피해 주세요.\n• 개인 모질과 모근 성장 주기에 따라 유지력 및 컬 느낌에 차이가 있을 수 있습니다.',
+      aftercare: '• 시술 후 4~6시간은 물 세안·스팀·눈 비비기를 피해 주세요.\n• 3일간 사우나·수영·찜질방 및 엎드려 자기는 피하는 게 좋아요.\n• 속눈썹 영양제를 꾸준히 발라주시면 컬과 유지력이 더 오래갑니다.'
+    },
+    pmu: {
+      title: '반영구 (눈썹·아이라인·입술·SMP) 안전 체크 & 주의사항',
+      checks: [
+        '켈로이드성 피부 / 상처 치유 지연 체질',
+        '임신·수유 중 또는 최근 6개월 내 호르몬 변화',
+        '당뇨·고혈압·혈액응고장애·아스피린 복용',
+        '기존 반영구 시술 이력 / 레이저 제거 이력 있음',
+        '피부염·포진(헤르페스)·아토피 등 피부질환 있음',
+        '특이사항 없음'
+      ],
+      notice: '• 반영구는 1회로 완성되지 않으며, 탈각 후 피부 타입·유분기에 따라 색소 착색률 차이가 있어 리터치 과정이 필요할 수 있습니다.\n• 사람 얼굴의 골격·근육 비대칭으로 인해 100% 완벽한 대칭은 어렵습니다.\n• 시술 후 1주일간 물·땀·사우나·음주·스크럽을 피하고, 딱지를 억지로 떼지 마세요.',
+      aftercare: '• 시술 후 1주일간 시술 부위 물 세안·사우나·수영·음주·스크럽을 피해 주세요.\n• 각질이나 딱지가 생겨도 손으로 억지로 떼지 마세요.\n• 안내해 드린 재생크림을 면봉으로 얇게 발라 건조하지 않게 관리해 주세요.'
+    },
+    esthe: {
+      title: '에스테틱 (피부·필링·기기관리) 안전 체크 & 주의사항',
+      checks: [
+        '최근 2주 내 피부과 시술(레이저·필링·보톡스 등)',
+        '여드름약(이소티논 등) 또는 스테로이드 복용/도포',
+        '금속 알러지 또는 특정 화장품 성분 알러지',
+        '임신 중 또는 심장질환·체내 금속 보형물 있음',
+        '심한 홍조·접촉성 피부염·아토피',
+        '특이사항 없음'
+      ],
+      notice: '• 관리 후 일시적인 붉음증·열감·각질 탈락·명현 반응이 나타날 수 있으며 보통 수일 내 완화됩니다.\n• 시술 후 3~5일간 고온 사우나·격한 운동·레티놀/AHA 등 자극성 화장품 사용을 피해 주세요.\n• 외출 시 자외선 차단제를 꼼꼼히 발라 색소침착을 예방해 주세요.',
+      aftercare: '• 관리 후 3~5일간 고온 사우나·격한 운동·레티놀/AHA 등 자극성 화장품 사용을 피해 주세요.\n• 붉음증이나 각질이 올라올 때는 수분·진정 보습 관리에 집중해 주세요.\n• 외출 시 자외선 차단제를 꼼꼼히 발라 주세요.'
+    },
+    nail: {
+      title: '네일 · 패디 안전 체크 & 주의사항',
+      checks: [
+        '손·발톱 무좀, 내성발톱, 염증/상처 있음',
+        '젤 알러지 또는 아세톤·프라이머 자극 경험',
+        '손·발톱이 얇아져 찢어짐/들뜸 심함',
+        '당뇨 등 말초 순환 질환 있음',
+        '특이사항 없음'
+      ],
+      notice: '• 젤 네일·패디는 손·발톱 상태 및 생활 습관(물 접촉·열기)에 따라 유지 기간에 차이가 있습니다.\n• 유지 기간 경과 후 억지로 뜯어내면 손·발톱 표면 손상이 발생하므로 반드시 샵에서 안전 제거를 권장합니다.\n• 3~4주 이상 장기 방치 시 들뜬 틈으로 습기가 차 녹농균이 발생할 수 있습니다.',
+      aftercare: '• 손톱 끝으로 캔을 따거나 긁는 습관은 젤 들뜸·손상의 원인이 되니 피해 주세요.\n• 큐티클 오일과 핸드크림으로 손톱 주변을 촉촉하게 관리해 주세요.\n• 3~4주 유지 기간 후에는 억지로 뜯지 마시고 샵에서 안전하게 제거·교체해 주세요.'
+    },
+    wax: {
+      title: '왁싱 (페이스·바디·브라질리언) 안전 체크 & 주의사항',
+      checks: [
+        '최근 2주 내 레이저 제모·태닝·필링·스크럽',
+        '피부과 처방 연고(레티놀·스테로이드) 사용 중',
+        '아토피·습진·모낭염·상처·정맥류 있음',
+        '임신 중 또는 생리 기간(피부 예민 상태)',
+        '특이사항 없음'
+      ],
+      notice: '• 왁싱 시 각질층과 모근이 함께 탈락되며 일시적인 붉음증, 모낭 부종, 미세 스킨탈락(각질 벗겨짐)이 발생할 수 있습니다.\n• 시술 후 48시간 동안 사우나·수영·태닝·격한 운동·오일/향료 제품 사용을 피해 주세요.\n• 인그로운 헤어(매몰모) 예방을 위해 시술 3~5일 후부터 주 1~2회 부드러운 스크럽 및 보습을 권장합니다.',
+      aftercare: '• 시술 후 48시간 동안 사우나·수영·태닝·격한 운동·향료/오일 제품 사용을 피해 주세요.\n• 붉음증이나 열감이 느껴질 때는 냉찜질과 진정 수딩젤로 부드럽게 진정해 주세요.\n• 인그로운 헤어 예방을 위해 시술 3~5일 후부터 주 1~2회 순한 스크럽과 보습을 권장합니다.'
+    }
+  },
+  en: {
+    lash: {
+      title: 'Lash Lift · Extensions — Safety Check & Precautions',
+      checks: [
+        'Current eye condition (stye, conjunctivitis, redness)',
+        'Eye or eye-area surgery/procedure within the last month',
+        'Sensitive skin or allergy around the eyes',
+        'Using a lash growth serum or conditioner',
+        'Wearing contact lenses',
+        'No special notes'
+      ],
+      notice: '• Keep your eyes closed during the treatment — opening or moving them may let the perm solution or glue get in and sting.\n• For 4–6 hours afterwards, avoid washing your face with water, saunas, and rubbing your eyes.\n• Hold and curl can vary depending on your natural lashes and growth cycle.',
+      aftercare: '• For 4–6 hours after the treatment, avoid washing with water, steam, and rubbing your eyes.\n• For 3 days, avoid saunas, swimming, jjimjilbang and sleeping face-down.\n• Applying a lash serum regularly helps the curl and hold last longer.'
+    },
+    pmu: {
+      title: 'Semi-Permanent Makeup (Brows · Eyeliner · Lips · SMP) — Safety Check & Precautions',
+      checks: [
+        'Keloid-prone skin / slow wound healing',
+        'Pregnant, breastfeeding, or hormonal changes in the last 6 months',
+        'Diabetes, hypertension, bleeding disorder, or taking aspirin',
+        'Previous semi-permanent makeup / laser removal',
+        'Skin conditions such as dermatitis, herpes, or atopic dermatitis',
+        'No special notes'
+      ],
+      notice: '• Semi-permanent makeup is not completed in one session; pigment retention varies by skin type and sebum levels, so a touch-up may be needed.\n• 100% perfect symmetry is difficult because of differences in facial bone structure and muscle.\n• For one week afterwards, avoid water, sweat, saunas, alcohol and scrubs, and do not pick off the scabs.',
+      aftercare: '• For one week after the treatment, avoid washing the treated area with water, saunas, swimming, alcohol and scrubs.\n• Do not pull off flaking or scabs by hand.\n• Apply the provided repair cream thinly with a cotton swab so the area does not dry out.'
+    },
+    esthe: {
+      title: 'Esthetics (Skincare · Peeling · Device Care) — Safety Check & Precautions',
+      checks: [
+        'Dermatology treatment (laser, peeling, Botox, etc.) within the last 2 weeks',
+        'Taking acne medication (e.g. isotretinoin) or steroids, or using steroid cream',
+        'Metal allergy, or allergy to specific cosmetic ingredients',
+        'Pregnant, or have a heart condition or metal implant in the body',
+        'Severe flushing, contact dermatitis, or atopic dermatitis',
+        'No special notes'
+      ],
+      notice: '• Temporary redness, heat, flaking or a healing reaction may appear after care and usually settles within a few days.\n• For 3–5 days afterwards, avoid high-temperature saunas, intense exercise, and irritating cosmetics such as retinol/AHA.\n• Apply sunscreen carefully when going out to prevent pigmentation.',
+      aftercare: '• For 3–5 days after care, avoid high-temperature saunas, intense exercise, and irritating cosmetics such as retinol/AHA.\n• When redness or flaking appears, focus on hydrating and soothing care.\n• Apply sunscreen carefully when going out.'
+    },
+    nail: {
+      title: 'Nails · Pedicure — Safety Check & Precautions',
+      checks: [
+        'Fungal nail infection, ingrown toenail, inflammation or wound',
+        'Gel allergy, or irritation from acetone/primer',
+        'Nails are thin, with heavy splitting or lifting',
+        'Peripheral circulatory disease such as diabetes',
+        'No special notes'
+      ],
+      notice: '• Gel nails and pedicures last differently depending on nail condition and daily habits (water contact, heat).\n• Pulling them off after the wear period damages the nail surface, so please have them removed safely at the salon.\n• Left on for more than 3–4 weeks, moisture can get under lifted edges and cause a Pseudomonas (green nail) infection.',
+      aftercare: '• Avoid habits such as opening cans or scratching with your nails — they cause lifting and damage.\n• Use cuticle oil and hand cream to keep the area around the nails moisturised.\n• After the 3–4 week wear period, do not pull them off — have them removed and replaced safely at the salon.'
+    },
+    wax: {
+      title: 'Waxing (Face · Body · Brazilian) — Safety Check & Precautions',
+      checks: [
+        'Laser hair removal, tanning, peeling or scrub within the last 2 weeks',
+        'Using prescription ointments (retinol, steroids)',
+        'Atopic dermatitis, eczema, folliculitis, wounds or varicose veins',
+        'Pregnant, or menstruating (skin is in a sensitive state)',
+        'No special notes'
+      ],
+      notice: '• Waxing removes the stratum corneum along with the hair root, which can cause temporary redness, follicle swelling and micro skin loss (flaking).\n• For 48 hours afterwards, avoid saunas, swimming, tanning, intense exercise and oil/fragrance products.\n• To prevent ingrown hairs, gentle scrubbing 1–2 times a week and moisturising are recommended from 3–5 days after the treatment.',
+      aftercare: '• For 48 hours after the treatment, avoid saunas, swimming, tanning, intense exercise and fragrance/oil products.\n• When you feel redness or heat, gently soothe the area with a cold compress and soothing gel.\n• To prevent ingrown hairs, gentle scrubs 1–2 times a week and moisturising are recommended from 3–5 days after the treatment.'
+    }
+  },
+  ja: {
+    lash: {
+      title: 'まつ毛パーマ・エクステ 安全チェック＆注意事項',
+      checks: [
+        '現在、眼の病気（ものもらい・結膜炎・充血）がある',
+        '過去1か月以内に目・目の周りの手術／施術を受けた',
+        '目の周りの皮膚が敏感、またはアレルギーがある',
+        'まつ毛育毛剤・美容液を使用中',
+        'コンタクトレンズを装用中',
+        '特に該当なし'
+      ],
+      notice: '• 施術中は目を開けたり動かしたりするとパーマ液やグルーが入ってしみることがありますので、必ず目を閉じてください。\n• 施術後4～6時間は水での洗顔・サウナ・目をこする行為を避けてください。\n• 自まつ毛の質や毛根の成長周期により、持ちやカールの感じ方には個人差があります。',
+      aftercare: '• 施術後4～6時間は水洗顔・スチーム・目をこする行為を避けてください。\n• 3日間はサウナ・プール・チムジルバン・うつ伏せ寝を避けるのがおすすめです。\n• まつ毛美容液を継続して塗ると、カールと持ちが長続きします。'
+    },
+    pmu: {
+      title: 'アートメイク（眉・アイライン・唇・SMP）安全チェック＆注意事項',
+      checks: [
+        'ケロイド体質／傷の治りが遅い体質',
+        '妊娠中・授乳中、または過去6か月以内のホルモン変化',
+        '糖尿病・高血圧・血液凝固障害・アスピリン服用',
+        '過去のアートメイク施術歴／レーザー除去歴がある',
+        '皮膚炎・ヘルペス・アトピーなどの皮膚疾患がある',
+        '特に該当なし'
+      ],
+      notice: '• アートメイクは1回で完成するものではなく、色素の定着率は肌質や皮脂量により異なるため、リタッチが必要になる場合があります。\n• 顔の骨格や筋肉の左右差により、100％完璧な左右対称は困難です。\n• 施術後1週間は水・汗・サウナ・飲酒・スクラブを避け、かさぶたを無理にはがさないでください。',
+      aftercare: '• 施術後1週間は施術部位の水洗顔・サウナ・プール・飲酒・スクラブを避けてください。\n• 角質やかさぶたができても、手で無理にはがさないでください。\n• ご案内した再生クリームを綿棒で薄く塗り、乾燥しないようにケアしてください。'
+    },
+    esthe: {
+      title: 'エステ（スキンケア・ピーリング・機器管理）安全チェック＆注意事項',
+      checks: [
+        '過去2週間以内に皮膚科の施術（レーザー・ピーリング・ボトックスなど）',
+        'ニキビ治療薬（イソトレチノインなど）またはステロイドの服用／塗布',
+        '金属アレルギー、または特定の化粧品成分へのアレルギー',
+        '妊娠中、または心疾患・体内の金属インプラントがある',
+        'ひどい赤ら顔・接触性皮膚炎・アトピー',
+        '特に該当なし'
+      ],
+      notice: '• 施術後に一時的な赤み・ほてり・角質の脱落・好転反応が出ることがありますが、通常は数日で落ち着きます。\n• 施術後3～5日は高温サウナ・激しい運動・レチノール／AHAなど刺激の強い化粧品の使用を避けてください。\n• 外出時は日焼け止めをこまめに塗り、色素沈着を防いでください。',
+      aftercare: '• 施術後3～5日は高温サウナ・激しい運動・レチノール／AHAなど刺激の強い化粧品を避けてください。\n• 赤みや角質が出たときは、水分・鎮静の保湿ケアに集中してください。\n• 外出時は日焼け止めをこまめに塗ってください。'
+    },
+    nail: {
+      title: 'ネイル・ペディキュア 安全チェック＆注意事項',
+      checks: [
+        '爪の水虫・巻き爪・炎症／傷がある',
+        'ジェルアレルギー、またはアセトン・プライマーでの刺激経験',
+        '爪が薄くなり割れ・浮きがひどい',
+        '糖尿病など末梢循環の疾患がある',
+        '特に該当なし'
+      ],
+      notice: '• ジェルネイル・ペディキュアの持ちは、爪の状態や生活習慣（水仕事・熱）により異なります。\n• 持ち期間を過ぎて無理にはがすと爪表面が傷むため、必ずサロンでの安全なオフをおすすめします。\n• 3～4週間以上放置すると浮いた隙間から湿気が入り、緑膿菌が発生することがあります。',
+      aftercare: '• 爪先で缶を開けたり引っかいたりする癖は、ジェルの浮き・破損の原因になるので避けてください。\n• キューティクルオイルとハンドクリームで爪周りをしっとりケアしてください。\n• 3～4週間の持ち期間後は無理にはがさず、サロンで安全にオフ・付け替えをしてください。'
+    },
+    wax: {
+      title: 'ワックス脱毛（フェイス・ボディ・ブラジリアン）安全チェック＆注意事項',
+      checks: [
+        '過去2週間以内にレーザー脱毛・日焼け・ピーリング・スクラブ',
+        '皮膚科処方の軟膏（レチノール・ステロイド）を使用中',
+        'アトピー・湿疹・毛嚢炎・傷・静脈瘤がある',
+        '妊娠中、または生理中（肌が敏感な状態）',
+        '特に該当なし'
+      ],
+      notice: '• ワックス脱毛では角質層も毛根と一緒にはがれるため、一時的な赤み・毛嚢の腫れ・微細な肌のはがれ（角質落ち）が起こることがあります。\n• 施術後48時間はサウナ・プール・日焼け・激しい運動・オイル／香料製品の使用を避けてください。\n• 埋没毛の予防のため、施術3～5日後から週1～2回の優しいスクラブと保湿をおすすめします。',
+      aftercare: '• 施術後48時間はサウナ・プール・日焼け・激しい運動・香料／オイル製品を避けてください。\n• 赤みやほてりを感じたら、冷罨法と鎮静ジェルでやさしく落ち着かせてください。\n• 埋没毛の予防のため、施術3～5日後から週1～2回の優しいスクラブと保湿をおすすめします。'
+    }
+  },
+  zh: {
+    lash: {
+      title: '睫毛烫·嫁接 安全检查与注意事项',
+      checks: [
+        '目前有眼部疾病（麦粒肿·结膜炎·充血）',
+        '最近1个月内做过眼部或眼周手术/施术',
+        '眼周皮肤敏感或有过敏',
+        '正在使用睫毛生长液/营养液',
+        '正在佩戴隐形眼镜',
+        '无特别事项'
+      ],
+      notice: '• 施术过程中请保持闭眼，睁眼或移动可能使烫睫毛液、胶水进入眼中引起刺痛。\n• 施术后4~6小时内请避免用水洗脸、桑拿和揉眼。\n• 根据个人睫毛质地与毛根生长周期，持久度和卷翘效果可能有所差异。',
+      aftercare: '• 施术后4~6小时内请避免用水洗脸、蒸汽和揉眼。\n• 3天内建议避免桑拿、游泳、汗蒸房和趴睡。\n• 坚持涂抹睫毛营养液，可使卷翘和持久度更长久。'
+    },
+    pmu: {
+      title: '半永久（眉毛·眼线·唇·SMP）安全检查与注意事项',
+      checks: [
+        '疤痕（蟹足肿）体质/伤口愈合缓慢体质',
+        '怀孕、哺乳中，或最近6个月内有过激素变化',
+        '糖尿病、高血压、凝血障碍或正在服用阿司匹林',
+        '过去做过半永久施术/激光去除',
+        '有皮炎、疱疹、特应性皮炎等皮肤疾病',
+        '无特别事项'
+      ],
+      notice: '• 半永久并非一次即可完成，色素上色率因肤质与油脂分泌不同而有差异，可能需要补色。\n• 受面部骨骼与肌肉左右差异影响，难以做到100%完全对称。\n• 施术后一周内请避免水、汗水、桑拿、饮酒和磨砂，不要强行剥除结痂。',
+      aftercare: '• 施术后一周内请避免施术部位水洗、桑拿、游泳、饮酒和磨砂。\n• 即使出现角质或结痂，也不要用手强行剥除。\n• 请用棉签薄涂提供的修复霜，做好保湿以防干燥。'
+    },
+    esthe: {
+      title: '皮肤管理（护理·焕肤·仪器管理）安全检查与注意事项',
+      checks: [
+        '最近2周内做过皮肤科施术（激光·焕肤·肉毒素等）',
+        '正在服用/涂抹祛痘药（异维A酸等）或类固醇',
+        '金属过敏或对特定化妆品成分过敏',
+        '怀孕中，或有心脏疾病·体内金属植入物',
+        '严重泛红·接触性皮炎·特应性皮炎',
+        '无特别事项'
+      ],
+      notice: '• 护理后可能出现暂时性泛红·发热·脱屑·好转反应，通常数日内会缓解。\n• 施术后3~5天内请避免高温桑拿、剧烈运动及视黄醇/AHA等刺激性化妆品。\n• 外出时请认真涂抹防晒，预防色素沉着。',
+      aftercare: '• 护理后3~5天内请避免高温桑拿、剧烈运动及视黄醇/AHA等刺激性化妆品。\n• 出现泛红或脱屑时，请集中进行补水与舒缓保湿护理。\n• 外出时请认真涂抹防晒。'
+    },
+    nail: {
+      title: '美甲·足甲 安全检查与注意事项',
+      checks: [
+        '手指·脚趾甲有灰指甲、嵌甲、炎症/伤口',
+        '对凝胶过敏，或有过丙酮·底胶刺激经历',
+        '指甲变薄，劈裂/起翘严重',
+        '患有糖尿病等末梢循环疾病',
+        '无特别事项'
+      ],
+      notice: '• 凝胶美甲·足甲的持久度因指甲状态与生活习惯（接触水·高温）而异。\n• 超过持久期后强行撕除会损伤甲面，务必在店内安全卸除。\n• 放置超过3~4周，起翘缝隙易进潮气，可能滋生绿脓菌。',
+      aftercare: '• 请避免用指甲开罐或刮擦的习惯，这会导致起翘·损伤。\n• 请用指缘油和护手霜保持指甲周围滋润。\n• 3~4周持久期后请勿强行撕除，建议在店内安全卸除并更换。'
+    },
+    wax: {
+      title: '蜜蜡脱毛（面部·身体·巴西式）安全检查与注意事项',
+      checks: [
+        '最近2周内做过激光脱毛·美黑·焕肤·磨砂',
+        '正在使用皮肤科处方药膏（视黄醇·类固醇）',
+        '有特应性皮炎·湿疹·毛囊炎·伤口·静脉瘤',
+        '怀孕中或月经期（皮肤敏感状态）',
+        '无特别事项'
+      ],
+      notice: '• 蜜蜡脱毛会使角质层随毛根一同脱落，可能出现暂时性泛红·毛囊肿胀·微小脱皮（角质剥离）。\n• 施术后48小时内请避免桑拿·游泳·美黑·剧烈运动及油类/香精产品。\n• 为预防毛发倒生，建议施术3~5天后每周1~2次温和磨砂并做好保湿。',
+      aftercare: '• 施术后48小时内请避免桑拿·游泳·美黑·剧烈运动及香精/油类产品。\n• 感到泛红或发热时，请用冷敷和舒缓凝胶轻柔镇静。\n• 为预防毛发倒生，建议施术3~5天后每周1~2次温和磨砂并做好保湿。'
+    }
+  }
+};
+
+function tL(l, key) {
+  const d = I18N[l] || I18N.ko;
+  if (d[key] !== undefined) return d[key];
+  if (I18N.ko[key] !== undefined) return I18N.ko[key];
+  return key;
+}
+function t(key) { return tL(lang, key); }
+
+function getCatData() {
+  const pack = CAT_TEXTS[lang] || CAT_TEXTS.ko;
+  return pack[currentCat] || CAT_TEXTS.ko[currentCat];
+}
+
+function refreshShopHeader() {
+  const nameEl = document.getElementById('setShopName');
+  const subEl = document.getElementById('setShopSub');
+  const name = nameEl ? nameEl.value.trim() : '';
+  const sub = subEl ? subEl.value.trim() : '';
+  document.getElementById('hdrShopName').textContent = name || t('hdr.defaultTitle');
+  document.getElementById('hdrShopSub').textContent = sub || t('hdr.defaultSub');
+  document.getElementById('hdrBadge').textContent = name ? name.toUpperCase() : t('hdr.badge');
+}
+
+function refreshExtraBanner() {
+  const el = document.getElementById('setShopExtra');
+  const extra = el ? el.value.trim() : '';
+  const banner = document.getElementById('shopExtraDisplay');
+  if (!banner) return;
+  if (extra) {
+    banner.textContent = t('common.shopExtraPrefix') + '\n' + extra;
+    banner.classList.remove('hidden');
+  } else {
+    banner.classList.add('hidden');
+  }
+}
+
+function applyLang(next, opts) {
+  opts = opts || {};
+  lang = I18N[next] ? next : 'ko';
+  if (opts.save !== false) {
+    try { sessionStorage.setItem('bty_consent_lang', lang); } catch (e) {}
+  }
+  const htmlLang = { ko: 'ko', en: 'en', ja: 'ja', zh: 'zh-CN' }[lang];
+  document.documentElement.setAttribute('lang', htmlLang);
+  document.title = t('doc.title');
+
+  document.querySelectorAll('[data-i18n]').forEach(function (el) {
+    const key = el.getAttribute('data-i18n');
+    const val = I18N[lang][key];
+    if (val === undefined) return;
+    if (el.getAttribute('data-i18n-html') === '1') el.innerHTML = val;
+    else el.textContent = val;
+  });
+
+  document.querySelectorAll('[data-i18n-ph]').forEach(function (el) {
+    const key = el.getAttribute('data-i18n-ph');
+    const val = I18N[lang][key];
+    if (val !== undefined) el.setAttribute('placeholder', val);
+  });
+
+  document.querySelectorAll('.lang-btn').forEach(function (b) {
+    b.classList.toggle('active', b.getAttribute('data-lang') === lang);
+  });
+
+  refreshShopHeader();
+  refreshExtraBanner();
+  renderCatSafety();
+  if (currentTab === 'vault') renderLocalVault();
+}
 
 let currentTab = 'treat';
 let currentCat = 'lash';
@@ -858,38 +1840,38 @@ function switchTab(tab) {
 function selectCat(cat) {
   currentCat = cat;
   selectedChecks.clear();
-  Object.keys(CAT_DATA).forEach(k => {
+  Object.keys(CAT_TEXTS.ko).forEach(k => {
     document.getElementById('cat_' + k).classList.toggle('selected', k === cat);
   });
   renderCatSafety();
 }
 
 function renderCatSafety() {
-  const data = CAT_DATA[currentCat];
+  const data = getCatData();
   const wrap = document.getElementById('catSafetyWrap');
+  const noneIdx = data.checks.length - 1;
   wrap.innerHTML = `
-    <div style="font-size:13px;font-weight:800;margin:6px 0 8px;">${esc(data.title)} (해당 항목 모두 선택)</div>
+    <div style="font-size:13px;font-weight:800;margin:6px 0 8px;">${esc(data.title)} ${esc(t('treat.checkAll'))}</div>
     <div class="chip-wrap" id="safetyChips">
       ${data.checks.map((c, idx) => {
-        const isNone = c.includes('특이사항 없음');
-        const sel = selectedChecks.has(c);
+        const isNone = idx === noneIdx;
+        const sel = selectedChecks.has(idx);
         return `<button type="button" class="chip ${isNone ? '' : 'warn'} ${sel ? 'selected' : ''}" onclick="toggleCheck(${idx})">${esc(c)}</button>`;
       }).join('')}
     </div>
-    <div class="clause-box" style="white-space:pre-line;"><strong>⚠️ 시술 전·후 필수 안내</strong>\n${esc(data.notice)}</div>
+    <div class="clause-box" style="white-space:pre-line;"><strong>${esc(t('treat.noticeHead'))}</strong>\n${esc(data.notice)}</div>
   `;
 }
 
 function toggleCheck(idx) {
-  const list = CAT_DATA[currentCat].checks;
-  const val = list[idx];
-  if (val.includes('특이사항 없음')) {
-    selectedChecks.clear();
-    selectedChecks.add(val);
+  const noneIdx = getCatData().checks.length - 1;
+  if (idx === noneIdx) {
+    if (selectedChecks.has(idx)) selectedChecks.delete(idx);
+    else { selectedChecks.clear(); selectedChecks.add(idx); }
   } else {
-    selectedChecks.forEach(v => { if (v.includes('특이사항 없음')) selectedChecks.delete(v); });
-    if (selectedChecks.has(val)) selectedChecks.delete(val);
-    else selectedChecks.add(val);
+    selectedChecks.delete(noneIdx);
+    if (selectedChecks.has(idx)) selectedChecks.delete(idx);
+    else selectedChecks.add(idx);
   }
   renderCatSafety();
 }
@@ -955,21 +1937,8 @@ function toggleSettings() {
 }
 
 function applyShopSettings() {
-  const name = document.getElementById('setShopName').value.trim();
-  const sub = document.getElementById('setShopSub').value.trim();
-  const extra = document.getElementById('setShopExtra').value.trim();
-
-  document.getElementById('hdrShopName').textContent = name || '뷰티샵 통합 전자동의서';
-  document.getElementById('hdrShopSub').textContent = sub || '안전한 시술과 투명한 이용 안내를 위한 표준 전자동의서';
-  document.getElementById('hdrBadge').textContent = name ? name.toUpperCase() : 'BEAUTY CONSENT';
-
-  const banner = document.getElementById('shopExtraDisplay');
-  if (extra) {
-    banner.textContent = '📌 매장 추가 안내사항\n' + extra;
-    banner.classList.remove('hidden');
-  } else {
-    banner.classList.add('hidden');
-  }
+  refreshShopHeader();
+  refreshExtraBanner();
 }
 
 function encodeUtf8B64(str) {
@@ -1151,87 +2120,91 @@ function submitForm() {
     name = document.getElementById('tName').value.trim();
     phone = document.getElementById('tPhone').value.trim();
     const extra = document.getElementById('tOwnerExtra').value.trim();
-    const catNames = { lash: '속눈썹펌 · 연장', pmu: '반영구 시술', esthe: '에스테틱', nail: '네일 · 패디', wax: '왁싱' };
-    title = '시술 전자동의서';
+    title = t('doc.treat');
+    const checkedList = Array.from(selectedChecks).sort((a, b) => a - b).map(i => getCatData().checks[i]);
     rows = [
-      ['시술 종목', catNames[currentCat]],
-      ['건강·안전 체크', selectedChecks.size ? Array.from(selectedChecks).join(', ') : '미체크'],
-      ['원장님 추가사항', extra || '-']
+      [t('sum.treat'), t('cat.' + currentCat + '.short')],
+      [t('sum.health'), checkedList.length ? checkedList.join(', ') : t('opt.notChecked')],
+      [t('sum.owner'), extra || '-']
     ];
   } else if (currentTab === 'ticket') {
     const mTitle = document.getElementById('mTitle').value.trim();
     const mPrice = document.getElementById('mPrice').value.trim();
     name = document.getElementById('mName').value.trim();
     phone = document.getElementById('mPhone').value.trim();
-    if (!mTitle || !mPrice) { showErr('권종명과 결제 금액을 입력해 주세요.'); return; }
-    title = '회원권·티켓팅 동의서';
+    if (!mTitle || !mPrice) { showErr(t('err.ticket')); return; }
+    title = t('doc.ticket');
+    const mShareEl = document.getElementById('mShare');
+    const shareTxt = (mShareEl.selectedOptions && mShareEl.selectedOptions[0]) ? mShareEl.selectedOptions[0].text : mShareEl.value;
     rows = [
-      ['권종 / 프로그램', mTitle],
-      ['결제 금액', mPrice],
-      ['회차 / 혜택', document.getElementById('mCount').value.trim() || '-'],
-      ['유효기간', document.getElementById('mExpire').value.trim() || '-'],
-      ['예약금 / 환불', document.getElementById('mDeposit').value.trim() || '-'],
-      ['취소 / 노쇼 규정', document.getElementById('mNoshow').value.trim() || '-'],
-      ['양도·공동사용', document.getElementById('mShare').value],
-      ['원장님 추가사항', document.getElementById('mOwnerExtra').value.trim() || '-']
+      [t('sum.pass'), mTitle],
+      [t('sum.amount'), mPrice],
+      [t('sum.sessions'), document.getElementById('mCount').value.trim() || '-'],
+      [t('sum.validity'), document.getElementById('mExpire').value.trim() || '-'],
+      [t('sum.deposit'), document.getElementById('mDeposit').value.trim() || '-'],
+      [t('sum.cancel'), document.getElementById('mNoshow').value.trim() || '-'],
+      [t('sum.share'), shareTxt],
+      [t('sum.owner'), document.getElementById('mOwnerExtra').value.trim() || '-']
     ];
   } else {
     const eService = document.getElementById('eService').value.trim();
     const ePrice = document.getElementById('ePrice').value.trim();
     name = document.getElementById('eName').value.trim();
     phone = document.getElementById('ePhone').value.trim();
-    if (!eService || !ePrice) { showErr('제공 시술명과 정상가를 입력해 주세요.'); return; }
-    title = '체험단·협찬 동의서';
+    if (!eService || !ePrice) { showErr(t('err.exp')); return; }
+    title = t('doc.exp');
     rows = [
-      ['제공 시술', eService],
-      ['정상가(기준금액)', ePrice],
-      ['업로드 채널', document.getElementById('eChannel').value.trim() || '-'],
-      ['업로드 기한', document.getElementById('eDeadline').value.trim() || '-'],
-      ['최소 유지기간', document.getElementById('eKeep').value.trim() || '-'],
-      ['필수 해시태그', document.getElementById('eTags').value.trim() || '-'],
-      ['원장님 추가사항', document.getElementById('eOwnerExtra').value.trim() || '-']
+      [t('sum.service'), eService],
+      [t('sum.price'), ePrice],
+      [t('sum.channel'), document.getElementById('eChannel').value.trim() || '-'],
+      [t('sum.deadline'), document.getElementById('eDeadline').value.trim() || '-'],
+      [t('sum.keep'), document.getElementById('eKeep').value.trim() || '-'],
+      [t('sum.tags'), document.getElementById('eTags').value.trim() || '-'],
+      [t('sum.owner'), document.getElementById('eOwnerExtra').value.trim() || '-']
     ];
   }
 
-  if (!name) { showErr('고객 성함을 입력해 주세요.'); return; }
-  if (phone.replace(/\D/g, '').length < 9) { showErr('연락처를 정확히 입력해 주세요.'); return; }
-  if (!agrees.privacy) { showErr('필수 개인정보 및 이용 동의에 체크해 주세요.'); return; }
-  if (!hasSigned) { showErr('하단 서명란에 자필 서명을 해 주세요.'); return; }
+  if (!name) { showErr(t('err.name')); return; }
+  if (phone.replace(/\D/g, '').length < 9) { showErr(t('err.phone')); return; }
+  if (!agrees.privacy) { showErr(t('err.privacy')); return; }
+  if (!hasSigned) { showErr(t('err.sign')); return; }
 
   const nowIso = new Date().toISOString();
-  const nowStr = new Date().toLocaleString('ko-KR');
+  const localeMap = { ko: 'ko-KR', en: 'en-US', ja: 'ja-JP', zh: 'zh-CN' };
+  const nowStr = new Date().toLocaleString(localeMap[lang] || 'ko-KR');
   const sigDataUrl = sigCanvas.toDataURL('image/png');
   lastSubmitted = {
     id: 'bty_consent_' + Date.now(),
     createdAt: nowIso,
+    lang: lang,
     shopName,
     shopExtra,
     title,
     name,
     phone,
     nowStr,
-    photoAgree: agrees.photo ? '동의함' : '미동의',
+    photoAgree: agrees.photo ? t('opt.agreed') : t('opt.notAgreed'),
     rows,
     sigDataUrl
   };
   saveToLocalVault(lastSubmitted);
 
   const sumHtml = [
-    ['매장명', shopName],
-    ['동의서 종류', title],
-    ['작성 일시', nowStr],
-    ['고객명 / 연락처', `${name} (${phone})`],
+    [t('sum.store'), shopName],
+    [t('sum.type'), title],
+    [t('sum.time'), nowStr],
+    [t('sum.client'), `${name} (${phone})`],
     ...rows,
-    ...(shopExtra ? [['매장 공통 안내', shopExtra]] : []),
-    ['사진·포트폴리오 동의', lastSubmitted.photoAgree]
+    ...(shopExtra ? [[t('sum.notice'), shopExtra]] : []),
+    [t('sum.photo'), lastSubmitted.photoAgree]
   ].map(([k, v]) => `<div class="sum-row"><span class="sum-k">${esc(k)}</span><span class="sum-v">${esc(v)}</span></div>`).join('');
 
   document.getElementById('doneSummary').innerHTML = sumHtml;
   const smsBtn = document.getElementById('smsAftercareBtn');
   if (IS_PRO_DEMO && currentTab === 'treat') {
     const digits = phone.replace(/\D/g, '');
-    const catNames = { lash: '속눈썹펌·연장', pmu: '반영구 시술', esthe: '에스테틱', nail: '네일·패디', wax: '왁싱' };
-    const smsBody = `[${shopName}] ${name}님, 오늘 ${catNames[currentCat]} 시술 감사드립니다 💛\n\n[시술 후 주의사항]\n${CAT_DATA[currentCat].aftercare}`;
+    const smsBody = t('sms.head').replace('{shop}', shopName).replace('{name}', name).replace('{cat}', t('cat.' + currentCat + '.short'))
+      + '\n\n' + t('sms.after') + '\n' + getCatData().aftercare;
     smsBtn.href = `sms:${digits}?&body=${encodeURIComponent(smsBody)}`;
     smsBtn.classList.remove('hidden');
   } else {
@@ -1244,7 +2217,7 @@ function submitForm() {
   document.getElementById('doneCard').classList.remove('hidden');
   window.scrollTo({ top: 0, behavior: 'smooth' });
   logConsentEvent(IS_PRO_DEMO ? 'submit_pro' : 'submit', shopName, title);
-  showToast('동의서가 완료되어 이 기기 보관함에 저장되었습니다!');
+  showToast(t('toast.submit'));
 }
 
 /* Local Device Vault (Auto-purge after 365 days) */
@@ -1281,7 +2254,7 @@ function clearAllLocalVault() {
   localStorage.removeItem(VAULT_KEY);
   updateVaultCount();
   renderLocalVault();
-  showToast('이 기기 보관함을 비웠습니다');
+  showToast(t('toast.vaultCleared'));
 }
 function downloadVaultPng(id) {
   const item = getLocalVault().find(x => x.id === id);
@@ -1294,7 +2267,7 @@ function renderLocalVault() {
   const list = getLocalVault().filter(x => !q || (x.name || '').toLowerCase().includes(q) || (x.phone || '').includes(q));
   const el = document.getElementById('vaultList');
   if (!list.length) {
-    el.innerHTML = '<p class="sec-desc" style="text-align:center;padding:24px 0;">이 기기에 저장된 동의서가 아직 없습니다.</p>';
+    el.innerHTML = `<p class="sec-desc" style="text-align:center;padding:24px 0;">${esc(t('vault.empty'))}</p>`;
     return;
   }
   el.innerHTML = list.map(x => `
@@ -1305,8 +2278,8 @@ function renderLocalVault() {
       </div>
       <div style="font-size:12px;color:var(--ink-muted);margin:4px 0 8px;">${esc(x.nowStr)} · ${esc(x.shopName)}</div>
       <div style="display:flex;gap:6px;flex-wrap:wrap;">
-        <button type="button" class="btn-secondary" style="padding:6px 10px;font-size:12px;" onclick="downloadVaultPng('${esc(x.id)}')">🖼️ PNG 저장</button>
-        <button type="button" class="btn-secondary" style="padding:6px 10px;font-size:12px;color:var(--danger);" onclick="deleteVaultItem('${esc(x.id)}')">삭제</button>
+        <button type="button" class="btn-secondary" style="padding:6px 10px;font-size:12px;" onclick="downloadVaultPng('${esc(x.id)}')">${esc(t('vault.savePng'))}</button>
+        <button type="button" class="btn-secondary" style="padding:6px 10px;font-size:12px;color:var(--danger);" onclick="deleteVaultItem('${esc(x.id)}')">${esc(t('vault.delete'))}</button>
       </div>
     </div>
   `).join('');
@@ -1333,16 +2306,17 @@ function resetCurrentForm() {
 function downloadReceiptPng() {
   if (!lastSubmitted) return;
   const d = lastSubmitted;
+  const dl = d.lang || lang;
   const canvas = document.createElement('canvas');
   const W = 900;
   const lines = [
-    ['매장명', d.shopName],
-    ['동의서', d.title],
-    ['작성일시', d.nowStr],
-    ['고객정보', `${d.name} (${d.phone})`],
+    [tL(dl, 'sum.store'), d.shopName],
+    [tL(dl, 'sum.type'), d.title],
+    [tL(dl, 'sum.time'), d.nowStr],
+    [tL(dl, 'sum.client'), `${d.name} (${d.phone})`],
     ...d.rows,
-    ...(d.shopExtra ? [['매장공통안내', d.shopExtra]] : []),
-    ['사진활용동의', d.photoAgree]
+    ...(d.shopExtra ? [[tL(dl, 'sum.notice'), d.shopExtra]] : []),
+    [tL(dl, 'sum.photo'), d.photoAgree]
   ];
   const H = 340 + lines.length * 46 + 220;
   canvas.width = W;
@@ -1364,12 +2338,16 @@ function downloadReceiptPng() {
   let y = 175;
   lines.forEach(([k, v]) => {
     ctx.fillStyle = '#8C887E';
-    ctx.font = 'bold 20px sans-serif';
-    ctx.fillText(k, 48, y);
+    let lf = 18;
+    ctx.font = 'bold ' + lf + 'px sans-serif';
+    while (lf > 12 && ctx.measureText(String(k)).width > 196) {
+      lf -= 2;
+      ctx.font = 'bold ' + lf + 'px sans-serif';
+    }
+    ctx.fillText(fitText(ctx, k, 196), 48, y);
     ctx.fillStyle = '#1C1B18';
     ctx.font = '20px sans-serif';
-    const txt = String(v).slice(0, 42);
-    ctx.fillText(txt, 250, y);
+    ctx.fillText(fitText(ctx, v, 596), 250, y);
     ctx.strokeStyle = '#EFECE6';
     ctx.beginPath(); ctx.moveTo(48, y + 16); ctx.lineTo(W - 48, y + 16); ctx.stroke();
     y += 46;
@@ -1377,7 +2355,7 @@ function downloadReceiptPng() {
 
   ctx.fillStyle = '#5A574F';
   ctx.font = 'bold 20px sans-serif';
-  ctx.fillText('고객 자필 서명 (법적 고지 및 이용 규정 동의 완료)', 48, y + 25);
+  ctx.fillText(tL(dl, 'png.sigLine'), 48, y + 25);
 
   const img = new Image();
   img.onload = () => {
@@ -1386,8 +2364,8 @@ function downloadReceiptPng() {
     ctx.drawImage(img, 54, y + 44, 348, 112);
 
     ctx.fillStyle = '#B08D57';
-    ctx.font = 'bold 18px sans-serif';
-    ctx.fillText('뷰티차트 BeautyChart · Created by 뷰티더영® 쩡원장 · SINCE 2019 (등록상표 제40-2592097·2592101·2592108호)', 92, H - 34);
+    ctx.font = 'bold 14px sans-serif';
+    ctx.fillText(fitText(ctx, '뷰티차트 BeautyChart · Created by 뷰티더영® 쩡원장 · SINCE 2019 (등록상표 제40-2592097·2592101·2592108호)', W - 48 - 92), 92, H - 34);
 
     const logo = new Image();
     logo.onload = () => {
@@ -1397,7 +2375,7 @@ function downloadReceiptPng() {
       a.href = canvas.toDataURL('image/png');
       a.click();
       logConsentEvent(IS_PRO_DEMO ? 'download_png_pro' : 'download_png', d.shopName, d.title);
-      showToast('동의서 이미지가 저장되었습니다!');
+      showToast(tL(dl, 'toast.png'));
     };
     logo.onerror = () => {
       const a = document.createElement('a');
@@ -1405,7 +2383,7 @@ function downloadReceiptPng() {
       a.href = canvas.toDataURL('image/png');
       a.click();
       logConsentEvent(IS_PRO_DEMO ? 'download_png_pro' : 'download_png', d.shopName, d.title);
-      showToast('동의서 이미지가 저장되었습니다!');
+      showToast(tL(dl, 'toast.png'));
     };
     logo.src = '../beauty/assets/logo-96.png';
   };
@@ -1425,8 +2403,24 @@ function esc(str) {
   }[m]));
 }
 
+/* Canvas 텍스트가 칸을 넘지 않도록 줄임표 처리 */
+function fitText(ctx2, txt, maxW) {
+  let s = String(txt == null ? '' : txt);
+  if (ctx2.measureText(s).width <= maxW) return s;
+  while (s.length > 1 && ctx2.measureText(s + '…').width > maxW) s = s.slice(0, -1);
+  return s + '…';
+}
+
 loadSettingsFromUrl();
-renderCatSafety();
+let initialLang = 'ko';
+try {
+  const q = new URLSearchParams(location.search);
+  const urlLang = q.get('lang');
+  const savedLang = sessionStorage.getItem('bty_consent_lang');
+  if (urlLang && I18N[urlLang]) initialLang = urlLang;
+  else if (savedLang && I18N[savedLang]) initialLang = savedLang;
+} catch (e) {}
+applyLang(initialLang, { save: false });
 updateVaultCount();
 setTimeout(initSigCanvas, 80);
 if (!sessionStorage.getItem('consent_visited')) {
