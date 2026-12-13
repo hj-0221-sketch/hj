@@ -429,7 +429,7 @@
         <p class="shop-sub" id="hdrShopSub">안전한 시술과 투명한 이용 안내를 위한 표준 전자동의서</p>
         <p class="app-name">뷰티차트 <em>BEAUTYCHART</em></p>
       </div>
-      <button type="button" class="btn-gear" id="gearBtn" onclick="toggleSettings()">⚙ 내 샵 설정</button>
+      <button type="button" class="btn-gear" id="gearBtn" onclick="toggleSettings()" data-i18n="gear.label">⚙ 내 샵 설정</button>
     </div>
 
     <!-- OWNER SHOP SETTINGS -->
@@ -837,6 +837,7 @@ const I18N = {
     'tab.ticket': '회원권',
     'tab.exp': '체험단',
     'tab.vault': '보관함',
+    'gear.label': '⚙ 내 샵 설정',
 
     'treat.step1': 'STEP 01 · CATEGORY',
     'treat.title': '시술 종목 선택',
@@ -1000,6 +1001,7 @@ const I18N = {
     'tab.ticket': 'Pass',
     'tab.exp': 'Reviewer',
     'tab.vault': 'Archive',
+    'gear.label': '⚙ Shop Settings',
 
     'treat.step1': 'STEP 01 · CATEGORY',
     'treat.title': 'Select Treatment',
@@ -1163,6 +1165,7 @@ const I18N = {
     'tab.ticket': '回数券',
     'tab.exp': 'モニター',
     'tab.vault': '保管庫',
+    'gear.label': '⚙ 店舗設定',
 
     'treat.step1': 'STEP 01 · カテゴリー',
     'treat.title': '施術メニューの選択',
@@ -1326,6 +1329,7 @@ const I18N = {
     'tab.ticket': '会员券',
     'tab.exp': '体验达人',
     'tab.vault': '保管箱',
+    'gear.label': '⚙ 门店设置',
 
     'treat.step1': 'STEP 01 · 分类',
     'treat.title': '选择施术项目',
@@ -2334,7 +2338,12 @@ function downloadReceiptPng() {
   let y = 175;
   lines.forEach(([k, v]) => {
     ctx.fillStyle = '#8C887E';
-    ctx.font = 'bold 18px sans-serif';
+    let lf = 18;
+    ctx.font = 'bold ' + lf + 'px sans-serif';
+    while (lf > 12 && ctx.measureText(String(k)).width > 196) {
+      lf -= 2;
+      ctx.font = 'bold ' + lf + 'px sans-serif';
+    }
     ctx.fillText(fitText(ctx, k, 196), 48, y);
     ctx.fillStyle = '#1C1B18';
     ctx.font = '20px sans-serif';
@@ -2355,8 +2364,8 @@ function downloadReceiptPng() {
     ctx.drawImage(img, 54, y + 44, 348, 112);
 
     ctx.fillStyle = '#B08D57';
-    ctx.font = 'bold 18px sans-serif';
-    ctx.fillText('뷰티차트 BeautyChart · Created by 뷰티더영® 쩡원장 · SINCE 2019 (등록상표 제40-2592097·2592101·2592108호)', 92, H - 34);
+    ctx.font = 'bold 14px sans-serif';
+    ctx.fillText(fitText(ctx, '뷰티차트 BeautyChart · Created by 뷰티더영® 쩡원장 · SINCE 2019 (등록상표 제40-2592097·2592101·2592108호)', W - 48 - 92), 92, H - 34);
 
     const logo = new Image();
     logo.onload = () => {
