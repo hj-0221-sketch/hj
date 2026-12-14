@@ -1506,6 +1506,17 @@ const CAT_TEXTS = {
     },
     pmu: {
       title: '반영구 (눈썹·아이라인·입술·SMP) 안전 체크 & 주의사항',
+      treatmentsTitle: '시술 부위 · 기법 선택 (복수 선택 가능)',
+      treatments: [
+        '눈썹 (엠보)',
+        '눈썹 (콤보)',
+        '눈썹 (수지)',
+        '눈썹 (헤어스트록)',
+        '입술',
+        '아이라인 (기본)',
+        '아이라인 (디자인)',
+        'SMP'
+      ],
       checks: [
         '켈로이드성 피부 / 상처 치유 지연 체질',
         '임신·수유 중 또는 최근 6개월 내 호르몬 변화',
@@ -1571,6 +1582,17 @@ const CAT_TEXTS = {
     },
     pmu: {
       title: 'Semi-Permanent Makeup (Brows · Eyeliner · Lips · SMP) — Safety Check & Precautions',
+      treatmentsTitle: 'Procedure Area & Technique (Multiple selection)',
+      treatments: [
+        'Brows (Embo)',
+        'Brows (Combo)',
+        'Brows (Suji / Powder)',
+        'Brows (Hair Stroke)',
+        'Lips',
+        'Eyeliner (Basic)',
+        'Eyeliner (Design)',
+        'SMP'
+      ],
       checks: [
         'Keloid-prone skin / slow wound healing',
         'Pregnant, breastfeeding, or hormonal changes in the last 6 months',
@@ -1636,6 +1658,17 @@ const CAT_TEXTS = {
     },
     pmu: {
       title: 'アートメイク（眉・アイライン・唇・SMP）安全チェック＆注意事項',
+      treatmentsTitle: '施術部位・技法を選択（複数選択可）',
+      treatments: [
+        '眉（エンボ）',
+        '眉（コンボ）',
+        '眉（スジ）',
+        '眉（ヘアストローク）',
+        'リップ',
+        'アイライン（ベーシック）',
+        'アイライン（デザイン）',
+        'SMP'
+      ],
       checks: [
         'ケロイド体質／傷の治りが遅い体質',
         '妊娠中・授乳中、または過去6か月以内のホルモン変化',
@@ -1701,6 +1734,17 @@ const CAT_TEXTS = {
     },
     pmu: {
       title: '半永久（眉毛·眼线·唇·SMP）安全检查与注意事项',
+      treatmentsTitle: '选择施术部位与技法（可多选）',
+      treatments: [
+        '眉毛（线条/雕眉）',
+        '眉毛（丝雾/综合）',
+        '眉毛（雾眉）',
+        '眉毛（野生线条）',
+        '唇部',
+        '美瞳线（基础）',
+        '美瞳线（设计）',
+        'SMP（头皮纹发）'
+      ],
       checks: [
         '疤痕（蟹足肿）体质/伤口愈合缓慢体质',
         '怀孕、哺乳中，或最近6个月内有过激素变化',
@@ -1826,6 +1870,7 @@ function applyLang(next, opts) {
 let currentTab = 'treat';
 let currentCat = 'lash';
 let selectedChecks = new Set();
+let selectedPmuSubs = new Set();
 let agrees = { privacy: false, photo: false };
 let lastSubmitted = null;
 
@@ -1845,6 +1890,7 @@ function switchTab(tab) {
 function selectCat(cat) {
   currentCat = cat;
   selectedChecks.clear();
+  selectedPmuSubs.clear();
   Object.keys(CAT_TEXTS.ko).forEach(k => {
     document.getElementById('cat_' + k).classList.toggle('selected', k === cat);
   });
@@ -1855,7 +1901,17 @@ function renderCatSafety() {
   const data = getCatData();
   const wrap = document.getElementById('catSafetyWrap');
   const noneIdx = data.checks.length - 1;
+  const subHtml = (data.treatments && data.treatments.length) ? `
+    <div style="font-size:13px;font-weight:800;margin:6px 0 8px;">${esc(data.treatmentsTitle || '')}</div>
+    <div class="chip-wrap" id="pmuTreatChips" style="margin-bottom:14px;">
+      ${data.treatments.map((item, idx) => {
+        const sel = selectedPmuSubs.has(idx);
+        return `<button type="button" class="chip ${sel ? 'selected' : ''}" onclick="togglePmuSub(${idx})">${esc(item)}</button>`;
+      }).join('')}
+    </div>
+  ` : '';
   wrap.innerHTML = `
+    ${subHtml}
     <div style="font-size:13px;font-weight:800;margin:6px 0 8px;">${esc(data.title)} ${esc(t('treat.checkAll'))}</div>
     <div class="chip-wrap" id="safetyChips">
       ${data.checks.map((c, idx) => {
@@ -1866,6 +1922,12 @@ function renderCatSafety() {
     </div>
     <div class="clause-box" style="white-space:pre-line;"><strong>${esc(t('treat.noticeHead'))}</strong>\n${esc(data.notice)}</div>
   `;
+}
+
+function togglePmuSub(idx) {
+  if (selectedPmuSubs.has(idx)) selectedPmuSubs.delete(idx);
+  else selectedPmuSubs.add(idx);
+  renderCatSafety();
 }
 
 function toggleCheck(idx) {
@@ -2127,8 +2189,14 @@ function submitForm() {
     const extra = document.getElementById('tOwnerExtra').value.trim();
     title = t('doc.treat');
     const checkedList = Array.from(selectedChecks).sort((a, b) => a - b).map(i => getCatData().checks[i]);
+    const pmuList = (currentCat === 'pmu' && selectedPmuSubs.size && getCatData().treatments)
+      ? Array.from(selectedPmuSubs).sort((a, b) => a - b).map(i => getCatData().treatments[i])
+      : [];
+    const treatLabel = pmuList.length
+      ? `${t('cat.' + currentCat + '.short')} (${pmuList.join(', ')})`
+      : t('cat.' + currentCat + '.short');
     rows = [
-      [t('sum.treat'), t('cat.' + currentCat + '.short')],
+      [t('sum.treat'), treatLabel],
       [t('sum.health'), checkedList.length ? checkedList.join(', ') : t('opt.notChecked')],
       [t('sum.owner'), extra || '-']
     ];
