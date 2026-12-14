@@ -449,7 +449,7 @@
       </div>
       <div class="field">
         <label>원장님 매장 공통 추가 사항 (모든 동의서에 표시)</label>
-        <textarea id="setShopExtra" placeholder="예: 100% 예약제로 운영되며, 예약 시간 15분 이상 지각 시 시술이 제한될 수 있습니다. 주차는 건물 내 1시간 무료입니다." oninput="applyShopSettings()"></textarea>
+        <textarea id="setShopExtra" placeholder="비워두실 경우 모든 샵 통합 기본 안내가 자동 적용됩니다. 우리 샵만의 특별한 안내(주차, 취소 규정 등)가 있을 때만 직접 적어주세요." oninput="applyShopSettings()"></textarea>
       </div>
       <div class="btn-row" style="margin-top:4px;">
         <button type="button" class="btn-gold" onclick="copyShopLink()">🔗 내 샵 전용 링크 만들기 · 복사</button>
@@ -938,6 +938,7 @@ const I18N = {
     'common.clear': '지우기',
     'common.submit': '동의서 작성 완료하기',
     'common.shopExtraPrefix': '📌 매장 추가 안내사항',
+    'common.defaultShopExtra': '원활한 맞춤 시술과 안전한 관리를 위해 예약 시간을 꼭 지켜주시기 바라며, 시술 전 주의사항 및 매장 안내를 준수해 주시기 바랍니다.',
 
     'done.title': '전자동의서 작성이 완료되었습니다',
     'done.desc': '아래 버튼으로 원장님 기기에 이미지(PNG) 또는 PDF로 바로 보관하실 수 있어요.',
@@ -1102,6 +1103,7 @@ const I18N = {
     'common.clear': 'Clear',
     'common.submit': 'Complete Consent Form',
     'common.shopExtraPrefix': '📌 Additional Shop Notice',
+    'common.defaultShopExtra': 'Please arrive on time for seamless personalized service and safe care, and kindly follow all pre-treatment precautions and salon guidance.',
 
     'done.title': 'Your e-consent form is complete',
     'done.desc': 'Use the buttons below to save it right away as an image (PNG) or PDF on the owner’s device.',
@@ -1266,6 +1268,7 @@ const I18N = {
     'common.clear': 'クリア',
     'common.submit': '同意書の記入を完了する',
     'common.shopExtraPrefix': '📌 サロンからの追加案内',
+    'common.defaultShopExtra': '円滑なオーダーメイド施術と安全なケアのため予約時間の遵守をお願い申し上げます。施術前の注意事項およびサロンのご案内にご協力ください。',
 
     'done.title': '電子同意書の記入が完了しました',
     'done.desc': '下のボタンから、院長の端末に画像（PNG）またはPDFとしてすぐに保存できます。',
@@ -1430,6 +1433,7 @@ const I18N = {
     'common.clear': '清除',
     'common.submit': '完成同意书填写',
     'common.shopExtraPrefix': '📌 门店追加须知',
+    'common.defaultShopExtra': '为保障定制施术顺畅进行与安全护理，请遵守预约时间，并积极配合施术前注意事项及门店指引。',
 
     'done.title': '电子同意书填写已完成',
     'done.desc': '可通过下方按钮立即以图片（PNG）或PDF形式保存在院长设备中。',
@@ -1776,8 +1780,9 @@ function refreshExtraBanner() {
   const extra = el ? el.value.trim() : '';
   const banner = document.getElementById('shopExtraDisplay');
   if (!banner) return;
-  if (extra) {
-    banner.textContent = t('common.shopExtraPrefix') + '\n' + extra;
+  const content = extra || t('common.defaultShopExtra');
+  if (content) {
+    banner.textContent = t('common.shopExtraPrefix') + '\n' + content;
     banner.classList.remove('hidden');
   } else {
     banner.classList.add('hidden');
@@ -2114,7 +2119,7 @@ function submitForm() {
 
   let name = '', phone = '', rows = [], title = '';
   const shopName = document.getElementById('hdrShopName').textContent;
-  const shopExtra = document.getElementById('setShopExtra').value.trim();
+  const shopExtra = document.getElementById('setShopExtra').value.trim() || t('common.defaultShopExtra');
 
   if (currentTab === 'treat') {
     name = document.getElementById('tName').value.trim();
