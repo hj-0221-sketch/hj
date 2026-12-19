@@ -1,0 +1,3845 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>뷰티더영 시술 매핑 시뮬레이터</title>
+<style>
+/*
+  Three studio things this page could be:
+  1. A pastel-yellow illuminated acrylic brow consultation board matching Beauty Chart.
+  2. A clean ivory porcelain makeup palette tray with warm gold rules.
+  3. A sunny salon window desk with brass calipers and linen swatch cards.
+  Chosen look: Pastel yellow consultation board (#FEF8E2 ground) matching 뷰티차트, crisp white cards (#FFFFFF), warm dark espresso text (#2C241B), and golden-amber active accents (#D9A300 / #FFF3B8) for high readability in bright salon lighting.
+*/
+
+:root {
+  --bg: #FEF8E2;
+  --surface: #FFFFFF;
+  --surface-2: #FCF6DC;
+  --border: #E8DCB2;
+  --border-strong: #D4B44C;
+  --gold: #C99400;
+  --gold-bright: #8A6200;
+  --gold-bg: #FFF1B8;
+  --accent-btn: #F2C94C;
+  --text: #2C241B;
+  --text-sub: #6B5E4B;
+  --radius: 14px;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+  min-height: 100%;
+  overflow-x: hidden;
+}
+
+button, input, select { font-family: inherit; }
+
+.app-shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  padding-bottom: calc(20px + var(--safe-bottom));
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--border);
+  background: rgba(254, 248, 226, 0.94);
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  backdrop-filter: blur(12px);
+}
+
+.brand-left { display: flex; align-items: center; gap: 10px; }
+
+.brand-logo {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1.5px solid var(--border-strong);
+  flex-shrink: 0;
+}
+
+.brand-wrap { display: flex; flex-direction: column; gap: 2px; }
+
+.brand-title {
+  font-family: 'Bodoni Moda', 'Pretendard', serif;
+  font-size: 13.5px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: var(--text);
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.brand-sub { font-size: 10.5px; color: var(--text-sub); white-space: nowrap; }
+
+.top-actions { display: flex; gap: 6px; align-items: center; flex-shrink: 0; }
+
+.btn-upload {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: var(--accent-btn);
+  color: #2C241B;
+  border: 1px solid #DFB12D;
+  border-radius: 999px;
+  padding: 7px 11px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  min-height: 34px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.btn-upload:active { transform: scale(0.96); }
+
+.btn-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 7px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  min-height: 34px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.btn-icon:active { transform: scale(0.96); }
+
+.mode-bar {
+  padding: 10px 16px 6px;
+  display: flex;
+  gap: 8px;
+}
+
+.mode-btn {
+  flex: 1;
+  min-height: 44px;
+  border-radius: 12px;
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  color: var(--text-sub);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.mode-btn.active {
+  background: var(--gold-bg);
+  border-color: var(--gold);
+  color: var(--text);
+  font-weight: 700;
+}
+
+.workspace {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 6px 16px 0;
+  flex: 1;
+}
+
+@media (min-width: 820px) {
+  .workspace {
+    display: grid;
+    grid-template-columns: minmax(380px, 1.05fr) minmax(360px, 0.95fr);
+    align-items: start;
+    gap: 20px;
+    padding: 14px 24px 0;
+    max-width: 1280px;
+    margin: 0 auto;
+    width: 100%;
+  }
+}
+
+.viewer-card {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 18px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 6px 18px rgba(107, 94, 75, 0.08);
+}
+
+.canvas-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  max-height: 60vh;
+  background: #F5EED2;
+  touch-action: none;
+  user-select: none;
+  overflow: hidden;
+}
+
+@media (min-width: 820px) {
+  .canvas-wrap { max-height: 74vh; }
+}
+
+#simCanvas { width: 100%; height: 100%; display: block; }
+
+.split-line {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: rgba(255, 241, 184, 0.95);
+  pointer-events: none;
+  z-index: 5;
+  box-shadow: 0 0 8px rgba(0,0,0,0.45);
+}
+
+.split-handle {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  border: 2px solid var(--gold);
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 700;
+  z-index: 6;
+  cursor: ew-resize;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.22);
+}
+
+.badge-overlay {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  right: 10px;
+  display: flex;
+  justify-content: space-between;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.pill-tag {
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid rgba(201, 148, 0, 0.35);
+  color: var(--text);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 9px;
+  border-radius: 999px;
+  backdrop-filter: blur(6px);
+}
+
+.pill-tag.gold {
+  background: rgba(255, 241, 184, 0.94);
+  border-color: var(--gold);
+  color: var(--text);
+}
+
+/* Side Profile Floating Preview for Lash Mode */
+.lash-side-box {
+  position: absolute;
+  left: 10px;
+  bottom: 12px;
+  width: 124px;
+  background: rgba(255, 253, 245, 0.92);
+  border: 1.5px solid var(--gold);
+  border-radius: 12px;
+  padding: 6px 8px;
+  z-index: 4;
+  pointer-events: none;
+  backdrop-filter: blur(8px);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+}
+
+.lash-side-title {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 2px;
+  display: flex;
+  justify-content: space-between;
+}
+
+.lash-side-title span:last-child {
+  color: var(--gold-bright);
+}
+
+.viewer-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 10px 12px 6px;
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+  flex-wrap: wrap;
+}
+
+.tool-group { display: flex; gap: 6px; flex-wrap: wrap; }
+
+.tool-chip {
+  min-height: 34px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text-sub);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tool-chip.on {
+  border-color: var(--gold);
+  background: var(--gold-bg);
+  color: var(--text);
+  font-weight: 700;
+}
+
+.tool-chip:active { transform: scale(0.96); }
+
+.side-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 12px 8px;
+  background: var(--surface);
+}
+
+.side-seg {
+  display: flex;
+  flex: 1;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 3px;
+  gap: 3px;
+}
+
+.side-btn {
+  flex: 1;
+  min-height: 34px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-sub);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.side-btn.active {
+  background: var(--accent-btn);
+  color: #2C241B;
+  font-weight: 700;
+}
+
+/* 3-Split Lash Photo Upload Grid */
+.lash-photo-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.lash-slot {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  background: #FFFCF0;
+  border: 1.5px dashed #DFC87A;
+  border-radius: 11px;
+  padding: 6px;
+  min-height: 92px;
+  cursor: pointer;
+  overflow: hidden;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.lash-slot.active {
+  border-style: solid;
+  border-color: var(--accent-deep);
+  background: #FFF6CE;
+  box-shadow: 0 2px 8px rgba(183, 134, 0, 0.16);
+}
+
+.lash-slot img {
+  width: 100%;
+  height: 62px;
+  object-fit: cover;
+  border-radius: 7px;
+  display: block;
+}
+
+.lash-slot-ph {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 62px;
+  font-size: 20px;
+  color: #B49428;
+}
+
+.lash-slot-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  gap: 4px;
+}
+
+.lash-slot-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.lash-slot-btn {
+  font-size: 10px;
+  font-weight: 700;
+  color: #7A5600;
+  background: #FFF1B8;
+  border: 1px solid #DFC15B;
+  border-radius: 6px;
+  padding: 2px 5px;
+  white-space: nowrap;
+}
+
+.lash-slot-btn:active { transform: scale(0.95); }
+
+/* Eraser / Stray Hair Retouch Bar */
+.eraser-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px;
+  background: #FFF9E0;
+  border-top: 1px solid #EBD78C;
+  border-bottom: 1px solid #EBD78C;
+  flex-wrap: nowrap;
+}
+
+.eraser-label {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #7A5600;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.eraser-bar input[type="range"] {
+  flex: 1;
+  min-width: 60px;
+}
+
+.eraser-val {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text);
+  min-width: 24px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+
+.eraser-mini-btn {
+  min-height: 28px;
+  padding: 3px 8px;
+  border-radius: 7px;
+  border: 1px solid var(--border-strong);
+  background: #FFFFFF;
+  color: var(--text);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.eraser-mini-btn:active { transform: scale(0.95); }
+
+.guide-bar {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 10px;
+  margin-top: 6px;
+  background: #FFFDF4;
+  border: 1px solid #EAD89C;
+  border-radius: 10px;
+}
+
+.guide-bar input[type="range"] {
+  flex: 1;
+  min-width: 60px;
+  accent-color: var(--accent-deep);
+}
+
+.guide-colors {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.guide-dot {
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(44, 36, 27, 0.25);
+  cursor: pointer;
+  padding: 0;
+  transition: transform 0.12s, box-shadow 0.12s;
+}
+
+.guide-dot.active {
+  border: 2px solid #2C241B;
+  transform: scale(1.12);
+  box-shadow: 0 0 0 2px #FFF4B8;
+}
+
+.brush-cursor {
+  position: absolute;
+  border: 2px dashed rgba(255, 224, 110, 0.95);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 8;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 0 4px rgba(0,0,0,0.45);
+}
+
+.hint-strip {
+  font-size: 11px;
+  color: var(--text-sub);
+  padding: 0 12px 10px;
+  line-height: 1.45;
+}
+
+.controls-col {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.panel-card {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 16px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-shadow: 0 4px 12px rgba(107, 94, 75, 0.05);
+}
+
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.panel-title { font-size: 14px; font-weight: 700; color: var(--text); }
+.panel-note { font-size: 12px; color: var(--gold-bright); font-weight: 700; }
+
+.chip-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.chip-grid.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.chip-grid.cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.chip-grid.cols-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+
+.opt-btn {
+  min-height: 44px;
+  padding: 8px 6px;
+  border-radius: 11px;
+  border: 1.5px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  text-align: center;
+  transition: all 0.14s ease;
+}
+
+.opt-btn small {
+  font-size: 10.5px;
+  font-weight: 400;
+  color: var(--text-sub);
+  line-height: 1.2;
+}
+
+.opt-btn.selected {
+  border-color: var(--gold);
+  background: var(--gold-bg);
+  color: var(--text);
+  font-weight: 700;
+}
+
+.opt-btn.selected small { color: var(--gold-bright); font-weight: 500; }
+.opt-btn:active { transform: scale(0.97); }
+
+.swatch-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.swatch-btn {
+  min-height: 44px;
+  border-radius: 11px;
+  border: 1.5px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  padding: 6px;
+}
+
+.swatch-btn.selected {
+  border-color: var(--gold);
+  background: var(--gold-bg);
+  color: var(--text);
+  font-weight: 700;
+}
+
+.swatch-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1px solid rgba(0,0,0,0.2);
+  flex-shrink: 0;
+}
+
+.rec-box {
+  background: #FFF9E0;
+  border: 1px solid #EBD78C;
+  border-radius: 12px;
+  padding: 11px 12px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--text);
+}
+
+.rec-box strong { color: #7A5600; }
+
+.slider-list { display: flex; flex-direction: column; gap: 10px; }
+
+.slider-row {
+  display: grid;
+  grid-template-columns: 78px 1fr 44px;
+  align-items: center;
+  gap: 10px;
+}
+
+.slider-label { font-size: 12px; color: var(--text-sub); font-weight: 600; }
+.slider-val {
+  font-size: 12px;
+  color: var(--gold-bright);
+  font-weight: 700;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background: #E8DCB2;
+  outline: none;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--accent-btn);
+  border: 2px solid #8A6200;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.18);
+}
+
+.action-footer { display: flex; gap: 10px; }
+
+.btn-primary {
+  flex: 1;
+  min-height: 48px;
+  border-radius: 14px;
+  border: 1.5px solid #D4A11A;
+  background: linear-gradient(135deg, #F9DC6D 0%, #EAC13A 100%);
+  color: #2C241B;
+  font-size: 14.5px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-shadow: 0 4px 10px rgba(201, 148, 0, 0.22);
+}
+
+.btn-primary:active { transform: scale(0.98); }
+
+.legal-footer {
+  margin: 18px 16px 8px;
+  padding: 16px 14px;
+  border-top: 1.5px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+}
+
+.legal-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.legal-brand img {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1px solid var(--border-strong);
+}
+
+.legal-tm { font-size: 11px; color: var(--gold-bright); font-weight: 700; }
+
+.legal-desc {
+  font-size: 10.5px;
+  color: var(--text-sub);
+  line-height: 1.5;
+  max-width: 560px;
+}
+
+.hidden { display: none !important; }
+/* ============================================================
+   뷰티더영 시술 매핑 시뮬레이터 · 유료 판매 + 구매자 고유 PIN 잠금 게이트
+   (아래쪽 <script id="btyGateScript"> 와 한 쌍입니다. 클래스는 모두 bty- 접두사 사용)
+   ============================================================ */
+html.bty-locked, html.bty-locked body { height: 100%; overflow: hidden; }
+html:not(.bty-unlocked) .app-shell { visibility: hidden; }
+html.bty-unlocked .bty-gate { display: none !important; }
+
+.bty-gate {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  background:
+    radial-gradient(1100px 420px at 50% -8%, #FFF3B8 0%, rgba(255, 243, 184, 0) 62%),
+    linear-gradient(180deg, #FEF8E2 0%, #FDF4D2 100%);
+  color: var(--text);
+  font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+  padding: calc(16px + env(safe-area-inset-top, 0px)) 14px calc(26px + var(--safe-bottom));
+}
+
+.bty-gate-inner {
+  width: 100%;
+  max-width: 600px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.bty-card {
+  background: #FFFFFF;
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  box-shadow: 0 24px 48px -28px rgba(120, 88, 0, 0.38), 0 1px 0 rgba(255, 255, 255, 0.9) inset;
+  padding: 22px 18px 20px;
+}
+
+/* ── 히어로 ── */
+.bty-hero { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 9px; }
+.bty-hero-logo {
+  width: 68px; height: 68px; border-radius: 50%; object-fit: cover;
+  border: 2px solid #F2D571;
+  box-shadow: 0 12px 22px -12px rgba(201, 148, 0, 0.6);
+  background: #FFE87A;
+}
+.bty-hero-eyebrow {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 10.5px; font-weight: 800; letter-spacing: 0.12em;
+  color: #8A6200; background: #FFF4C6; border: 1px solid #F0DC98;
+  border-radius: 999px; padding: 5px 11px; line-height: 1;
+}
+.bty-hero-title {
+  margin: 2px 0 0;
+  font-size: 23px; line-height: 1.28; font-weight: 800; letter-spacing: -0.02em;
+  color: var(--text); word-break: keep-all;
+}
+.bty-hero-sub {
+  margin: 0; max-width: 420px;
+  font-size: 13px; line-height: 1.62; color: var(--text-sub); word-break: keep-all;
+}
+
+/* ── 핵심 기능 ── */
+.bty-features {
+  list-style: none; margin: 16px 0 0; padding: 0;
+  display: grid; grid-template-columns: 1fr; gap: 7px;
+  text-align: left; width: 100%;
+}
+@media (min-width: 560px) { .bty-features { grid-template-columns: 1fr 1fr; gap: 8px 10px; } }
+.bty-features li {
+  display: flex; align-items: center; gap: 9px;
+  padding: 8px 10px; border-radius: 13px;
+  background: #FFFCF0; border: 1px solid #F1E6BE;
+  font-size: 13px; font-weight: 600; line-height: 1.42; color: var(--text);
+  word-break: keep-all;
+}
+.bty-feat-ico {
+  flex: 0 0 auto; width: 28px; height: 28px; border-radius: 9px;
+  background: #FFF1B8; display: inline-flex; align-items: center; justify-content: center;
+  font-size: 14px; line-height: 1; white-space: nowrap; letter-spacing: -0.08em;
+}
+
+/* ── 가격 박스 ── */
+.bty-price {
+  margin-top: 14px; padding: 14px 13px 12px;
+  border-radius: 18px; border: 1.5px solid #F0D06A;
+  background: linear-gradient(180deg, #FFF9DD 0%, #FFF2B9 100%);
+  text-align: center;
+}
+.bty-price-tag {
+  display: inline-flex; align-items: center; gap: 4px;
+  background: #2C241B; color: #FFE27A;
+  font-size: 10.5px; font-weight: 800; letter-spacing: 0.08em;
+  padding: 5px 10px; border-radius: 999px; line-height: 1;
+}
+.bty-price-row {
+  display: flex; align-items: baseline; justify-content: center; flex-wrap: wrap;
+  gap: 4px 8px; margin-top: 9px;
+}
+.bty-price-old {
+  font-size: 14px; font-weight: 600; color: #8A7C66;
+  text-decoration: line-through; text-decoration-thickness: 1.5px;
+  text-decoration-color: #B9A98A;
+}
+.bty-price-arrow { color: #B08A20; font-size: 13px; font-weight: 700; }
+.bty-price-new {
+  font-size: 25px; font-weight: 900; letter-spacing: -0.02em; color: var(--text); line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+.bty-price-note {
+  display: inline-flex; align-items: center; gap: 4px;
+  margin-top: 8px; padding: 4px 10px;
+  background: #FFFFFF; border: 1px solid #E9D27C; border-radius: 999px;
+  font-size: 11.5px; font-weight: 700; color: #6B5E4B; line-height: 1.2;
+}
+.bty-clause {
+  margin: 10px 0 0; padding-top: 9px; border-top: 1px dashed #E2C45A;
+  font-size: 11px; line-height: 1.58; color: #6B5E4B; text-align: left; word-break: keep-all;
+}
+
+/* ── 계좌이체 ── */
+.bty-sec-title {
+  display: flex; align-items: center; gap: 6px;
+  margin: 0 0 8px; font-size: 13px; font-weight: 800; color: var(--text); letter-spacing: -0.01em;
+}
+.bty-bank { margin-top: 16px; }
+.bty-bank-box {
+  border: 1px solid var(--border); background: #FFFCF0;
+  border-radius: 16px; padding: 12px;
+}
+.bty-bank-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.bty-bank-main { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.bty-bank-name { font-size: 11.5px; font-weight: 800; color: #8A6200; letter-spacing: 0.02em; }
+.bty-bank-acc {
+  font-size: 17.5px; font-weight: 800; letter-spacing: 0.01em; color: var(--text);
+  font-variant-numeric: tabular-nums; line-height: 1.3; white-space: nowrap;
+}
+.bty-bank-holder { font-size: 12px; font-weight: 600; color: var(--text-sub); }
+.bty-copy-btn {
+  flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+  border: 1px solid #DFB12D; background: #FFF1B8; color: var(--text);
+  border-radius: 999px; padding: 8px 12px; min-height: 38px;
+  font-size: 12px; font-weight: 800; cursor: pointer; white-space: nowrap;
+  transition: background 0.15s ease, color 0.15s ease, transform 0.1s ease;
+}
+.bty-copy-btn:active { transform: scale(0.96); }
+.bty-copy-btn.is-copied { background: #2C241B; color: #FFE27A; border-color: #2C241B; }
+.bty-bank-desc {
+  margin: 10px 0 0; font-size: 12.5px; line-height: 1.62; color: var(--text-sub); word-break: keep-all;
+}
+.bty-cta {
+  margin-top: 12px; display: flex; align-items: center; justify-content: center; gap: 6px;
+  width: 100%; min-height: 50px; padding: 10px 14px;
+  border-radius: 16px; border: 1px solid #DFB12D;
+  background: linear-gradient(180deg, #FFDD6A 0%, #F2C94C 100%);
+  color: var(--text); font-size: 14.5px; font-weight: 800; text-decoration: none; letter-spacing: -0.01em;
+  box-shadow: 0 10px 20px -13px rgba(201, 148, 0, 0.9);
+  transition: transform 0.1s ease, filter 0.15s ease;
+  text-align: center;
+}
+.bty-cta:active { transform: scale(0.98); filter: brightness(0.98); }
+
+/* ── PIN 잠금 카드 ── */
+.bty-pin-card { padding: 20px 18px 18px; }
+.bty-pin-head { display: flex; gap: 10px; align-items: center; }
+.bty-pin-ico {
+  width: 42px; height: 42px; border-radius: 14px; flex: 0 0 auto;
+  background: #FFF1B8; border: 1px solid #F0DC98;
+  display: flex; align-items: center; justify-content: center; font-size: 20px; line-height: 1;
+}
+.bty-pin-title { margin: 0; font-size: 15px; font-weight: 800; color: var(--text); letter-spacing: -0.01em; }
+.bty-pin-sub { margin: 3px 0 0; font-size: 12px; line-height: 1.5; color: var(--text-sub); word-break: keep-all; }
+.bty-policy {
+  margin-top: 12px; display: flex; align-items: flex-start; gap: 7px;
+  padding: 9px 11px; border-radius: 12px;
+  background: #FFF9E0; border: 1px solid #F0DC98;
+  font-size: 11.5px; font-weight: 700; line-height: 1.5; color: #7A5A00; word-break: keep-all;
+}
+.bty-policy b { font-weight: 800; }
+.bty-pin-form { display: flex; gap: 8px; margin-top: 12px; }
+.bty-pin-input {
+  flex: 1 1 auto; min-width: 0; height: 52px; padding: 0 8px;
+  border-radius: 14px; border: 1.5px solid var(--border); background: #FFFCF0;
+  text-align: center; font-size: 22px; font-weight: 800; letter-spacing: 0.32em; text-indent: 0.32em;
+  color: var(--text); outline: none; font-variant-numeric: tabular-nums;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+}
+.bty-pin-input::placeholder { color: #D9CB9A; letter-spacing: 0.28em; text-indent: 0.28em; font-size: 20px; }
+.bty-pin-input:focus { border-color: #D9A300; background: #FFFFFF; box-shadow: 0 0 0 4px rgba(242, 201, 76, 0.3); }
+.bty-pin-input.is-error { border-color: #D9534F; background: #FFF7F6; box-shadow: 0 0 0 4px rgba(217, 83, 79, 0.14); }
+.bty-pin-input.is-shake { animation: btyShake 0.42s both; }
+@keyframes btyShake {
+  10%, 90% { transform: translateX(-1px); }
+  20%, 80% { transform: translateX(2px); }
+  30%, 50%, 70% { transform: translateX(-4px); }
+  40%, 60% { transform: translateX(4px); }
+}
+.bty-pin-btn {
+  flex: 0 0 auto; height: 52px; padding: 0 18px;
+  border-radius: 14px; border: 1px solid #2C241B; background: #2C241B; color: #FFE27A;
+  font-size: 14px; font-weight: 800; cursor: pointer; white-space: nowrap;
+  transition: transform 0.1s ease, opacity 0.15s ease;
+}
+.bty-pin-btn:active { transform: scale(0.97); }
+.bty-pin-btn:disabled { opacity: 0.55; cursor: default; }
+.bty-pin-msg {
+  min-height: 18px; margin-top: 8px; font-size: 12px; font-weight: 700; line-height: 1.5;
+  color: #C0392B; text-align: center; word-break: keep-all;
+}
+.bty-pin-msg.is-ok { color: #2E7D32; }
+.bty-pin-msg.is-info { color: #8A6200; }
+.bty-pin-help { margin: 6px 0 0; font-size: 11px; line-height: 1.55; color: #8B7D66; text-align: center; word-break: keep-all; }
+
+/* ── 법적 고지 ── */
+.bty-legal {
+  text-align: center; font-size: 10.5px; line-height: 1.65; color: var(--text-sub);
+  padding: 2px 8px 0; word-break: keep-all;
+}
+.bty-sr {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+
+/* ── [유료 빌드 보정] 430px 이하 좁은 폰 화면에서 상단 바 우측 '손님 사진' 버튼이 잘리던 문제를 컴팩트 조정으로 해결 ──
+   (원본 miniapps/beauty-simulator/index.html 은 그대로 두고, 유료 배포본에서만 ≤430px에 적용) */
+@media (max-width: 430px) {
+  .topbar { padding: 9px 12px; gap: 6px; }
+  .brand-left { gap: 8px; min-width: 0; flex: 1 1 auto; }
+  .brand-wrap { min-width: 0; overflow: hidden; }
+  .brand-logo { width: 32px; height: 32px; }
+  .brand-title { font-size: 11.5px; letter-spacing: 0.015em; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+  .brand-sub { font-size: 9.5px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+  .top-actions { gap: 5px; }
+  .btn-icon { padding: 6px 8px; font-size: 11.5px; min-height: 32px; }
+  .btn-upload { padding: 6px 9px; font-size: 11.5px; gap: 4px; min-height: 32px; }
+}
+/* ============================================================
+   고객 정보 입력 바 (고객 이름 · 전화번호) — 유료 빌드 추가 기능
+   ============================================================ */
+.customer-card {
+  grid-column: 1 / -1;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 16px;
+  padding: 9px 12px 11px;
+  box-shadow: 0 4px 12px rgba(107, 94, 75, 0.06);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.customer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+.customer-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--text);
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+.customer-clear {
+  flex: 0 0 auto;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text-sub);
+  border-radius: 999px;
+  padding: 4px 10px;
+  min-height: 28px;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s ease, color 0.15s ease, transform 0.1s ease, opacity 0.15s ease;
+}
+.customer-clear:active { transform: scale(0.96); }
+.customer-clear:disabled { opacity: 0.42; cursor: default; }
+.customer-fields {
+  display: flex;
+  gap: 8px;
+  min-width: 0;
+}
+.customer-field {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.customer-field-name { flex: 0 0 34%; }
+.customer-field-phone { flex: 1 1 auto; }
+.customer-label {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--text-sub);
+  line-height: 1.1;
+  padding-left: 2px;
+  white-space: nowrap;
+}
+.customer-input {
+  width: 100%;
+  min-width: 0;
+  height: 40px;
+  padding: 0 10px;
+  border-radius: 10px;
+  border: 1.5px solid var(--border);
+  background: #FFFCF0;
+  color: var(--text);
+  font-size: 16px; /* iPhone Safari 자동 확대 방지 */
+  font-weight: 600;
+  line-height: 1.2;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+}
+.customer-input::placeholder { color: #B9A98A; font-weight: 500; }
+.customer-input:focus {
+  border-color: #D9A300;
+  background: #FFFFFF;
+  box-shadow: 0 0 0 3px rgba(242, 201, 76, 0.28);
+}
+
+/* 캔버스 위 고객 이름·전화번호 칩 (입력된 경우에만 표시) */
+.customer-chip {
+  position: absolute;
+  right: 10px;
+  bottom: 12px;
+  z-index: 4;
+  pointer-events: none;
+  max-width: calc(100% - 150px);
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(201, 148, 0, 0.35);
+  border-radius: 999px;
+  padding: 4px 10px;
+  backdrop-filter: blur(6px);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 340px) {
+  .customer-fields { flex-wrap: wrap; }
+  .customer-field-name { flex: 1 1 100%; }
+}
+</style>
+<script>
+/* 첫 페인트 전에 잠금 상태를 적용한다.
+   - 구매 PIN 인증 기록(localStorage: bty_sim_pin_unlocked)이 '1'일 때만 앱(.app-shell)이 보이고,
+   - 아니면 게이트(bty-gate)가 화면을 덮는다. (실제 PIN 재검증은 하단 btyGateScript에서 수행) */
+(function () {
+  var root = document.documentElement;
+  var unlocked = false;
+  try { unlocked = localStorage.getItem('bty_sim_pin_unlocked') === '1'; } catch (e) {}
+  root.classList.add(unlocked ? 'bty-unlocked' : 'bty-locked');
+})();
+</script>
+</head>
+<body>
+<!-- ══════════════════════════════════════════════════════════════════════════════
+     구매·PIN 잠금 게이트 (하단 <script id="btyGateScript"> 와 한 쌍)
+     · 가격·계좌·카톡 채널·법적 고지 등 판매 문구는 이 블록만 수정하면 됩니다.
+     · 구매자별 고유 PIN 레코드/검증 로직은 하단 btyGateScript 안에 있습니다.
+     ══════════════════════════════════════════════════════════════════════════════ -->
+<div class="bty-gate" id="btyGate" role="dialog" aria-modal="true" aria-labelledby="btyGateTitle">
+  <div class="bty-gate-inner">
+
+    <!-- ① 판매 안내 카드 -->
+    <section class="bty-card" aria-labelledby="btyGateTitle">
+      <div class="bty-hero">
+        <img class="bty-hero-logo" src="logo.png" alt="뷰티더영 로고">
+        <span class="bty-hero-eyebrow">BEAUTY THE YOUNG · 상담 전용 웹앱</span>
+        <h1 class="bty-hero-title" id="btyGateTitle">뷰티더영 시술 매핑 시뮬레이터</h1>
+        <p class="bty-hero-sub">상담할 때 눈썹 디자인·기법(엠보·수지·콤보·헤어스트록)과 속눈썹 컬을 손님 사진 위에 바로 보여 주는 실전 상담 웹앱</p>
+      </div>
+
+      <ul class="bty-features" aria-label="핵심 기능">
+        <li><span class="bty-feat-ico" aria-hidden="true">👩/👨</span> <span>남녀 눈썹 디자인 10종 + 얼굴형 추천</span></li>
+        <li><span class="bty-feat-ico" aria-hidden="true">✨</span> <span>엠보·헤어스트록 순수 결 / 수지 음영 / 콤보 비교</span></li>
+        <li><span class="bty-feat-ico" aria-hidden="true">🧹</span> <span>자동 잔모 정리 ON/OFF &amp; 실제 피부톤 잔모 지우개</span></li>
+        <li><span class="bty-feat-ico" aria-hidden="true">📏</span> <span>색상·진하기 조절 대칭 라인 + 좌우 비대칭 보정</span></li>
+        <li><span class="bty-feat-ico" aria-hidden="true">👁</span> <span>속눈썹펌·연장 정면/좌/우 3분할 사진 예측</span></li>
+        <li><span class="bty-feat-ico" aria-hidden="true">💾</span> <span>뷰티더영 워터마크 결과 이미지 저장</span></li>
+      </ul>
+
+      <!-- 가격 박스 -->
+      <div class="bty-price">
+        <span class="bty-price-tag">🔥 오픈 특가 진행 중</span>
+        <div class="bty-price-row">
+          <span class="bty-price-old">정가 49,000원</span>
+          <span class="bty-price-arrow" aria-hidden="true">→</span>
+          <span class="bty-price-new">오픈특가 19,000원</span>
+        </div>
+        <div class="bty-price-note">💳 1회 결제 · 별도 월 이용료 없음</div>
+        <p class="bty-clause">현재 오픈 특가 구매 시 별도 월 이용료 없이 1회 결제로 이용 가능합니다. (단, 외부 서버 정책 변경 등 불가피한 운영 변동 시 최소 30일 전 사전 안내)</p>
+      </div>
+
+      <!-- 계좌이체 박스 -->
+      <div class="bty-bank">
+        <div class="bty-sec-title"><span aria-hidden="true">💛</span> 계좌이체로 구매하기</div>
+        <div class="bty-bank-box">
+          <div class="bty-bank-row">
+            <div class="bty-bank-main">
+              <span class="bty-bank-name">카카오뱅크</span>
+              <span class="bty-bank-acc">3333-34-8970179</span>
+              <span class="bty-bank-holder">(예금주: 김현정)</span>
+            </div>
+            <button type="button" class="bty-copy-btn" id="gateCopyBtn" data-copy="카카오뱅크 3333-34-8970179 (예금주: 김현정)" aria-label="계좌번호 복사">📋 복사</button>
+          </div>
+          <p class="bty-bank-desc">입금 후 카톡 채널 '쩡원장 자료실'로 입금자명/상호 보내주시면 고유 4자리 접속 PIN을 바로 발급해 드립니다.</p>
+          <a class="bty-cta" href="https://pf.kakao.com/_rKyxfn" target="_blank" rel="noopener noreferrer">💬 쩡원장 자료실로 입금 확인·PIN 받기</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ② PIN 잠금 카드 -->
+    <section class="bty-card bty-pin-card" aria-labelledby="btyPinTitle">
+      <div class="bty-pin-head">
+        <div class="bty-pin-ico" aria-hidden="true">🔐</div>
+        <div>
+          <h2 class="bty-pin-title" id="btyPinTitle">구매자 고유 PIN으로 접속하기</h2>
+          <p class="bty-pin-sub">입금 확인 후 카톡으로 발급받은 고유 PIN을 입력하면 바로 시작됩니다.</p>
+        </div>
+      </div>
+
+      <div class="bty-policy">
+        <span aria-hidden="true">🛡️</span>
+        <span>1인 1샵 전용 · 최대 2대(본인 폰·태블릿)까지 등록 가능 (타인 공유 시 PIN 자동 정지)</span>
+      </div>
+
+      <p class="bty-pin-msg is-info hidden" id="gateNotice" role="status" aria-live="polite"></p>
+
+      <form class="bty-pin-form" id="gatePinForm" novalidate autocomplete="off">
+        <input class="bty-pin-input" id="gatePinInput" name="bty-pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="••••" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="발급받은 고유 PIN 입력" aria-describedby="gatePinMsg">
+        <button type="submit" class="bty-pin-btn" id="gatePinBtn">접속하기</button>
+      </form>
+      <div class="bty-pin-msg" id="gatePinMsg" role="status" aria-live="polite"></div>
+
+      <p class="bty-pin-help">PIN을 아직 못 받으셨다면 카톡 채널 '쩡원장 자료실'로 문의해 주세요.</p>
+    </section>
+
+    <!-- ③ 법적·상표 고지 -->
+    <div class="bty-legal">© 뷰티더영® 위례본점 · 상표등록 제40-2592097호 · 제40-2592101호 · 제40-2592108호 (무단 복제·도용 시 민·형사 책임)</div>
+
+  </div>
+</div>
+
+<div class="app-shell">
+  <header class="topbar">
+    <div class="brand-left">
+      <img src="logo.png" alt="뷰티더영 로고" class="brand-logo">
+      <div class="brand-wrap">
+        <div class="brand-title">BEAUTY THE YOUNG</div>
+        <div class="brand-sub">시술 전 브로우 매핑 · 속눈썹 결과 미리보기</div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button type="button" class="btn-icon" id="btnDemoReset">샘플</button>
+      <label class="btn-upload" for="photoInput">
+        <span>📷</span>
+        <span>손님 사진</span>
+      </label>
+      <input type="file" id="photoInput" accept="image/*" class="hidden">
+    </div>
+  </header>
+
+  <div class="mode-bar">
+    <button type="button" class="mode-btn active" data-mode="brow">✨ 반영구 브로우 매핑</button>
+    <button type="button" class="mode-btn" data-mode="lash">👁️ 속눈썹펌 · 연장 예상</button>
+  </div>
+
+  <main class="workspace">
+    <!-- 고객 정보 (고객 이름 · 전화번호) -->
+    <section class="customer-card" id="customerCard" aria-label="고객 정보">
+      <div class="customer-head">
+        <span class="customer-title"><span aria-hidden="true">👤</span> 고객 정보</span>
+        <button type="button" class="customer-clear" id="btnCustomerClear" aria-label="고객 이름·전화번호 지우기">지우기</button>
+      </div>
+      <div class="customer-fields">
+        <div class="customer-field customer-field-name">
+          <label class="customer-label" for="customerName">고객 이름</label>
+          <input type="text" id="customerName" class="customer-input" placeholder="예: 김지민" maxlength="24" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="next">
+        </div>
+        <div class="customer-field customer-field-phone">
+          <label class="customer-label" for="customerPhone">전화번호</label>
+          <input type="tel" id="customerPhone" class="customer-input" inputmode="numeric" placeholder="예: 010-1234-5678" maxlength="13" autocomplete="off" enterkeyhint="done">
+        </div>
+      </div>
+    </section>
+    <!-- Left / Top: Interactive Face Canvas -->
+    <section class="viewer-card">
+      <div class="canvas-wrap" id="canvasWrap">
+        <canvas id="simCanvas"></canvas>
+        <div class="customer-chip hidden" id="canvasCustomerChip" aria-hidden="true"></div>
+        <div class="badge-overlay">
+          <span class="pill-tag" id="badgeBefore">BEFORE 원본</span>
+          <span class="pill-tag gold" id="badgeAfter">AFTER 예상</span>
+        </div>
+
+        <!-- Side Profile Mini Box (visible in Lash mode) -->
+        <div class="lash-side-box hidden" id="lashSideBox">
+          <div class="lash-side-title">
+            <span>측면 컬 예상</span>
+            <span id="lashSideBadge">C컬</span>
+          </div>
+          <canvas id="sideMiniCanvas" width="216" height="120" style="width:108px;height:60px;display:block;"></canvas>
+        </div>
+
+        <div class="split-line" id="splitLine"></div>
+        <div class="split-handle" id="splitHandle">↔</div>
+        <div class="brush-cursor hidden" id="brushCursor"></div>
+      </div>
+
+      <div class="viewer-toolbar">
+        <div class="tool-group">
+          <button type="button" class="tool-chip on" id="btnSplitMode">반반 비교</button>
+          <button type="button" class="tool-chip" id="btnHoldBefore">원본만 보기</button>
+          <button type="button" class="tool-chip on" id="btnGuideLines">대칭 라인</button>
+          <button type="button" class="tool-chip" id="btnAutoClean">자동 잔모 정리</button>
+          <button type="button" class="tool-chip" id="btnCleanStray">잔모 지우개</button>
+        </div>
+        <div class="tool-group">
+          <button type="button" class="tool-chip" id="btnSyncSym">대칭 맞추기</button>
+          <button type="button" class="tool-chip" id="btnResetPos">초기화</button>
+        </div>
+      </div>
+
+      <!-- Eraser Brush Controls (Shown when 잔모 지우개 is active) -->
+      <div class="eraser-bar hidden" id="eraserBar">
+        <span class="eraser-label">🧹 크기</span>
+        <input type="range" id="slBrushSize" min="8" max="42" value="18">
+        <span class="eraser-val" id="valBrushSize">18</span>
+        <button type="button" class="eraser-mini-btn" id="btnEraserUndo">되돌리기</button>
+        <button type="button" class="eraser-mini-btn" id="btnEraserClear">초기화</button>
+      </div>
+
+      <!-- Guide Line Opacity & Color Controls (Shown when 대칭 라인 is active) -->
+      <div class="guide-bar" id="guideBar">
+        <span class="eraser-label">📏 선 진하기</span>
+        <input type="range" id="slGuideOpacity" min="15" max="100" value="85">
+        <span class="eraser-val" id="valGuideOpacity">85%</span>
+        <div class="guide-colors" id="guideColorDots">
+          <button type="button" class="guide-dot active" data-rgb="255,204,0" style="background:#FFCC00;" title="골드"></button>
+          <button type="button" class="guide-dot" data-rgb="255,255,255" style="background:#FFFFFF;" title="화이트"></button>
+          <button type="button" class="guide-dot" data-rgb="28,28,30" style="background:#1C1C1E;" title="블랙"></button>
+          <button type="button" class="guide-dot" data-rgb="255,59,48" style="background:#FF3B30;" title="레드"></button>
+          <button type="button" class="guide-dot" data-rgb="0,199,190" style="background:#00C7BE;" title="민트"></button>
+        </div>
+      </div>
+
+      <div class="side-strip" id="browSideStrip">
+        <div class="side-seg" id="sideSeg">
+          <button type="button" class="side-btn active" data-side="both">양쪽 같이</button>
+          <button type="button" class="side-btn" data-side="left">왼쪽만 보정</button>
+          <button type="button" class="side-btn" data-side="right">오른쪽만 보정</button>
+        </div>
+      </div>
+
+      <div class="side-strip hidden" id="lashAngleStrip">
+        <div class="side-seg" id="lashAngleSeg">
+          <button type="button" class="side-btn active" data-angle="front">정면 (양쪽 눈)</button>
+          <button type="button" class="side-btn" data-angle="left">좌측면 (옆모습)</button>
+          <button type="button" class="side-btn" data-angle="right">우측면 (옆모습)</button>
+        </div>
+
+        <div class="lash-photo-grid" id="lashPhotoGrid">
+          <div class="lash-slot active" data-angle="front" id="lashSlotFront">
+            <div class="lash-slot-ph" id="lashPhFront">📷</div>
+            <img id="lashThumbFront" class="hidden" alt="정면 사진">
+            <div class="lash-slot-row">
+              <span class="lash-slot-label">정면</span>
+              <label class="lash-slot-btn" for="lashFileFront">사진+</label>
+            </div>
+            <input type="file" id="lashFileFront" accept="image/*" class="hidden">
+          </div>
+
+          <div class="lash-slot" data-angle="left" id="lashSlotLeft">
+            <div class="lash-slot-ph" id="lashPhLeft">📷</div>
+            <img id="lashThumbLeft" class="hidden" alt="좌측면 사진">
+            <div class="lash-slot-row">
+              <span class="lash-slot-label">좌측면</span>
+              <label class="lash-slot-btn" for="lashFileLeft">사진+</label>
+            </div>
+            <input type="file" id="lashFileLeft" accept="image/*" class="hidden">
+          </div>
+
+          <div class="lash-slot" data-angle="right" id="lashSlotRight">
+            <div class="lash-slot-ph" id="lashPhRight">📷</div>
+            <img id="lashThumbRight" class="hidden" alt="우측면 사진">
+            <div class="lash-slot-row">
+              <span class="lash-slot-label">우측면</span>
+              <label class="lash-slot-btn" for="lashFileRight">사진+</label>
+            </div>
+            <input type="file" id="lashFileRight" accept="image/*" class="hidden">
+          </div>
+        </div>
+      </div>
+
+      <div class="hint-strip" id="viewerHint">
+        눈썹 위치를 맞춘 뒤 <strong>자동 잔모 정리</strong>를 누르면 디자인 바깥 잔털만 실제 피부 질감 그대로 싹 정리돼요. (<strong>잔모 지우개</strong>로 추가 미세 보정 가능)
+      </div>
+    </section>
+
+    <!-- Right / Bottom: Mode Controls -->
+    <section class="controls-col">
+      <!-- BROW MODE CONTROLS -->
+      <div id="browControls">
+        <div class="panel-card" style="margin-bottom:12px;">
+          <div class="panel-head">
+            <span class="panel-title">1. 얼굴형별 어울리는 눈썹 추천</span>
+            <span class="panel-note" id="browFaceLabel">계란형</span>
+          </div>
+          <div class="chip-grid cols-5" id="faceShapeGrid">
+            <button type="button" class="opt-btn selected" data-face="oval">계란형</button>
+            <button type="button" class="opt-btn" data-face="round">둥근형</button>
+            <button type="button" class="opt-btn" data-face="square">각진형</button>
+            <button type="button" class="opt-btn" data-face="long">긴얼굴</button>
+            <button type="button" class="opt-btn" data-face="heart">역삼각</button>
+          </div>
+          <div class="rec-box" id="faceRecText">
+            <strong>추천: 표준 내추럴 · 콤보/엠보</strong><br>
+            어떤 디자인도 잘 어울리는 얼굴형이에요. 본래 눈썹 결을 살린 자연스러운 황금비율을 추천해요.
+          </div>
+        </div>
+
+        <div class="panel-card" style="margin-bottom:12px;">
+          <div class="panel-head">
+            <span class="panel-title">2. 눈썹 모양 디자인</span>
+            <span class="panel-note" id="browShapeLabel">표준 내추럴</span>
+          </div>
+          <div class="side-seg" id="browGenderSeg" style="margin-bottom:8px;">
+            <button type="button" class="side-btn active" data-gender="female">👩 여자 디자인</button>
+            <button type="button" class="side-btn" data-gender="male">👨 남자 디자인</button>
+          </div>
+          <div class="chip-grid" id="browShapeGrid">
+            <button type="button" class="opt-btn selected" data-gender="female" data-shape="natural">
+              <span>표준 내추럴</span>
+              <small>부드러운 기본 곡선</small>
+            </button>
+            <button type="button" class="opt-btn" data-gender="female" data-shape="straight">
+              <span>일자 스트레이트</span>
+              <small>깔끔 · 동안 이미지</small>
+            </button>
+            <button type="button" class="opt-btn" data-gender="female" data-shape="semiarch">
+              <span>세미아치</span>
+              <small>세련 · 갸름한 인상</small>
+            </button>
+            <button type="button" class="opt-btn" data-gender="female" data-shape="arch">
+              <span>아치형</span>
+              <small>입체감 · 또렷한 눈매</small>
+            </button>
+            <button type="button" class="opt-btn" data-gender="female" data-shape="thick">
+              <span>도톰 일자</span>
+              <small>어려 보이는 볼륨</small>
+            </button>
+            <button type="button" class="opt-btn" data-gender="female" data-shape="softarch">
+              <span>소프트 아치</span>
+              <small>우아 · 여성스러운 선</small>
+            </button>
+
+            <button type="button" class="opt-btn hidden" data-gender="male" data-shape="male">
+              <span>남자 직선형</span>
+              <small>선명 · 묵직한 남성미</small>
+            </button>
+            <button type="button" class="opt-btn hidden" data-gender="male" data-shape="male_arch">
+              <span>남자 내추럴 아치</span>
+              <small>부드럽고 단정한 인상</small>
+            </button>
+            <button type="button" class="opt-btn hidden" data-gender="male" data-shape="male_bold">
+              <span>남자 볼드 (도톰)</span>
+              <small>풍성 · 듬직한 볼륨감</small>
+            </button>
+            <button type="button" class="opt-btn hidden" data-gender="male" data-shape="male_sharp">
+              <span>남자 각진 샤프</span>
+              <small>또렷한 산 · 카리스마</small>
+            </button>
+          </div>
+        </div>
+
+        <div class="panel-card" style="margin-bottom:12px;">
+          <div class="panel-head">
+            <span class="panel-title">3. 기술 기법별 시술 결과 느낌</span>
+            <span class="panel-note" id="browTechLabel">콤보 (엠보+수지)</span>
+          </div>
+          <div class="chip-grid cols-2" id="browTechGrid">
+            <button type="button" class="opt-btn" data-tech="embo">
+              <span>엠보 (자연눈썹)</span>
+              <small>스파인 결 · 한 올씩 또렷한 선</small>
+            </button>
+            <button type="button" class="opt-btn" data-tech="suji">
+              <span>수지 (옴브레·파우더)</span>
+              <small>언더라인 또렷 · 보송한 음영</small>
+            </button>
+            <button type="button" class="opt-btn selected" data-tech="combo">
+              <span>콤보 (엠보+수지)</span>
+              <small>앞머리 결 + 중간~꼬리 음영</small>
+            </button>
+            <button type="button" class="opt-btn" data-tech="hairstroke">
+              <span>헤어스트록</span>
+              <small>초미세 3D 페더링 · 풍성한 결</small>
+            </button>
+          </div>
+          <div class="rec-box" id="techDescBox">
+            <strong>콤보 기법</strong>: 눈썹 앞머리는 결을 살리고, 숱이 빈 중간~꼬리는 음영으로 채워 완성도가 가장 높아요.
+          </div>
+
+          <div class="panel-head" style="margin-top:4px;">
+            <span class="panel-title" style="font-size:13px;">색소 컬러 톤</span>
+          </div>
+          <div class="swatch-row" id="browColorGrid">
+            <button type="button" class="swatch-btn selected" data-color="darkbrown">
+              <span class="swatch-dot" style="background:#3B2C24;"></span>다크
+            </button>
+            <button type="button" class="swatch-btn" data-color="naturalbrown">
+              <span class="swatch-dot" style="background:#5A4336;"></span>내추럴
+            </button>
+            <button type="button" class="swatch-btn" data-color="ashbrown">
+              <span class="swatch-dot" style="background:#4E4944;"></span>애쉬
+            </button>
+            <button type="button" class="swatch-btn" data-color="charcoal">
+              <span class="swatch-dot" style="background:#262423;"></span>차콜
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- LASH MODE CONTROLS -->
+      <div id="lashControls" class="hidden">
+        <div class="panel-card" style="margin-bottom:12px;">
+          <div class="panel-head">
+            <span class="panel-title">1. 속눈썹 시술 종류</span>
+            <span class="panel-note" id="lashTypeLabel">속눈썹펌</span>
+          </div>
+          <div class="chip-grid cols-2" id="lashTypeGrid">
+            <button type="button" class="opt-btn selected" data-lashtype="perm">
+              <span>속눈썹펌</span>
+              <small>내 속눈썹 컬링 · 자연 리프팅</small>
+            </button>
+            <button type="button" class="opt-btn" data-lashtype="ext">
+              <span>속눈썹 연장</span>
+              <small>길이 · 모량 · 아이라인 효과</small>
+            </button>
+          </div>
+        </div>
+
+        <div class="panel-card" id="permOptionsCard" style="margin-bottom:12px;">
+          <div class="panel-head">
+            <span class="panel-title">2. 펌 컬 디자인 선택</span>
+            <span class="panel-note" id="permCurlLabel">C컬</span>
+          </div>
+          <div class="chip-grid cols-4" id="permCurlGrid">
+            <button type="button" class="opt-btn selected" data-curl="C">
+              <span>C컬</span>
+              <small>자연 데일리</small>
+            </button>
+            <button type="button" class="opt-btn" data-curl="J">
+              <span>J컬</span>
+              <small>단정 · 은은</small>
+            </button>
+            <button type="button" class="opt-btn" data-curl="U">
+              <span>U컬</span>
+              <small>또렷 리프팅</small>
+            </button>
+            <button type="button" class="opt-btn" data-curl="L">
+              <span>L컬</span>
+              <small>직모 바짝</small>
+            </button>
+          </div>
+          <div class="rec-box" id="lashDescBox">
+            <strong>C컬 펌</strong>: 가장 부담 없이 예쁜 기본 컬(약 55° 리프트)이에요. 측면에서도 부드럽게 말려 올라가는 곡선이라 데일리로 좋아요.
+          </div>
+        </div>
+
+        <div class="panel-card hidden" id="extOptionsCard" style="margin-bottom:12px;">
+          <div class="panel-head">
+            <span class="panel-title">2. 연장 디자인 · 컬 선택</span>
+            <span class="panel-note" id="extStyleLabel">내추럴</span>
+          </div>
+          <div class="chip-grid cols-2" id="extStyleGrid">
+            <button type="button" class="opt-btn selected" data-ext="natural">
+              <span>내추럴</span>
+              <small>티 안 나게 또렷한 기본</small>
+            </button>
+            <button type="button" class="opt-btn" data-ext="cute">
+              <span>큐트 (중앙 강조)</span>
+              <small>동그랗고 큰 눈매 연출</small>
+            </button>
+            <button type="button" class="opt-btn" data-ext="sexy">
+              <span>섹시 (고양이 눈매)</span>
+              <small>눈꼬리 길게 · 그윽함</small>
+            </button>
+            <button type="button" class="opt-btn" data-ext="volume">
+              <span>볼륨 (더블래쉬)</span>
+              <small>풍성한 아이라인 효과</small>
+            </button>
+          </div>
+          <div class="rec-box" id="extDescBox">
+            <strong>내추럴 연장</strong>: 본래 내 속눈썹이 길고 촘촘해진 느낌으로 쌩얼에도 자연스럽게 어울려요.
+          </div>
+        </div>
+
+        <div class="panel-card" style="margin-bottom:12px;">
+          <div class="panel-head">
+            <span class="panel-title">3. 모 길이 · 진하기</span>
+          </div>
+          <div class="chip-grid" id="lashLengthGrid">
+            <button type="button" class="opt-btn" data-len="0.82">8~9mm<small>자연·단정</small></button>
+            <button type="button" class="opt-btn selected" data-len="1.0">10~11mm<small>가장 인기</small></button>
+            <button type="button" class="opt-btn" data-len="1.22">12mm<small>화려·또렷</small></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Fine-tune Position & Intensity Panel (Shared) -->
+      <div class="panel-card">
+        <div class="panel-head">
+          <span class="panel-title">길이 · 두께 · 비대칭 미세 조정</span>
+          <span class="panel-note" id="editSideNote">양쪽 동시</span>
+        </div>
+        <div class="slider-list">
+          <div class="slider-row">
+            <span class="slider-label">좌우 간격</span>
+            <input type="range" id="slGap" min="-60" max="80" value="0">
+            <span class="slider-val" id="valGap">0</span>
+          </div>
+          <div class="slider-row">
+            <span class="slider-label" id="lblScaleX">눈썹 길이</span>
+            <input type="range" id="slScaleX" min="60" max="155" value="100">
+            <span class="slider-val" id="valScaleX">100%</span>
+          </div>
+          <div class="slider-row">
+            <span class="slider-label" id="lblScaleY">눈썹 두께</span>
+            <input type="range" id="slScaleY" min="55" max="165" value="100">
+            <span class="slider-val" id="valScaleY">100%</span>
+          </div>
+          <div class="slider-row">
+            <span class="slider-label">기울기/각도</span>
+            <input type="range" id="slAngle" min="-20" max="20" value="0">
+            <span class="slider-val" id="valAngle">0°</span>
+          </div>
+          <div class="slider-row">
+            <span class="slider-label">진하기</span>
+            <input type="range" id="slOpacity" min="30" max="100" value="88">
+            <span class="slider-val" id="valOpacity">88%</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Save / Export -->
+      <div class="action-footer">
+        <button type="button" class="btn-primary" id="btnSavePng">
+          <span>💾</span>
+          <span>로고 워터마크 포함 결과 저장</span>
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="legal-footer">
+    <div class="legal-brand">
+      <img src="logo.png" alt="뷰티더영">
+      <span>뷰티더영® (BEAUTY THE YOUNG) · SINCE 2019</span>
+    </div>
+    <div class="legal-tm">상표등록 제40-2592097호 · 제40-2592101호 · 제40-2592108호</div>
+    <div class="legal-desc">
+      본 시뮬레이터의 디자인·UI·소스코드 및 시술 매핑 결과물의 저작권·상표권은 뷰티더영(쩡원장)에게 귀속됩니다.<br>
+      무단 복제·변형·재배포 및 상업적 도용 시 저작권법 및 상표법에 따라 민·형사상 법적 책임을 물을 수 있습니다.
+    </div>
+  </footer>
+</div>
+
+<script>
+(() => {
+  const canvas = document.getElementById('simCanvas');
+  const ctx = canvas.getContext('2d');
+  const sideMiniCanvas = document.getElementById('sideMiniCanvas');
+  const sideMiniCtx = sideMiniCanvas.getContext('2d');
+  const canvasWrap = document.getElementById('canvasWrap');
+  const splitLine = document.getElementById('splitLine');
+  const splitHandle = document.getElementById('splitHandle');
+  const brushCursor = document.getElementById('brushCursor');
+
+  const basePhotoCanvas = document.createElement('canvas');
+  const basePhotoCtx = basePhotoCanvas.getContext('2d');
+  const retouchCanvas = document.createElement('canvas');
+  const retouchCtx = retouchCanvas.getContext('2d');
+  const autoRetouchCanvas = document.createElement('canvas');
+  const autoRetouchCtx = autoRetouchCanvas.getContext('2d');
+  const stampCanvas = document.createElement('canvas');
+  const stampCtx = stampCanvas.getContext('2d');
+  const retouchUndoStack = [];
+
+  const logoImg = new Image();
+  logoImg.onload = () => render();
+  logoImg.src = 'logo.png';
+
+  function defaultBrowT() {
+    return {
+      cx: 0.5, cy: 0.405, gap: 0, opacity: 0.88,
+      left:  { dx: 0, dy: 0, scaleX: 1.0, scaleY: 1.0, angle: 0 },
+      right: { dx: 0, dy: 0, scaleX: 1.0, scaleY: 1.0, angle: 0 }
+    };
+  }
+
+  function defaultLashT() {
+    return {
+      cx: 0.5, cy: 0.548, gap: 0, opacity: 0.90,
+      left:  { dx: 0, dy: 0, scaleX: 1.0, scaleY: 1.0, angle: 0 },
+      right: { dx: 0, dy: 0, scaleX: 1.0, scaleY: 1.0, angle: 0 }
+    };
+  }
+
+  const state = {
+    mode: 'brow',
+    editSide: 'both',
+    lashAngle: 'front',
+    splitMode: true,
+    holdBefore: false,
+    showGuides: true,
+    guideOpacity: 0.85,
+    guideRgb: '255,204,0',
+    autoCleanOn: false,
+    eraserMode: false,
+    brushSize: 18,
+    splitRatio: 0.5,
+
+    img: null,
+    sampledSkin: { r: 218, g: 186, b: 162 },
+    isDemo: true,
+
+    faceShape: 'oval',
+    browGender: 'female',
+    browShape: 'natural',
+    browTech: 'combo',
+    browColor: 'darkbrown',
+
+    lashType: 'perm',
+    permCurl: 'C',
+    extStyle: 'natural',
+    lashLength: 1.0,
+
+    browTransform: defaultBrowT(),
+    lashTransform: defaultLashT(),
+    browImg: null,
+    lashImages: { front: null, left: null, right: null },
+    modeView: {
+      brow: { splitMode: true, holdBefore: false, showGuides: true, splitRatio: 0.5 },
+      lash: { splitMode: true, holdBefore: false, showGuides: false, splitRatio: 0.5 }
+    }
+  };
+
+  function activePhotoImg() {
+    if (state.mode === 'lash') {
+      return state.lashImages[state.lashAngle] || state.img;
+    }
+    return state.browImg || state.img;
+  }
+
+  function saveCurrentModeView() {
+    state.modeView[state.mode] = {
+      splitMode: state.splitMode,
+      holdBefore: state.holdBefore,
+      showGuides: state.showGuides,
+      splitRatio: state.splitRatio
+    };
+  }
+
+  function applyModeView(mode) {
+    const v = state.modeView[mode];
+    state.splitMode = v.splitMode;
+    state.holdBefore = v.holdBefore;
+    state.showGuides = v.showGuides;
+    state.splitRatio = v.splitRatio;
+    document.getElementById('btnSplitMode').classList.toggle('on', v.splitMode);
+    document.getElementById('btnHoldBefore').classList.toggle('on', v.holdBefore);
+    document.getElementById('btnGuideLines').classList.toggle('on', v.showGuides);
+    const gb = document.getElementById('guideBar');
+    if (gb) gb.classList.toggle('hidden', !v.showGuides);
+  }
+
+  const COLORS = {
+    darkbrown:    { r: 44, g: 31, b: 25 },
+    naturalbrown: { r: 78, g: 55, b: 42 },
+    ashbrown:     { r: 64, g: 59, b: 54 },
+    charcoal:     { r: 28, g: 26, b: 25 }
+  };
+
+  const FACE_RECS = {
+    oval: {
+      label: '계란형', shape: 'natural', tech: 'combo',
+      html: '<strong>추천: 표준 내추럴 · 콤보/엠보</strong><br>어떤 디자인도 잘 어울리는 얼굴형이에요. 본래 눈썹 결을 살린 자연스러운 황금비율을 추천해요.'
+    },
+    round: {
+      label: '둥근형', shape: 'semiarch', tech: 'combo',
+      html: '<strong>추천: 세미아치 · 콤보</strong><br>눈썹산에 살짝 각을 주면 시선이 위로 올라가 얼굴이 훨씬 갸름하고 입체적으로 보여요.'
+    },
+    square: {
+      label: '각진형', shape: 'natural', tech: 'suji',
+      html: '<strong>추천: 표준 내추럴 · 수지/콤보</strong><br>직선보다 부드러운 곡선형 눈썹과 보송한 수지 음영이 턱선 인상을 한층 부드럽게 해줘요.'
+    },
+    long: {
+      label: '긴얼굴', shape: 'straight', tech: 'embo',
+      html: '<strong>추천: 일자 스트레이트 · 엠보</strong><br>가로 라인을 강조한 일자 눈썹으로 시선을 분산시켜 얼굴 비율을 안정감 있게 잡아줘요.'
+    },
+    heart: {
+      label: '역삼각', shape: 'thick', tech: 'hairstroke',
+      html: '<strong>추천: 도톰 일자 · 헤어스트록</strong><br>넓은 이마와 좁은 턱 균형을 맞추기 위해 부드럽고 도톰한 결감의 눈썹이 잘 어울려요.'
+    }
+  };
+
+  const TECH_DESCS = {
+    embo: '<strong>엠보 (자연눈썹)</strong>: 실제 눈썹의 스파인(중심선) 흐름을 따라 상·하부 결이 맞물려 들어가, 시술 직후에도 한 올씩 살아있는 결감을 보여줘요.',
+    suji: '<strong>수지 (옴브레·파우더)</strong>: 아랫선과 꼬리는 또렷하게, 앞머리와 윗라인은 안개처럼 옅어지는 옴브레 점묘 음영으로 화장한 듯 깔끔하게 나와요.',
+    combo: '<strong>콤보 (엠보+수지)</strong>: 앞머리는 스파인 엠보 결로 자연스럽게, 숱이 빈 중간~꼬리는 수지 옴브레로 채워 가장 완성도 높은 결과값을 보여줘요.',
+    hairstroke: '<strong>헤어스트록</strong>: 머신 페더링으로 굵고 얇은 S자 미세 결을 겹쳐 쌓아 올려, 숱이 적은 눈썹도 풍성하고 입체적인 3D 결이 살아나요.'
+  };
+
+  const PERM_DESCS = {
+    C: '<strong>C컬 펌</strong>: 가장 부담 없이 예쁜 기본 컬(약 55° 리프트)이에요. 측면에서도 부드럽게 말려 올라가는 곡선이라 데일리로 좋아요.',
+    J: '<strong>J컬 펌</strong>: 끝부분만 은은하게 올라가는 단정한 컬(약 25° 리프트)로 자연스럽고 깔끔한 인상을 줘요.',
+    U: '<strong>U컬 펌</strong>: 뿌리부터 둥글고 탄력 있게(약 80° 리프트) 말아 올려 정면·측면 모두 눈매가 또렷하게 커 보여요.',
+    L: '<strong>L컬 펌</strong>: 직모나 처진 눈매용! 뿌리 쪽을 직선으로 받쳐 준 뒤 바짝 꺾어 올려(약 75~85°) 측면에서 보면 속눈썹이 가장 길어 보여요.'
+  };
+
+  const EXT_DESCS = {
+    natural: '<strong>내추럴 연장</strong>: 본래 내 속눈썹이 길고 촘촘해진 느낌으로 쌩얼에도 자연스럽게 어울려요.',
+    cute: '<strong>큐트 (중앙 강조)</strong>: 눈동자 위 중앙 길이를 길게 배치해 눈이 동그랗고 사랑스럽게 커 보여요.',
+    sexy: '<strong>섹시 (고양이 눈매)</strong>: 눈꼬리 쪽으로 갈수록 길어지게 배치해 세련되고 그윽한 눈매를 만들어요.',
+    volume: '<strong>볼륨 (더블래쉬)</strong>: 모량을 풍성하게 채워 아이라인을 그린 듯 선명하고 화려한 눈매를 연출해요.'
+  };
+
+  const SHAPE_NAMES = {
+    natural: '표준 내추럴', straight: '일자 스트레이트', semiarch: '세미아치',
+    arch: '아치형', thick: '도톰 일자', softarch: '소프트 아치',
+    male: '남자 직선형', male_arch: '남자 내추럴 아치', male_bold: '남자 볼드 (도톰)', male_sharp: '남자 각진 샤프'
+  };
+
+  const TECH_NAMES = {
+    embo: '엠보', suji: '수지', combo: '콤보', hairstroke: '헤어스트록'
+  };
+
+  function sampleSkinTone(img) {
+    try {
+      const tmp = document.createElement('canvas');
+      tmp.width = 120;
+      tmp.height = 160;
+      const tctx = tmp.getContext('2d');
+      tctx.drawImage(img, 0, 0, 120, 160);
+      // Sample clean forehead area between/above brows
+      const pts = [
+        [60, 44], [52, 48], [68, 48], [60, 56], [48, 38], [72, 38]
+      ];
+      let r = 0, g = 0, b = 0;
+      pts.forEach(([px, py]) => {
+        const d = tctx.getImageData(px, py, 1, 1).data;
+        r += d[0]; g += d[1]; b += d[2];
+      });
+      state.sampledSkin = {
+        r: Math.round(r / pts.length),
+        g: Math.round(g / pts.length),
+        b: Math.round(b / pts.length)
+      };
+    } catch (_) {
+      state.sampledSkin = { r: 218, g: 186, b: 162 };
+    }
+  }
+
+  function loadDemoImage() {
+    const img = new Image();
+    img.onload = () => {
+      state.img = img;
+      state.isDemo = true;
+      sampleSkinTone(img);
+      clearRetouch();
+      drawBasePhoto();
+      resetTransform();
+      render();
+    };
+    img.src = 'demo-face.png';
+  }
+
+  function resetTransform() {
+    state.browTransform = defaultBrowT();
+    state.lashTransform = defaultLashT();
+    syncSliders();
+  }
+
+  function currentT() {
+    return state.mode === 'brow' ? state.browTransform : state.lashTransform;
+  }
+
+  function getActiveSideObj() {
+    const t = currentT();
+    if (state.mode === 'lash' && state.lashAngle === 'right') return t.right;
+    return state.editSide === 'right' ? t.right : t.left;
+  }
+
+  function syncSliders() {
+    const t = currentT();
+    const s = getActiveSideObj();
+    document.getElementById('slGap').value = t.gap;
+    document.getElementById('valGap').textContent = t.gap;
+    document.getElementById('slScaleX').value = Math.round(s.scaleX * 100);
+    document.getElementById('valScaleX').textContent = Math.round(s.scaleX * 100) + '%';
+    document.getElementById('slScaleY').value = Math.round(s.scaleY * 100);
+    document.getElementById('valScaleY').textContent = Math.round(s.scaleY * 100) + '%';
+    document.getElementById('slAngle').value = s.angle;
+    document.getElementById('valAngle').textContent = s.angle + '°';
+    document.getElementById('slOpacity').value = Math.round(t.opacity * 100);
+    document.getElementById('valOpacity').textContent = Math.round(t.opacity * 100) + '%';
+
+    document.getElementById('lblScaleX').textContent = state.mode === 'brow' ? '눈썹 길이' : '눈 너비';
+    document.getElementById('lblScaleY').textContent = state.mode === 'brow' ? '눈썹 두께' : '컬 높이';
+    document.getElementById('editSideNote').textContent =
+      state.mode === 'lash' && state.lashAngle !== 'front'
+        ? (state.lashAngle === 'left' ? '좌측면 뷰' : '우측면 뷰')
+        : (state.editSide === 'both' ? '양쪽 동시' : state.editSide === 'left' ? '왼쪽만 보정 중' : '오른쪽만 보정 중');
+  }
+
+  function resizeCanvas() {
+    const rect = canvasWrap.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+    const nw = Math.round(rect.width * dpr);
+    const nh = Math.round(rect.height * dpr);
+    if (canvas.width === nw && canvas.height === nh) return;
+    canvas.width = nw;
+    canvas.height = nh;
+    basePhotoCanvas.width = nw;
+    basePhotoCanvas.height = nh;
+    retouchCanvas.width = nw;
+    retouchCanvas.height = nh;
+    autoRetouchCanvas.width = nw;
+    autoRetouchCanvas.height = nh;
+    drawBasePhoto();
+    render();
+  }
+
+  function drawBasePhoto() {
+    const w = basePhotoCanvas.width;
+    const h = basePhotoCanvas.height;
+    basePhotoCtx.clearRect(0, 0, w, h);
+    basePhotoCtx.fillStyle = '#F5EED2';
+    basePhotoCtx.fillRect(0, 0, w, h);
+    const srcImg = state.browImg || state.img;
+    if (!srcImg) return;
+    const imgRatio = srcImg.width / srcImg.height;
+    const boxRatio = w / h;
+    let dw, dh, dx, dy;
+    if (imgRatio > boxRatio) {
+      dh = h; dw = h * imgRatio; dx = (w - dw) / 2; dy = 0;
+    } else {
+      dw = w; dh = w / imgRatio; dx = 0; dy = (h - dh) / 2;
+    }
+    basePhotoCtx.drawImage(srcImg, dx, dy, dw, dh);
+  }
+
+  function clearRetouch() {
+    retouchCtx.clearRect(0, 0, retouchCanvas.width, retouchCanvas.height);
+    autoRetouchCtx.clearRect(0, 0, autoRetouchCanvas.width, autoRetouchCanvas.height);
+    state.autoCleanOn = false;
+    const btnA = document.getElementById('btnAutoClean');
+    if (btnA) btnA.classList.remove('on');
+    retouchUndoStack.length = 0;
+  }
+
+  function saveRetouchUndo() {
+    if (retouchUndoStack.length >= 20) retouchUndoStack.shift();
+    retouchUndoStack.push(retouchCanvas.toDataURL('image/png'));
+  }
+
+  let lastEraseX = null, lastEraseY = null;
+
+  // Real texture-preserving healing stamp: copies actual nearby skin pixels from the client's photo
+  // with a soft feathered radial mask (no flat color sticker, preserves pores & lighting!)
+  function dabHealBrush(px, py, radius) {
+    const w = basePhotoCanvas.width;
+    const h = basePhotoCanvas.height;
+    if (w === 0 || h === 0 || !state.img) return;
+
+    const r = Math.max(4, Math.round(radius));
+    const size = r * 2;
+    if (stampCanvas.width !== size || stampCanvas.height !== size) {
+      stampCanvas.width = size;
+      stampCanvas.height = size;
+    }
+
+    // Decide patch source offset perpendicular to brow line (copy clean skin away from brow center)
+    const browY = state.browTransform.cy * h;
+    const dirY = py >= browY ? 1 : -1;
+    const offY = dirY * Math.round(r * 1.45);
+    const sx = Math.max(0, Math.min(w - size, Math.round(px - r)));
+    const sy = Math.max(0, Math.min(h - size, Math.round(py - r + offY)));
+
+    // Also pull a subtle secondary offset slightly closer horizontally so tone blends smoothly
+    const sx2 = Math.max(0, Math.min(w - size, Math.round(px - r + (px > w * 0.5 ? r * 0.9 : -r * 0.9))));
+    const sy2 = Math.max(0, Math.min(h - size, Math.round(py - r + offY * 0.85)));
+
+    stampCtx.save();
+    stampCtx.globalCompositeOperation = 'source-over';
+    stampCtx.clearRect(0, 0, size, size);
+
+    // Layer 1: primary vertical nearby skin texture
+    stampCtx.drawImage(basePhotoCanvas, sx, sy, size, size, 0, 0, size, size);
+
+    // Layer 2: blend horizontal neighbor at 38% to smooth any lighting gradient
+    stampCtx.globalAlpha = 0.38;
+    stampCtx.drawImage(basePhotoCanvas, sx2, sy2, size, size, 0, 0, size, size);
+    stampCtx.globalAlpha = 1.0;
+
+    // Soft radial feather mask (100% center -> 0% outer edge)
+    stampCtx.globalCompositeOperation = 'destination-in';
+    const mask = stampCtx.createRadialGradient(r, r, r * 0.12, r, r, r);
+    mask.addColorStop(0, 'rgba(0,0,0,1)');
+    mask.addColorStop(0.55, 'rgba(0,0,0,0.72)');
+    mask.addColorStop(1, 'rgba(0,0,0,0)');
+    stampCtx.fillStyle = mask;
+    stampCtx.fillRect(0, 0, size, size);
+    stampCtx.restore();
+
+    retouchCtx.save();
+    retouchCtx.drawImage(stampCanvas, px - r, py - r);
+    retouchCtx.restore();
+  }
+
+  // Automatic one-tap stray hair cleanup strictly around the outer border of both brows
+  // Drawn onto its own toggleable layer (autoRetouchCanvas) so tapping ON/OFF shows instant before/after!
+  function runAutoCleanStray() {
+    if (!basePhotoCanvas.width || !basePhotoCanvas.height) return;
+    autoRetouchCtx.clearRect(0, 0, autoRetouchCanvas.width, autoRetouchCanvas.height);
+
+    const w = basePhotoCanvas.width;
+    const h = basePhotoCanvas.height;
+    const t = state.browTransform;
+    const centerX = t.cx * w;
+    const centerY = t.cy * h;
+    const avgScale = (t.left.scaleX + t.right.scaleX) * 0.5;
+    const gapOffset = (0.082 + t.gap * 0.0011) * w * avgScale;
+    const profile = getBrowProfile(state.browShape);
+
+    const sides = [
+      { side: 1,  obj: t.right, tx: centerX + gapOffset + t.right.dx * w, ty: centerY + t.right.dy * h, ang: (t.right.angle * Math.PI) / 180 },
+      { side: -1, obj: t.left,  tx: centerX - gapOffset + t.left.dx * w,  ty: centerY + t.left.dy * h,  ang: (-t.left.angle * Math.PI) / 180 }
+    ];
+
+    sides.forEach(({ side, obj, tx, ty, ang }) => {
+      const browW = 0.255 * w * obj.scaleX;
+      const browH = 0.16 * h * obj.scaleY;
+      const cos = Math.cos(ang);
+      const sin = Math.sin(ang);
+
+      // Helper: convert brow-local (lx, ly) to canvas (px, py)
+      const toCanvas = (lx, ly) => {
+        const sx = lx * side;
+        return {
+          x: tx + sx * cos - ly * sin,
+          y: ty + sx * sin + ly * cos
+        };
+      };
+
+      const brushR = Math.max(8, Math.round(browH * 0.085));
+      const steps = 28;
+      for (let i = 0; i <= steps; i++) {
+        const u = i / steps;
+        const { cy: ym, thick } = evalBrow(profile, u);
+        const lx = u * browW;
+        const halfT = thick * 0.5 * browH;
+
+        // Upper outer border (tightly hugging above the brow)
+        const upPt = toCanvas(lx, ym * browH - halfT - brushR * 0.85);
+        const upSrc = toCanvas(lx, ym * browH - halfT - brushR * 2.5);
+        stampSkinPatch(upPt.x, upPt.y, upSrc.x, upSrc.y, brushR);
+
+        // Lower outer border (tightly hugging just under the brow, safely above the eyelid crease!)
+        const loPt = toCanvas(lx, ym * browH + halfT + brushR * 0.72);
+        const loSrc = toCanvas(lx, ym * browH + halfT + brushR * 2.05);
+        stampSkinPatch(loPt.x, loPt.y, loSrc.x, loSrc.y, Math.max(7, Math.round(brushR * 0.86)));
+      }
+    });
+  }
+
+  function stampSkinPatch(dstX, dstY, srcX, srcY, radius) {
+    const w = basePhotoCanvas.width;
+    const h = basePhotoCanvas.height;
+    const r = Math.max(5, Math.round(radius));
+    const size = r * 2;
+    if (stampCanvas.width !== size || stampCanvas.height !== size) {
+      stampCanvas.width = size;
+      stampCanvas.height = size;
+    }
+
+    const sx = Math.max(0, Math.min(w - size, Math.round(srcX - r)));
+    const sy = Math.max(0, Math.min(h - size, Math.round(srcY - r)));
+
+    stampCtx.save();
+    stampCtx.globalCompositeOperation = 'source-over';
+    stampCtx.clearRect(0, 0, size, size);
+    stampCtx.drawImage(basePhotoCanvas, sx, sy, size, size, 0, 0, size, size);
+
+    stampCtx.globalCompositeOperation = 'destination-in';
+    const mask = stampCtx.createRadialGradient(r, r, r * 0.1, r, r, r);
+    mask.addColorStop(0, 'rgba(0,0,0,0.96)');
+    mask.addColorStop(0.58, 'rgba(0,0,0,0.68)');
+    mask.addColorStop(1, 'rgba(0,0,0,0)');
+    stampCtx.fillStyle = mask;
+    stampCtx.fillRect(0, 0, size, size);
+    stampCtx.restore();
+
+    autoRetouchCtx.save();
+    autoRetouchCtx.drawImage(stampCanvas, dstX - r, dstY - r);
+    autoRetouchCtx.restore();
+  }
+
+  function strokeHealLine(x0, y0, x1, y1, radius) {
+    const dist = Math.hypot(x1 - x0, y1 - y0);
+    const step = Math.max(2, radius * 0.28);
+    const steps = Math.max(1, Math.ceil(dist / step));
+    for (let i = 0; i <= steps; i++) {
+      const t = i / steps;
+      dabHealBrush(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, radius);
+    }
+  }
+
+  function getBrowProfile(shape) {
+    switch (shape) {
+      case 'straight':   return { archX: 0.66, archY: -0.08, tailX: 1.0, tailY: -0.02, thickHead: 0.23, thickMid: 0.21, thickTail: 0.05 };
+      case 'semiarch':   return { archX: 0.65, archY: -0.22, tailX: 1.0, tailY: -0.01, thickHead: 0.21, thickMid: 0.19, thickTail: 0.04 };
+      case 'arch':       return { archX: 0.62, archY: -0.34, tailX: 1.0, tailY: 0.06,  thickHead: 0.20, thickMid: 0.18, thickTail: 0.035 };
+      case 'thick':      return { archX: 0.64, archY: -0.10, tailX: 1.0, tailY: 0.0,   thickHead: 0.29, thickMid: 0.26, thickTail: 0.07 };
+      case 'softarch':   return { archX: 0.64, archY: -0.27, tailX: 1.0, tailY: 0.04,  thickHead: 0.20, thickMid: 0.18, thickTail: 0.04 };
+      case 'male':       return { archX: 0.68, archY: -0.12, tailX: 1.0, tailY: -0.06, thickHead: 0.29, thickMid: 0.28, thickTail: 0.11 };
+      case 'male_arch':  return { archX: 0.66, archY: -0.20, tailX: 1.0, tailY: -0.03, thickHead: 0.28, thickMid: 0.26, thickTail: 0.095 };
+      case 'male_bold':  return { archX: 0.67, archY: -0.10, tailX: 1.0, tailY: -0.04, thickHead: 0.34, thickMid: 0.33, thickTail: 0.13 };
+      case 'male_sharp': return { archX: 0.63, archY: -0.29, tailX: 1.0, tailY: -0.02, thickHead: 0.28, thickMid: 0.27, thickTail: 0.09 };
+      default:           return { archX: 0.63, archY: -0.16, tailX: 1.0, tailY: 0.03,  thickHead: 0.22, thickMid: 0.20, thickTail: 0.045 };
+    }
+  }
+
+  function evalBrow(profile, t) {
+    let cy;
+    if (t <= profile.archX) {
+      const u = t / profile.archX;
+      cy = profile.archY * Math.sin(u * Math.PI * 0.5);
+    } else {
+      const u = (t - profile.archX) / (1 - profile.archX);
+      cy = profile.archY * (1 - u * u) + profile.tailY * (u * u);
+    }
+    let thick;
+    if (t < 0.55) {
+      const u = t / 0.55;
+      thick = profile.thickHead * (1 - u) + profile.thickMid * u;
+    } else {
+      const u = (t - 0.55) / 0.45;
+      thick = profile.thickMid * (1 - u * u) + profile.thickTail * (u * u);
+    }
+    return { cy, thick };
+  }
+
+  function seeded(seed) {
+    let x = Math.sin(seed * 12.9898 + 78.233) * 43758.5453;
+    return x - Math.floor(x);
+  }
+
+  function drawTaperedHair(targetCtx, x0, y0, cx, cy, x1, y1, width, color) {
+    const dx = x1 - x0;
+    const dy = y1 - y0;
+    const len = Math.hypot(dx, dy) || 1;
+    const nx = (-dy / len) * (width * 0.5);
+    const ny = (dx / len) * (width * 0.5);
+
+    targetCtx.beginPath();
+    targetCtx.moveTo(x0 + nx, y0 + ny);
+    targetCtx.quadraticCurveTo(cx + nx * 0.45, cy + ny * 0.45, x1, y1);
+    targetCtx.quadraticCurveTo(cx - nx * 0.45, cy - ny * 0.45, x0 - nx, y0 - ny);
+    targetCtx.closePath();
+    targetCtx.fillStyle = color;
+    targetCtx.fill();
+  }
+
+  function drawSingleBrow(targetCtx, browW, browH, side, profile, tech, rgb, opacity) {
+    targetCtx.save();
+    targetCtx.scale(side, 1);
+    targetCtx.globalCompositeOperation = 'multiply';
+
+    const steps = 48;
+    const upper = [];
+    const lower = [];
+    for (let i = 0; i <= steps; i++) {
+      const t = i / steps;
+      const { cy: yMid, thick } = evalBrow(profile, t);
+      const px = t * browW;
+      upper.push({ x: px, y: (yMid - thick * 0.5) * browH });
+      lower.push({ x: px, y: (yMid + thick * 0.5) * browH });
+    }
+
+    const traceBrowPath = () => {
+      targetCtx.beginPath();
+      targetCtx.moveTo(upper[0].x, upper[0].y);
+      for (let i = 1; i < upper.length; i++) targetCtx.lineTo(upper[i].x, upper[i].y);
+      for (let i = lower.length - 1; i >= 0; i--) targetCtx.lineTo(lower[i].x, lower[i].y);
+      targetCtx.closePath();
+    };
+
+    const rgba = (a) => `rgba(${rgb.r},${rgb.g},${rgb.b},${Math.min(1, a)})`;
+
+    if (tech === 'suji' || tech === 'combo') {
+      targetCtx.save();
+      traceBrowPath();
+      targetCtx.clip();
+
+      const hGrad = targetCtx.createLinearGradient(0, 0, browW, 0);
+      if (tech === 'suji') {
+        hGrad.addColorStop(0, rgba(0.08 * opacity));
+        hGrad.addColorStop(0.22, rgba(0.45 * opacity));
+        hGrad.addColorStop(0.68, rgba(0.76 * opacity));
+        hGrad.addColorStop(0.95, rgba(0.65 * opacity));
+        hGrad.addColorStop(1, rgba(0.35 * opacity));
+      } else {
+        hGrad.addColorStop(0, rgba(0.03 * opacity));
+        hGrad.addColorStop(0.30, rgba(0.18 * opacity));
+        hGrad.addColorStop(0.62, rgba(0.62 * opacity));
+        hGrad.addColorStop(0.95, rgba(0.58 * opacity));
+        hGrad.addColorStop(1, rgba(0.30 * opacity));
+      }
+      targetCtx.fillStyle = hGrad;
+      targetCtx.fillRect(-5, -browH, browW + 10, browH * 2);
+
+      const dotCount = tech === 'suji' ? 1900 : 1100;
+      for (let i = 0; i < dotCount; i++) {
+        const rx = seeded(i * 3 + 1);
+        if (tech === 'combo' && rx < 0.25 && seeded(i * 7) < 0.78) continue;
+
+        const rawY = seeded(i * 5 + 2);
+        const ry = Math.pow(rawY, 0.72) - 0.45;
+        const { cy: ym, thick } = evalBrow(profile, rx);
+        const px = rx * browW;
+        const py = (ym + ry * thick * 0.96) * browH;
+
+        const frontFade = rx < 0.22 ? (rx / 0.22) * 0.55 : 1.0;
+        const vertFade = ry > 0 ? 1.0 : Math.max(0.18, 1 + ry * 1.4);
+        const a = (0.24 + seeded(i * 11) * 0.34) * opacity * frontFade * vertFade;
+        const sz = tech === 'suji' ? 1.35 : 1.15;
+        targetCtx.fillStyle = rgba(a);
+        targetCtx.fillRect(px, py, sz, sz);
+      }
+      targetCtx.restore();
+    }
+
+    if (tech === 'embo' || tech === 'combo' || tech === 'hairstroke') {
+      targetCtx.save();
+      traceBrowPath();
+      targetCtx.clip();
+
+      // IMPORTANT: embo & hairstroke are PURE HAIR STROKES with ZERO background shading!
+      const maxT = tech === 'combo' ? 0.68 : 0.98;
+      const spineCount = tech === 'hairstroke' ? 76 : tech === 'embo' ? 56 : 36;
+
+      const headStrokes = tech === 'hairstroke' ? 16 : 12;
+      for (let i = 0; i < headStrokes; i++) {
+        const u = i / headStrokes;
+        const t = 0.025 + u * 0.16;
+        const { cy: ym, thick } = evalBrow(profile, t);
+        const x0 = t * browW;
+        const y0 = (ym + thick * 0.46) * browH;
+        const lean = 0.018 + u * 0.045;
+        const x1 = (t + lean) * browW;
+        const y1 = (ym - thick * (0.36 + seeded(i * 3) * 0.1)) * browH;
+        const cx = (x0 + x1) * 0.5 - browW * 0.008;
+        const cy = (y0 + y1) * 0.5;
+        const w = (tech === 'hairstroke' ? 1.25 : 1.65) * (0.85 + seeded(i * 5) * 0.3);
+        const a = (0.28 + Math.pow(u, 0.85) * 0.62) * opacity;
+        drawTaperedHair(targetCtx, x0, y0, cx, cy, x1, y1, w, rgba(a));
+      }
+
+      for (let i = 0; i < spineCount; i++) {
+        const u = i / spineCount;
+        const t = 0.14 + u * (maxT - 0.14);
+        const { cy: ym, thick } = evalBrow(profile, t);
+        const spineOffset = (t < 0.6 ? -0.05 : 0.08) * thick;
+        const x0 = t * browW;
+        const y0 = (ym + thick * 0.48) * browH;
+
+        const reach = (0.045 + (1 - u) * 0.03) * browW;
+        const x1 = x0 + reach;
+        const y1 = (ym + spineOffset) * browH;
+        const cx = x0 + reach * 0.35;
+        const cy = y0 - thick * browH * 0.25;
+
+        const w = tech === 'hairstroke' ? 1.15 : tech === 'embo' ? 1.75 : 1.55;
+        const fadeTail = tech === 'combo' && t > 0.45 ? 1 - (t - 0.45) / 0.28 : 1.0;
+        const a = (0.72 + seeded(i * 19) * 0.22) * opacity * Math.max(0.15, fadeTail);
+        drawTaperedHair(targetCtx, x0, y0, cx, cy, x1, y1, w, rgba(a));
+
+        if (i % 2 === 0) {
+          const x0b = x0 + browW * 0.008;
+          const y0b = (ym + thick * 0.36) * browH;
+          const x1b = x0b + reach * 0.72;
+          const y1b = (ym + spineOffset + thick * 0.05) * browH;
+          drawTaperedHair(targetCtx, x0b, y0b, x0b + reach * 0.25, y0b - thick * browH * 0.15, x1b, y1b, w * 0.65, rgba(a * 0.68));
+        }
+      }
+
+      const upperCount = Math.round(spineCount * 0.85);
+      for (let i = 0; i < upperCount; i++) {
+        const u = i / upperCount;
+        const t = 0.18 + u * (maxT - 0.18);
+        const { cy: ym, thick } = evalBrow(profile, t);
+        const spineOffset = (t < 0.6 ? -0.02 : 0.10) * thick;
+        const x0 = t * browW;
+        const y0 = (ym - thick * 0.48) * browH;
+
+        const reach = (0.048 + u * 0.025) * browW;
+        const x1 = x0 + reach;
+        const y1 = (ym + spineOffset) * browH;
+        const cx = x0 + reach * 0.55;
+        const cy = y0 + thick * browH * 0.18;
+
+        const w = tech === 'hairstroke' ? 1.05 : tech === 'embo' ? 1.55 : 1.4;
+        const fadeTail = tech === 'combo' && t > 0.45 ? 1 - (t - 0.45) / 0.28 : 1.0;
+        const a = (0.66 + seeded(i * 29) * 0.22) * opacity * Math.max(0.15, fadeTail);
+        drawTaperedHair(targetCtx, x0, y0, cx, cy, x1, y1, w, rgba(a));
+      }
+
+      if (tech === 'hairstroke') {
+        for (let i = 0; i < 42; i++) {
+          const t = 0.08 + (i / 42) * 0.88;
+          const { cy: ym, thick } = evalBrow(profile, t);
+          const x0 = t * browW;
+          const y0 = (ym + (seeded(i * 41) - 0.5) * thick * 0.65) * browH;
+          const x1 = x0 + browW * 0.065;
+          const y1 = (ym + (t > 0.6 ? 0.15 : -0.1) * thick) * browH;
+          drawTaperedHair(targetCtx, x0, y0, (x0 + x1) * 0.5, y0 - thick * browH * 0.12, x1, y1, 0.85, rgba(0.48 * opacity));
+        }
+      }
+
+      targetCtx.restore();
+    }
+
+    targetCtx.restore();
+  }
+
+  function drawBrowMappingGuides(targetCtx, w, h, t) {
+    const centerX = t.cx * w;
+    const centerY = t.cy * h;
+    const avgScale = (t.left.scaleX + t.right.scaleX) * 0.5;
+    const gapOffset = (0.082 + t.gap * 0.0011) * w * avgScale;
+    const op = state.guideOpacity;
+    const mainCol = `rgba(${state.guideRgb}, ${op})`;
+    const softCol = `rgba(${state.guideRgb}, ${Math.min(1, op * 0.78)})`;
+    const altCol = state.guideRgb === '0,199,190'
+      ? `rgba(255, 204, 0, ${op})`
+      : `rgba(0, 199, 190, ${op})`;
+
+    targetCtx.save();
+
+    // Center vertical symmetry axis (bold & crisp)
+    targetCtx.strokeStyle = mainCol;
+    targetCtx.lineWidth = 2.2;
+    targetCtx.setLineDash([7, 4]);
+    targetCtx.beginPath();
+    targetCtx.moveTo(centerX, centerY - h * 0.13);
+    targetCtx.lineTo(centerX, centerY + h * 0.17);
+    targetCtx.stroke();
+
+    // Horizontal reference axis
+    targetCtx.strokeStyle = softCol;
+    targetCtx.lineWidth = 1.6;
+    targetCtx.beginPath();
+    targetCtx.moveTo(centerX - w * 0.44, centerY);
+    targetCtx.lineTo(centerX + w * 0.44, centerY);
+    targetCtx.stroke();
+
+    const profile = getBrowProfile(state.browShape);
+    [
+      { side: -1, obj: t.left, color: altCol },
+      { side: 1,  obj: t.right, color: mainCol }
+    ].forEach(({ side, obj, color }) => {
+      const browW = 0.255 * w * obj.scaleX;
+      const browH = 0.16 * h * obj.scaleY;
+      const headX = centerX + side * gapOffset + obj.dx * w;
+      const yPos = centerY + obj.dy * h;
+      const archYOffset = profile.archY * browH;
+
+      targetCtx.strokeStyle = color;
+      targetCtx.lineWidth = 1.6;
+      targetCtx.setLineDash([4, 3]);
+      targetCtx.beginPath();
+      targetCtx.moveTo(headX, yPos + archYOffset);
+      targetCtx.lineTo(centerX, yPos + archYOffset);
+      targetCtx.stroke();
+
+      const archX = headX + side * browW * profile.archX;
+      const tailX = headX + side * browW;
+      [headX, archX, tailX].forEach((mx, idx) => {
+        targetCtx.beginPath();
+        targetCtx.moveTo(mx, yPos - h * 0.068);
+        targetCtx.lineTo(mx, yPos + h * 0.058);
+        targetCtx.stroke();
+
+        targetCtx.fillStyle = idx === 1 ? mainCol : color;
+        targetCtx.beginPath();
+        targetCtx.arc(mx, yPos - h * 0.068, 3.6, 0, Math.PI * 2);
+        targetCtx.fill();
+      });
+    });
+
+    targetCtx.restore();
+  }
+
+  function drawSingleLash(targetCtx, eyeW, side, scaleY, opacity) {
+    targetCtx.save();
+    targetCtx.scale(side, 1);
+
+    const isExt = state.lashType === 'ext';
+    const lashCount = isExt ? (state.extStyle === 'volume' ? 60 : 44) : 36;
+    const baseLen = eyeW * 0.29 * state.lashLength * scaleY * (isExt ? 1.15 : 0.92);
+
+    for (let i = 0; i <= lashCount; i++) {
+      const u = i / lashCount;
+      const x0 = (u - 0.5) * eyeW;
+      const lidY = -Math.sin(u * Math.PI) * eyeW * 0.135;
+
+      let lenFactor = Math.sin(u * Math.PI * 0.85 + 0.25);
+      if (isExt) {
+        if (state.extStyle === 'cute') lenFactor = 0.55 + 0.65 * Math.sin(u * Math.PI);
+        else if (state.extStyle === 'sexy') lenFactor = 0.45 + 0.78 * Math.pow(u, 0.85);
+        else if (state.extStyle === 'volume') lenFactor = 0.65 + 0.55 * Math.sin(u * Math.PI * 0.9 + 0.15);
+      }
+
+      const len = baseLen * lenFactor * (0.88 + seeded(i * 17) * 0.24);
+      const fanAngle = (u - 0.42) * 0.62;
+
+      let ctrlX, ctrlY, endX, endY;
+      if (!isExt) {
+        const curl = state.permCurl;
+        if (curl === 'J') {
+          endX = x0 + Math.sin(fanAngle) * len * 0.65; endY = lidY - len * 0.68;
+          ctrlX = x0 + Math.sin(fanAngle) * len * 0.2; ctrlY = lidY - len * 0.35;
+        } else if (curl === 'U') {
+          endX = x0 + Math.sin(fanAngle) * len * 0.45; endY = lidY - len * 1.08;
+          ctrlX = x0 + Math.sin(fanAngle) * len * 0.65; ctrlY = lidY - len * 0.45;
+        } else if (curl === 'L') {
+          endX = x0 + Math.sin(fanAngle) * len * 0.35; endY = lidY - len * 1.18;
+          ctrlX = x0 + Math.sin(fanAngle) * len * 0.08; ctrlY = lidY - len * 0.72;
+        } else {
+          endX = x0 + Math.sin(fanAngle) * len * 0.55; endY = lidY - len * 0.92;
+          ctrlX = x0 + Math.sin(fanAngle) * len * 0.48; ctrlY = lidY - len * 0.42;
+        }
+      } else {
+        endX = x0 + Math.sin(fanAngle) * len * 0.55; endY = lidY - len * 1.05;
+        ctrlX = x0 + Math.sin(fanAngle) * len * 0.45; ctrlY = lidY - len * 0.48;
+      }
+
+      targetCtx.beginPath();
+      targetCtx.moveTo(x0, lidY);
+      targetCtx.quadraticCurveTo(ctrlX, ctrlY, endX, endY);
+      targetCtx.lineWidth = isExt && state.extStyle === 'volume' ? 1.55 : isExt ? 1.25 : 1.05;
+      targetCtx.lineCap = 'round';
+      targetCtx.strokeStyle = `rgba(22, 18, 17, ${(0.76 + seeded(i * 23) * 0.2) * opacity})`;
+      targetCtx.stroke();
+    }
+
+    if (isExt) {
+      targetCtx.beginPath();
+      for (let i = 0; i <= 24; i++) {
+        const u = i / 24;
+        const lx = (u - 0.5) * eyeW;
+        const ly = -Math.sin(u * Math.PI) * eyeW * 0.135;
+        if (i === 0) targetCtx.moveTo(lx, ly);
+        else targetCtx.lineTo(lx, ly);
+      }
+      targetCtx.lineWidth = state.extStyle === 'volume' ? 2.1 : 1.3;
+      targetCtx.strokeStyle = `rgba(20, 16, 15, ${0.45 * opacity})`;
+      targetCtx.stroke();
+    }
+
+    targetCtx.restore();
+  }
+
+  function drawSideProfileLashes(targetCtx, originX, originY, lashLen, dirX, curl, isExt, extStyle, opacity, count = 18) {
+    targetCtx.save();
+    for (let i = 0; i < count; i++) {
+      const spread = (i / Math.max(1, count - 1) - 0.5);
+      const sx = originX + spread * lashLen * 0.55;
+      const sy = originY + Math.abs(spread) * lashLen * 0.08;
+      const len = lashLen * (0.85 + seeded(i * 31) * 0.25);
+
+      targetCtx.beginPath();
+      targetCtx.moveTo(sx, sy);
+
+      if (curl === 'J') {
+        targetCtx.quadraticCurveTo(sx + dirX * len * 0.55, sy - len * 0.05, sx + dirX * len * 0.95, sy - len * 0.36);
+      } else if (curl === 'U') {
+        targetCtx.bezierCurveTo(
+          sx + dirX * len * 0.45, sy - len * 0.02,
+          sx + dirX * len * 0.72, sy - len * 0.55,
+          sx + dirX * len * 0.38, sy - len * 0.95
+        );
+      } else if (curl === 'L') {
+        const kx = sx + dirX * len * 0.28;
+        const ky = sy + len * 0.02;
+        targetCtx.lineTo(kx, ky);
+        targetCtx.quadraticCurveTo(kx + dirX * len * 0.18, sy - len * 0.35, kx + dirX * len * 0.38, sy - len * 0.92);
+      } else {
+        targetCtx.quadraticCurveTo(sx + dirX * len * 0.62, sy - len * 0.12, sx + dirX * len * 0.68, sy - len * 0.72);
+      }
+
+      targetCtx.lineWidth = isExt && extStyle === 'volume' ? 1.8 : isExt ? 1.4 : 1.15;
+      targetCtx.lineCap = 'round';
+      targetCtx.strokeStyle = `rgba(22, 18, 17, ${(0.78 + seeded(i * 13) * 0.18) * opacity})`;
+      targetCtx.stroke();
+    }
+    targetCtx.restore();
+  }
+
+  function renderSideMiniBox() {
+    const box = document.getElementById('lashSideBox');
+    if (state.mode !== 'lash' || state.holdBefore) {
+      box.classList.add('hidden');
+      return;
+    }
+    box.classList.remove('hidden');
+
+    const curlName = state.lashType === 'perm'
+      ? state.permCurl + '컬'
+      : (state.extStyle === 'volume' ? '볼륨 C+' : 'C컬 연장');
+    document.getElementById('lashSideBadge').textContent = curlName;
+
+    const w = sideMiniCanvas.width;
+    const h = sideMiniCanvas.height;
+    sideMiniCtx.clearRect(0, 0, w, h);
+
+    // Subtle eyelid contour
+    sideMiniCtx.strokeStyle = '#6B5E4B';
+    sideMiniCtx.lineWidth = 2.2;
+    sideMiniCtx.beginPath();
+    sideMiniCtx.moveTo(26, 34);
+    sideMiniCtx.quadraticCurveTo(54, 62, 58, 92);
+    sideMiniCtx.quadraticCurveTo(52, 104, 34, 108);
+    sideMiniCtx.stroke();
+
+    // Natural downward straight lash reference
+    sideMiniCtx.strokeStyle = 'rgba(107, 94, 75, 0.4)';
+    sideMiniCtx.setLineDash([4, 4]);
+    sideMiniCtx.lineWidth = 1.6;
+    sideMiniCtx.beginPath();
+    sideMiniCtx.moveTo(58, 90);
+    sideMiniCtx.lineTo(138, 98);
+    sideMiniCtx.stroke();
+    sideMiniCtx.setLineDash([]);
+
+    // Predicted curl curve
+    const len = 76 * state.lashLength;
+    const curl = state.lashType === 'perm' ? state.permCurl : (state.extStyle === 'volume' ? 'U' : 'C');
+    const ox = 58, oy = 90;
+
+    sideMiniCtx.strokeStyle = '#2C241B';
+    sideMiniCtx.lineWidth = 3;
+    sideMiniCtx.lineCap = 'round';
+    sideMiniCtx.beginPath();
+    sideMiniCtx.moveTo(ox, oy);
+    if (curl === 'J') {
+      sideMiniCtx.quadraticCurveTo(ox + len * 0.55, oy - len * 0.05, ox + len * 0.95, oy - len * 0.36);
+    } else if (curl === 'U') {
+      sideMiniCtx.bezierCurveTo(ox + len * 0.45, oy - len * 0.02, ox + len * 0.72, oy - len * 0.55, ox + len * 0.38, oy - len * 0.95);
+    } else if (curl === 'L') {
+      sideMiniCtx.lineTo(ox + len * 0.28, oy + 2);
+      sideMiniCtx.quadraticCurveTo(ox + len * 0.46, oy - len * 0.35, ox + len * 0.66, oy - len * 0.92);
+    } else {
+      sideMiniCtx.quadraticCurveTo(ox + len * 0.62, oy - len * 0.12, ox + len * 0.68, oy - len * 0.72);
+    }
+    sideMiniCtx.stroke();
+  }
+
+  function drawSimOverlay(targetCtx, w, h) {
+    if (state.mode === 'brow') {
+      const t = state.browTransform;
+      const centerX = t.cx * w;
+      const centerY = t.cy * h;
+      const avgScale = (t.left.scaleX + t.right.scaleX) * 0.5;
+      const gapOffset = (0.082 + t.gap * 0.0011) * w * avgScale;
+      const profile = getBrowProfile(state.browShape);
+      const rgb = COLORS[state.browColor] || COLORS.darkbrown;
+
+      targetCtx.save();
+      targetCtx.translate(centerX + gapOffset + t.right.dx * w, centerY + t.right.dy * h);
+      targetCtx.rotate((t.right.angle * Math.PI) / 180);
+      drawSingleBrow(targetCtx, 0.255 * w * t.right.scaleX, 0.16 * h * t.right.scaleY, 1, profile, state.browTech, rgb, t.opacity);
+      targetCtx.restore();
+
+      targetCtx.save();
+      targetCtx.translate(centerX - gapOffset + t.left.dx * w, centerY + t.left.dy * h);
+      targetCtx.rotate((-t.left.angle * Math.PI) / 180);
+      drawSingleBrow(targetCtx, 0.255 * w * t.left.scaleX, 0.16 * h * t.left.scaleY, -1, profile, state.browTech, rgb, t.opacity);
+      targetCtx.restore();
+
+      if (state.showGuides) {
+        drawBrowMappingGuides(targetCtx, w, h, t);
+      }
+    } else {
+      const t = state.lashTransform;
+      const centerX = t.cx * w;
+      const centerY = t.cy * h;
+
+      if (state.lashAngle === 'front') {
+        const avgScale = (t.left.scaleX + t.right.scaleX) * 0.5;
+        const eyeOffset = (0.275 + t.gap * 0.0011) * w * avgScale;
+
+        targetCtx.save();
+        targetCtx.translate(centerX + eyeOffset + t.right.dx * w, centerY + t.right.dy * h);
+        targetCtx.rotate((t.right.angle * Math.PI) / 180);
+        drawSingleLash(targetCtx, 0.22 * w * t.right.scaleX, 1, t.right.scaleY, t.opacity);
+        targetCtx.restore();
+
+        targetCtx.save();
+        targetCtx.translate(centerX - eyeOffset + t.left.dx * w, centerY + t.left.dy * h);
+        targetCtx.rotate((-t.left.angle * Math.PI) / 180);
+        drawSingleLash(targetCtx, 0.22 * w * t.left.scaleX, -1, t.left.scaleY, t.opacity);
+        targetCtx.restore();
+
+        if (state.showGuides) {
+          targetCtx.save();
+          targetCtx.strokeStyle = 'rgba(255, 224, 110, 0.78)';
+          targetCtx.lineWidth = 1.1;
+          targetCtx.setLineDash([4, 4]);
+          targetCtx.beginPath();
+          targetCtx.moveTo(centerX, centerY - h * 0.08);
+          targetCtx.lineTo(centerX, centerY + h * 0.08);
+          targetCtx.moveTo(centerX - eyeOffset - w * 0.13, centerY);
+          targetCtx.lineTo(centerX + eyeOffset + w * 0.13, centerY);
+          targetCtx.stroke();
+          targetCtx.restore();
+        }
+      } else {
+        const s = state.lashAngle === 'right' ? t.right : t.left;
+        const dirX = state.lashAngle === 'right' ? 1 : -1;
+        const curl = state.lashType === 'perm' ? state.permCurl : (state.extStyle === 'volume' ? 'U' : 'C');
+        const lashLen = 0.15 * w * s.scaleX * state.lashLength;
+
+        targetCtx.save();
+        targetCtx.translate(centerX + s.dx * w, centerY + s.dy * h);
+        targetCtx.rotate((s.angle * Math.PI) / 180);
+        drawSideProfileLashes(targetCtx, 0, 0, lashLen, dirX, curl, state.lashType === 'ext', state.extStyle, t.opacity, 22);
+        targetCtx.restore();
+      }
+    }
+  }
+
+  function drawCanvasWatermark(targetCtx, w, h, bottomOffset = 12) {
+    if (!logoImg.complete || logoImg.naturalWidth === 0) return;
+    targetCtx.save();
+    targetCtx.globalAlpha = 0.78;
+    const size = Math.max(32, Math.round(w * 0.068));
+    const pad = Math.round(w * 0.032);
+    const lx = w - size - pad;
+    const ly = h - size - bottomOffset;
+
+    targetCtx.beginPath();
+    targetCtx.arc(lx + size / 2, ly + size / 2, size / 2, 0, Math.PI * 2);
+    targetCtx.closePath();
+    targetCtx.clip();
+    targetCtx.drawImage(logoImg, lx, ly, size, size);
+    targetCtx.restore();
+  }
+
+  function renderToContext(targetCtx, w, h, includeBadgesForExport = false) {
+    targetCtx.clearRect(0, 0, w, h);
+    targetCtx.fillStyle = '#F5EED2';
+    targetCtx.fillRect(0, 0, w, h);
+
+    const drawImg = activePhotoImg();
+    if (!drawImg) return;
+
+    const imgRatio = drawImg.width / drawImg.height;
+    const boxRatio = w / h;
+    let dw, dh, dx, dy;
+    if (imgRatio > boxRatio) {
+      dh = h; dw = h * imgRatio; dx = (w - dw) / 2; dy = 0;
+    } else {
+      dw = w; dh = w / imgRatio; dx = 0; dy = (h - dh) / 2;
+    }
+
+    targetCtx.drawImage(drawImg, dx, dy, dw, dh);
+
+    if (!state.holdBefore) {
+      if (state.splitMode) {
+        const splitX = w * state.splitRatio;
+        targetCtx.save();
+        targetCtx.beginPath();
+        targetCtx.rect(splitX, 0, w - splitX, h);
+        targetCtx.clip();
+        if (state.mode === 'brow') {
+          if (state.autoCleanOn) targetCtx.drawImage(autoRetouchCanvas, 0, 0, w, h);
+          targetCtx.drawImage(retouchCanvas, 0, 0, w, h);
+        }
+        drawSimOverlay(targetCtx, w, h);
+        targetCtx.restore();
+      } else {
+        if (state.mode === 'brow') {
+          if (state.autoCleanOn) targetCtx.drawImage(autoRetouchCanvas, 0, 0, w, h);
+          targetCtx.drawImage(retouchCanvas, 0, 0, w, h);
+        }
+        drawSimOverlay(targetCtx, w, h);
+      }
+    }
+
+    drawCanvasWatermark(targetCtx, w, h, includeBadgesForExport ? 74 : 14);
+
+    if (includeBadgesForExport) {
+      targetCtx.save();
+      targetCtx.fillStyle = 'rgba(254, 248, 226, 0.94)';
+      targetCtx.fillRect(0, h - 64, w, 64);
+      targetCtx.fillStyle = '#2C241B';
+      targetCtx.font = '700 18px Pretendard, sans-serif';
+      const titleText = state.mode === 'brow'
+        ? `반영구 브로우 · ${SHAPE_NAMES[state.browShape]} (${TECH_NAMES[state.browTech]})`
+        : state.lashType === 'perm'
+          ? `속눈썹펌 · ${state.permCurl}컬`
+          : `속눈썹 연장 · ${document.querySelector('#extStyleGrid .selected span')?.textContent || '내추럴'}`;
+      targetCtx.fillText(titleText, 22, h - 36);
+      targetCtx.fillStyle = '#6B5E4B';
+      targetCtx.font = '500 13px Pretendard, sans-serif';
+      targetCtx.fillText('© 뷰티더영® 위례본점 · 상표등록 제40-2592097호 (무단 도용 금지)', 22, h - 14);
+      if (typeof window.btySimDrawCustomerFooter === 'function') window.btySimDrawCustomerFooter(targetCtx, w, h, titleText);
+      targetCtx.restore();
+    }
+  }
+
+  function render() {
+    const w = canvas.width;
+    const h = canvas.height;
+    renderToContext(ctx, w, h, false);
+    renderSideMiniBox();
+
+    const showSplit = state.splitMode && !state.holdBefore;
+    splitLine.classList.toggle('hidden', !showSplit);
+    splitHandle.classList.toggle('hidden', !showSplit);
+    document.getElementById('badgeBefore').classList.toggle('hidden', !state.splitMode && !state.holdBefore);
+    document.getElementById('badgeAfter').classList.toggle('hidden', state.holdBefore);
+
+    if (showSplit) {
+      const pct = (state.splitRatio * 100) + '%';
+      splitLine.style.left = pct;
+      splitHandle.style.left = pct;
+    }
+  }
+
+  // Multi-touch Pinch + Drag
+  const activePointers = new Map();
+  let dragMode = null;
+  let startX = 0, startY = 0, startCx = 0, startCy = 0, startDx = 0, startDy = 0;
+  let pinchStartDx = 0, pinchStartDy = 0, pinchStartDist = 0;
+  let pinchInitScaleX = 1, pinchInitScaleY = 1;
+
+  function applyScaleToTarget(sx, sy) {
+    const t = currentT();
+    const clampX = (v) => Math.max(0.6, Math.min(1.55, v));
+    const clampY = (v) => Math.max(0.55, Math.min(1.65, v));
+    if (state.editSide === 'both' || state.editSide === 'left') {
+      t.left.scaleX = clampX(sx);
+      t.left.scaleY = clampY(sy);
+    }
+    if (state.editSide === 'both' || state.editSide === 'right') {
+      t.right.scaleX = clampX(sx);
+      t.right.scaleY = clampY(sy);
+    }
+    syncSliders();
+  }
+
+  splitHandle.addEventListener('pointerdown', (e) => {
+    e.stopPropagation();
+    dragMode = 'split';
+    splitHandle.setPointerCapture(e.pointerId);
+  });
+
+  canvasWrap.addEventListener('pointerdown', (e) => {
+    activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    canvasWrap.setPointerCapture(e.pointerId);
+
+    if (activePointers.size === 2) {
+      const pts = Array.from(activePointers.values());
+      pinchStartDx = Math.abs(pts[0].x - pts[1].x);
+      pinchStartDy = Math.abs(pts[0].y - pts[1].y);
+      pinchStartDist = Math.hypot(pinchStartDx, pinchStartDy);
+      const s = getActiveSideObj();
+      pinchInitScaleX = s.scaleX;
+      pinchInitScaleY = s.scaleY;
+      dragMode = 'pinch';
+      return;
+    }
+
+    const rect = canvasWrap.getBoundingClientRect();
+    const relX = (e.clientX - rect.left) / rect.width;
+    if (state.splitMode && !state.holdBefore && Math.abs(relX - state.splitRatio) < 0.06) {
+      dragMode = 'split';
+    } else if (state.eraserMode && !state.holdBefore) {
+      dragMode = 'erase';
+      saveRetouchUndo();
+      const scale = canvas.width / rect.width;
+      const px = (e.clientX - rect.left) * scale;
+      const py = (e.clientY - rect.top) * scale;
+      const br = state.brushSize * scale * 0.55;
+      lastEraseX = px;
+      lastEraseY = py;
+      dabHealBrush(px, py, br);
+      updateBrushCursor(e.clientX - rect.left, e.clientY - rect.top);
+      render();
+    } else {
+      dragMode = 'overlay';
+      startX = e.clientX;
+      startY = e.clientY;
+      const t = currentT();
+      startCx = t.cx;
+      startCy = t.cy;
+      const s = getActiveSideObj();
+      startDx = s.dx;
+      startDy = s.dy;
+    }
+  });
+
+  window.addEventListener('pointermove', (e) => {
+    if (activePointers.has(e.pointerId)) {
+      activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    }
+    if (!dragMode) return;
+    const rect = canvasWrap.getBoundingClientRect();
+
+    if (dragMode === 'pinch' && activePointers.size >= 2) {
+      const pts = Array.from(activePointers.values());
+      const curDx = Math.abs(pts[0].x - pts[1].x);
+      const curDy = Math.abs(pts[0].y - pts[1].y);
+      const curDist = Math.hypot(curDx, curDy);
+
+      const deltaX = (curDx - pinchStartDx) / Math.max(80, rect.width * 0.45);
+      const deltaY = (curDy - pinchStartDy) / Math.max(80, rect.height * 0.35);
+      const deltaDist = (curDist - pinchStartDist) / Math.max(90, rect.width * 0.45);
+
+      const nextX = pinchInitScaleX + (Math.abs(deltaX) > Math.abs(deltaY) * 1.4 ? deltaX : deltaDist);
+      const nextY = pinchInitScaleY + (Math.abs(deltaY) > Math.abs(deltaX) * 1.4 ? deltaY : deltaDist);
+      applyScaleToTarget(nextX, nextY);
+      render();
+      return;
+    }
+
+    if (dragMode === 'erase') {
+      const scale = canvas.width / rect.width;
+      const px = (e.clientX - rect.left) * scale;
+      const py = (e.clientY - rect.top) * scale;
+      const br = state.brushSize * scale * 0.55;
+      if (lastEraseX !== null && lastEraseY !== null) {
+        strokeHealLine(lastEraseX, lastEraseY, px, py, br);
+      } else {
+        dabHealBrush(px, py, br);
+      }
+      lastEraseX = px;
+      lastEraseY = py;
+      updateBrushCursor(e.clientX - rect.left, e.clientY - rect.top);
+      render();
+      return;
+    }
+
+    if (dragMode === 'split') {
+      state.splitRatio = Math.max(0.08, Math.min(0.92, (e.clientX - rect.left) / rect.width));
+      render();
+    } else if (dragMode === 'overlay') {
+      const dx = (e.clientX - startX) / rect.width;
+      const dy = (e.clientY - startY) / rect.height;
+      const t = currentT();
+      if (state.mode === 'brow' && state.editSide !== 'both') {
+        const target = state.editSide === 'left' ? t.left : t.right;
+        target.dx = Math.max(-0.18, Math.min(0.18, startDx + dx));
+        target.dy = Math.max(-0.18, Math.min(0.18, startDy + dy));
+      } else {
+        t.cx = Math.max(0.2, Math.min(0.8, startCx + dx));
+        t.cy = Math.max(0.15, Math.min(0.85, startCy + dy));
+      }
+      render();
+    }
+  });
+
+  let lastCursorX = null, lastCursorY = null;
+
+  function updateBrushCursor(cx, cy) {
+    if (!state.eraserMode || state.holdBefore) {
+      brushCursor.classList.add('hidden');
+      return;
+    }
+    const rect = canvasWrap.getBoundingClientRect();
+    if (cx !== undefined && cy !== undefined) {
+      lastCursorX = cx;
+      lastCursorY = cy;
+    } else if (lastCursorX === null || lastCursorY === null) {
+      lastCursorX = rect.width * (state.splitMode ? 0.72 : 0.5);
+      lastCursorY = rect.height * 0.42;
+    }
+    const sz = state.brushSize * 1.1;
+    brushCursor.style.width = sz + 'px';
+    brushCursor.style.height = sz + 'px';
+    brushCursor.style.left = lastCursorX + 'px';
+    brushCursor.style.top = lastCursorY + 'px';
+    brushCursor.classList.remove('hidden');
+  }
+
+  function clearPointer(e) {
+    activePointers.delete(e.pointerId);
+    if (dragMode === 'erase') {
+      lastEraseX = null;
+      lastEraseY = null;
+    }
+    if (activePointers.size < 2 && dragMode === 'pinch') dragMode = null;
+    if (activePointers.size === 0) dragMode = null;
+  }
+  window.addEventListener('pointerup', clearPointer);
+  window.addEventListener('pointercancel', clearPointer);
+
+  document.getElementById('photoInput').addEventListener('change', (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const img = new Image();
+      img.onload = () => {
+        if (state.mode === 'brow') {
+          state.browImg = img;
+          state.isDemo = false;
+          sampleSkinTone(img);
+          clearRetouch();
+          drawBasePhoto();
+          state.browTransform = defaultBrowT();
+        } else {
+          const ang = state.lashAngle;
+          state.lashImages[ang] = img;
+          const map = {
+            front: { thumbId: 'lashThumbFront', phId: 'lashPhFront' },
+            left:  { thumbId: 'lashThumbLeft',  phId: 'lashPhLeft' },
+            right: { thumbId: 'lashThumbRight', phId: 'lashPhRight' }
+          };
+          const th = document.getElementById(map[ang].thumbId);
+          th.src = ev.target.result;
+          th.classList.remove('hidden');
+          document.getElementById(map[ang].phId).classList.add('hidden');
+        }
+        syncSliders();
+        render();
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+    e.target.value = '';
+  });
+
+  document.getElementById('btnDemoReset').addEventListener('click', () => {
+    if (state.mode === 'brow') {
+      state.browImg = null;
+      clearRetouch();
+      state.browTransform = defaultBrowT();
+      drawBasePhoto();
+    } else {
+      state.lashImages[state.lashAngle] = null;
+      const map = {
+        front: { thumbId: 'lashThumbFront', phId: 'lashPhFront' },
+        left:  { thumbId: 'lashThumbLeft',  phId: 'lashPhLeft' },
+        right: { thumbId: 'lashThumbRight', phId: 'lashPhRight' }
+      };
+      document.getElementById(map[state.lashAngle].thumbId).classList.add('hidden');
+      document.getElementById(map[state.lashAngle].phId).classList.remove('hidden');
+      state.lashTransform = defaultLashT();
+    }
+    syncSliders();
+    render();
+  });
+
+  document.querySelectorAll('.mode-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const nextMode = btn.dataset.mode;
+      if (nextMode === state.mode) return;
+      saveCurrentModeView();
+      document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.mode = nextMode;
+      applyModeView(nextMode);
+      document.getElementById('browControls').classList.toggle('hidden', state.mode !== 'brow');
+      document.getElementById('lashControls').classList.toggle('hidden', state.mode !== 'lash');
+      document.getElementById('browSideStrip').classList.toggle('hidden', state.mode !== 'brow');
+      document.getElementById('lashAngleStrip').classList.toggle('hidden', state.mode !== 'lash');
+      document.getElementById('btnAutoClean').classList.toggle('hidden', state.mode !== 'brow');
+      document.getElementById('btnCleanStray').classList.toggle('hidden', state.mode !== 'brow');
+      if (state.mode !== 'brow') {
+        state.eraserMode = false;
+        document.getElementById('btnCleanStray').classList.remove('on');
+        document.getElementById('eraserBar').classList.add('hidden');
+        brushCursor.classList.add('hidden');
+      } else {
+        drawBasePhoto();
+      }
+      syncSliders();
+      render();
+    });
+  });
+
+  document.querySelectorAll('#sideSeg .side-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#sideSeg .side-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.editSide = btn.dataset.side;
+      syncSliders();
+    });
+  });
+
+  function setActiveLashAngle(angle) {
+    state.lashAngle = angle;
+    document.querySelectorAll('#lashAngleSeg .side-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.angle === angle);
+    });
+    document.querySelectorAll('#lashPhotoGrid .lash-slot').forEach(slot => {
+      slot.classList.toggle('active', slot.dataset.angle === angle);
+    });
+    syncSliders();
+    render();
+  }
+
+  document.querySelectorAll('#lashAngleSeg .side-btn').forEach(btn => {
+    btn.addEventListener('click', () => setActiveLashAngle(btn.dataset.angle));
+  });
+
+  document.querySelectorAll('#lashPhotoGrid .lash-slot').forEach(slot => {
+    slot.addEventListener('click', (e) => {
+      if (e.target.closest('label') || e.target.tagName === 'INPUT') return;
+      setActiveLashAngle(slot.dataset.angle);
+    });
+  });
+
+  [
+    { angle: 'front', inputId: 'lashFileFront', thumbId: 'lashThumbFront', phId: 'lashPhFront' },
+    { angle: 'left',  inputId: 'lashFileLeft',  thumbId: 'lashThumbLeft',  phId: 'lashPhLeft' },
+    { angle: 'right', inputId: 'lashFileRight', thumbId: 'lashThumbRight', phId: 'lashPhRight' }
+  ].forEach(({ angle, inputId, thumbId, phId }) => {
+    document.getElementById(inputId).addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          state.lashImages[angle] = img;
+          const th = document.getElementById(thumbId);
+          th.src = ev.target.result;
+          th.classList.remove('hidden');
+          document.getElementById(phId).classList.add('hidden');
+          setActiveLashAngle(angle);
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  });
+
+  const btnSplit = document.getElementById('btnSplitMode');
+  const btnHold = document.getElementById('btnHoldBefore');
+  const btnGuide = document.getElementById('btnGuideLines');
+  const btnAutoClean = document.getElementById('btnAutoClean');
+  const btnClean = document.getElementById('btnCleanStray');
+
+  btnAutoClean.addEventListener('click', () => {
+    state.autoCleanOn = !state.autoCleanOn;
+    btnAutoClean.classList.toggle('on', state.autoCleanOn);
+    if (state.autoCleanOn) {
+      runAutoCleanStray();
+    }
+    render();
+  });
+
+  btnSplit.addEventListener('click', () => {
+    state.splitMode = !state.splitMode;
+    btnSplit.classList.toggle('on', state.splitMode);
+    render();
+  });
+
+  btnHold.addEventListener('click', () => {
+    state.holdBefore = !state.holdBefore;
+    btnHold.classList.toggle('on', state.holdBefore);
+    render();
+  });
+
+  btnGuide.addEventListener('click', () => {
+    state.showGuides = !state.showGuides;
+    btnGuide.classList.toggle('on', state.showGuides);
+    document.getElementById('guideBar').classList.toggle('hidden', !state.showGuides);
+    render();
+  });
+
+  document.getElementById('slGuideOpacity').addEventListener('input', (e) => {
+    const v = parseInt(e.target.value, 10);
+    state.guideOpacity = v / 100;
+    document.getElementById('valGuideOpacity').textContent = v + '%';
+    render();
+  });
+
+  document.querySelectorAll('#guideColorDots .guide-dot').forEach(dot => {
+    dot.addEventListener('click', () => {
+      document.querySelectorAll('#guideColorDots .guide-dot').forEach(d => d.classList.remove('active'));
+      dot.classList.add('active');
+      state.guideRgb = dot.dataset.rgb;
+      render();
+    });
+  });
+
+  btnClean.addEventListener('click', () => {
+    state.eraserMode = !state.eraserMode;
+    btnClean.classList.toggle('on', state.eraserMode);
+    document.getElementById('eraserBar').classList.toggle('hidden', !state.eraserMode);
+    if (state.eraserMode) {
+      // Show circular guide immediately so user sees exact brush size
+      updateBrushCursor();
+    } else {
+      brushCursor.classList.add('hidden');
+    }
+    render();
+  });
+
+  document.getElementById('slBrushSize').addEventListener('input', (e) => {
+    const v = parseInt(e.target.value, 10);
+    state.brushSize = v;
+    document.getElementById('valBrushSize').textContent = v;
+    // Live-resize circular guide while adjusting slider
+    if (state.eraserMode) updateBrushCursor();
+  });
+
+  document.getElementById('btnEraserUndo').addEventListener('click', () => {
+    if (!retouchUndoStack.length) return;
+    const prev = retouchUndoStack.pop();
+    const im = new Image();
+    im.onload = () => {
+      retouchCtx.clearRect(0, 0, retouchCanvas.width, retouchCanvas.height);
+      retouchCtx.drawImage(im, 0, 0, retouchCanvas.width, retouchCanvas.height);
+      render();
+    };
+    im.src = prev;
+  });
+
+  document.getElementById('btnEraserClear').addEventListener('click', () => {
+    clearRetouch();
+    render();
+  });
+
+  document.getElementById('btnSyncSym').addEventListener('click', () => {
+    const t = currentT();
+    const avgSX = (t.left.scaleX + t.right.scaleX) * 0.5;
+    const avgSY = (t.left.scaleY + t.right.scaleY) * 0.5;
+    const avgAng = Math.round((t.left.angle + t.right.angle) * 0.5);
+    t.left  = { dx: 0, dy: 0, scaleX: avgSX, scaleY: avgSY, angle: avgAng };
+    t.right = { dx: 0, dy: 0, scaleX: avgSX, scaleY: avgSY, angle: avgAng };
+    syncSliders();
+    render();
+  });
+
+  document.getElementById('btnResetPos').addEventListener('click', () => {
+    if (state.mode === 'brow') {
+      state.browTransform = defaultBrowT();
+      clearRetouch();
+    } else {
+      state.lashTransform = defaultLashT();
+    }
+    syncSliders();
+    render();
+  });
+
+  function bindChipGroup(containerId, onSelect) {
+    const box = document.getElementById(containerId);
+    box.querySelectorAll('button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        box.querySelectorAll('button').forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        onSelect(btn);
+        render();
+      });
+    });
+  }
+
+  bindChipGroup('faceShapeGrid', (btn) => {
+    const face = btn.dataset.face;
+    state.faceShape = face;
+    const rec = FACE_RECS[face];
+    document.getElementById('browFaceLabel').textContent = rec.label;
+    document.getElementById('faceRecText').innerHTML = rec.html;
+
+    state.browShape = rec.shape;
+    state.browTech = rec.tech;
+    document.querySelectorAll('#browShapeGrid button').forEach(b => b.classList.toggle('selected', b.dataset.shape === rec.shape));
+    document.querySelectorAll('#browTechGrid button').forEach(b => b.classList.toggle('selected', b.dataset.tech === rec.tech));
+    document.getElementById('browShapeLabel').textContent = SHAPE_NAMES[rec.shape];
+    document.getElementById('browTechLabel').textContent = TECH_NAMES[rec.tech];
+    document.getElementById('techDescBox').innerHTML = TECH_DESCS[rec.tech];
+  });
+
+  document.querySelectorAll('#browGenderSeg .side-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const gender = btn.dataset.gender;
+      state.browGender = gender;
+      document.querySelectorAll('#browGenderSeg .side-btn').forEach(b => b.classList.toggle('active', b === btn));
+      document.querySelectorAll('#browShapeGrid .opt-btn').forEach(opt => {
+        opt.classList.toggle('hidden', opt.dataset.gender !== gender);
+      });
+      const defShape = gender === 'male' ? 'male' : 'natural';
+      state.browShape = defShape;
+      document.querySelectorAll('#browShapeGrid .opt-btn').forEach(opt => {
+        opt.classList.toggle('selected', opt.dataset.shape === defShape);
+      });
+      document.getElementById('browShapeLabel').textContent = SHAPE_NAMES[defShape];
+      if (state.autoCleanOn) runAutoCleanStray();
+      render();
+    });
+  });
+
+  bindChipGroup('browShapeGrid', (btn) => {
+    state.browShape = btn.dataset.shape;
+    document.getElementById('browShapeLabel').textContent = SHAPE_NAMES[state.browShape];
+    if (state.autoCleanOn) runAutoCleanStray();
+  });
+
+  bindChipGroup('browTechGrid', (btn) => {
+    state.browTech = btn.dataset.tech;
+    document.getElementById('browTechLabel').textContent = TECH_NAMES[state.browTech];
+    document.getElementById('techDescBox').innerHTML = TECH_DESCS[state.browTech];
+  });
+
+  bindChipGroup('browColorGrid', (btn) => { state.browColor = btn.dataset.color; });
+
+  bindChipGroup('lashTypeGrid', (btn) => {
+    state.lashType = btn.dataset.lashtype;
+    document.getElementById('lashTypeLabel').textContent = state.lashType === 'perm' ? '속눈썹펌' : '속눈썹 연장';
+    document.getElementById('permOptionsCard').classList.toggle('hidden', state.lashType !== 'perm');
+    document.getElementById('extOptionsCard').classList.toggle('hidden', state.lashType !== 'ext');
+  });
+
+  bindChipGroup('permCurlGrid', (btn) => {
+    state.permCurl = btn.dataset.curl;
+    document.getElementById('permCurlLabel').textContent = state.permCurl + '컬';
+    document.getElementById('lashDescBox').innerHTML = PERM_DESCS[state.permCurl];
+  });
+
+  bindChipGroup('extStyleGrid', (btn) => {
+    state.extStyle = btn.dataset.ext;
+    document.getElementById('extStyleLabel').textContent = btn.querySelector('span').textContent;
+    document.getElementById('extDescBox').innerHTML = EXT_DESCS[state.extStyle];
+  });
+
+  bindChipGroup('lashLengthGrid', (btn) => { state.lashLength = parseFloat(btn.dataset.len); });
+
+  document.getElementById('slGap').addEventListener('input', (e) => {
+    const v = parseInt(e.target.value, 10);
+    currentT().gap = v;
+    document.getElementById('valGap').textContent = v;
+    render();
+  });
+
+  document.getElementById('slScaleX').addEventListener('input', (e) => {
+    const v = parseInt(e.target.value, 10);
+    const t = currentT();
+    if (state.editSide === 'both' || state.editSide === 'left') t.left.scaleX = v / 100;
+    if (state.editSide === 'both' || state.editSide === 'right') t.right.scaleX = v / 100;
+    document.getElementById('valScaleX').textContent = v + '%';
+    render();
+  });
+
+  document.getElementById('slScaleY').addEventListener('input', (e) => {
+    const v = parseInt(e.target.value, 10);
+    const t = currentT();
+    if (state.editSide === 'both' || state.editSide === 'left') t.left.scaleY = v / 100;
+    if (state.editSide === 'both' || state.editSide === 'right') t.right.scaleY = v / 100;
+    document.getElementById('valScaleY').textContent = v + '%';
+    render();
+  });
+
+  document.getElementById('slAngle').addEventListener('input', (e) => {
+    const v = parseInt(e.target.value, 10);
+    const t = currentT();
+    if (state.editSide === 'both' || state.editSide === 'left') t.left.angle = v;
+    if (state.editSide === 'both' || state.editSide === 'right') t.right.angle = v;
+    document.getElementById('valAngle').textContent = v + '°';
+    render();
+  });
+
+  document.getElementById('slOpacity').addEventListener('input', (e) => {
+    const v = parseInt(e.target.value, 10);
+    currentT().opacity = v / 100;
+    document.getElementById('valOpacity').textContent = v + '%';
+    render();
+  });
+
+  document.getElementById('btnSavePng').addEventListener('click', () => {
+    const outCanvas = document.createElement('canvas');
+    outCanvas.width = 900;
+    outCanvas.height = 1200;
+    const oCtx = outCanvas.getContext('2d');
+    renderToContext(oCtx, outCanvas.width, outCanvas.height, true);
+    const dataUrl = outCanvas.toDataURL('image/png');
+    const a = document.createElement('a');
+    a.href = dataUrl;
+    a.download = `beauty-the-young-sim-${Date.now()}.png`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  });
+
+  window.addEventListener('resize', resizeCanvas);
+  resizeCanvas();
+  loadDemoImage();
+})();
+</script>
+<script id="btyCustomerScript">
+/* ═══════════════════════════════════════════════════════════════════════════════
+   고객 정보 입력 바 (고객 이름 · 전화번호)
+   · 입력값은 브라우저 저장소(localStorage)에 저장하지 않고 현재 화면에서만 유지합니다.
+   · 반영구/속눈썹 탭 전환에도 그대로 남고, '지우기' 버튼은 고객 정보만 비웁니다.
+   · 결과 저장(PNG) 시 하단 정보 바 오른쪽에 고객 이름·전화번호가 함께 그려집니다.
+   ═══════════════════════════════════════════════════════════════════════════════ */
+(function () {
+  'use strict';
+
+  const nameInput = document.getElementById('customerName');
+  const phoneInput = document.getElementById('customerPhone');
+  const clearBtn = document.getElementById('btnCustomerClear');
+  const chip = document.getElementById('canvasCustomerChip');
+  if (!nameInput || !phoneInput || !clearBtn) return;
+
+  const onlyDigits = (s) => String(s || '').replace(/\D/g, '');
+  const countDigits = (s) => (String(s || '').match(/\d/g) || []).length;
+
+  /* 한국 전화번호 자동 하이픈: 01012345678 → 010-1234-5678, 0212345678 → 02-1234-5678 */
+  function formatPhone(raw) {
+    const d = onlyDigits(raw).slice(0, 11);
+    if (!d) return '';
+    if (d.startsWith('02')) {
+      if (d.length <= 2) return d;
+      if (d.length <= 6) return d.slice(0, 2) + '-' + d.slice(2);
+      if (d.length <= 9) return d.slice(0, 2) + '-' + d.slice(2, 5) + '-' + d.slice(5);
+      return d.slice(0, 2) + '-' + d.slice(2, 6) + '-' + d.slice(6, 10);
+    }
+    if (d.length <= 3) return d;
+    if (d.length <= 7) return d.slice(0, 3) + '-' + d.slice(3);
+    if (d.length <= 10) return d.slice(0, 3) + '-' + d.slice(3, 7) + '-' + d.slice(7);
+    return d.slice(0, 3) + '-' + d.slice(3, 7) + '-' + d.slice(7, 11);
+  }
+
+  function caretForDigits(formatted, n) {
+    if (n <= 0) return 0;
+    let seen = 0;
+    for (let i = 0; i < formatted.length; i++) {
+      if (/\d/.test(formatted[i])) {
+        seen++;
+        if (seen >= n) return i + 1;
+      }
+    }
+    return formatted.length;
+  }
+
+  function customerInfo() {
+    return {
+      name: (nameInput.value || '').trim().replace(/\s+/g, ' '),
+      phone: (phoneInput.value || '').trim()
+    };
+  }
+
+  function updateUI() {
+    const { name, phone } = customerInfo();
+    const empty = !name && !phone;
+    clearBtn.disabled = empty;
+    if (chip) {
+      const text = [name, phone].filter(Boolean).join(' · ');
+      chip.textContent = text ? '👤 ' + text : '';
+      chip.classList.toggle('hidden', !text);
+      if (text) chip.title = text;
+      else chip.removeAttribute('title');
+    }
+  }
+
+  nameInput.addEventListener('input', updateUI);
+
+  phoneInput.addEventListener('input', () => {
+    const el = phoneInput;
+    const prev = el.value;
+    const caret = el.selectionStart == null ? prev.length : el.selectionStart;
+    const digitsBefore = countDigits(prev.slice(0, caret));
+    const next = formatPhone(prev);
+    if (next !== prev) el.value = next;
+    if (document.activeElement === el) {
+      try {
+        const pos = caretForDigits(next, Math.min(digitsBefore, countDigits(next)));
+        el.setSelectionRange(pos, pos);
+      } catch (e) { /* noop */ }
+    }
+    updateUI();
+  });
+
+  nameInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); phoneInput.focus(); }
+  });
+  phoneInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); phoneInput.blur(); }
+  });
+
+  clearBtn.addEventListener('click', () => {
+    nameInput.value = '';
+    phoneInput.value = '';
+    updateUI();
+  });
+
+  /* 결과 저장(PNG) 하단 정보 바 오른쪽에 고객 이름·전화번호를 그립니다. */
+  function fitText(targetCtx, text, maxW) {
+    let t = String(text || '');
+    if (targetCtx.measureText(t).width <= maxW) return t;
+    const ell = '…';
+    while (t.length > 1 && targetCtx.measureText(t + ell).width > maxW) t = t.slice(0, -1);
+    return t + ell;
+  }
+
+  window.btySimDrawCustomerFooter = function (targetCtx, w, h, titleText) {
+    const { name, phone } = customerInfo();
+    if (!name && !phone) return;
+    const pad = 22;
+
+    targetCtx.save();
+    /* 왼쪽 제목·저작권 문구가 차지하는 폭을 재서 겹치지 않게 오른쪽 정렬 폭을 계산 */
+    targetCtx.font = '700 18px Pretendard, sans-serif';
+    const titleW = targetCtx.measureText(titleText || '').width;
+    targetCtx.font = '500 13px Pretendard, sans-serif';
+    const copyW = targetCtx.measureText('© 뷰티더영® 위례본점 · 상표등록 제40-2592097호 (무단 도용 금지)').width;
+    const leftMax = pad + Math.max(titleW, copyW);
+    const maxW = Math.max(80, w - pad - leftMax - 16);
+
+    targetCtx.textAlign = 'right';
+    targetCtx.textBaseline = 'alphabetic';
+    let line1 = name ? '고객: ' + name : '';
+    let line2 = phone || '';
+    if (!name && phone) line1 = '고객: ' + phone;
+    if (line1) {
+      targetCtx.fillStyle = '#2C241B';
+      targetCtx.font = '700 16px Pretendard, sans-serif';
+      targetCtx.fillText(fitText(targetCtx, line1, maxW), w - pad, h - 36);
+    }
+    if (line2) {
+      targetCtx.fillStyle = '#6B5E4B';
+      targetCtx.font = '600 14px Pretendard, sans-serif';
+      targetCtx.fillText(fitText(targetCtx, line2, maxW), w - pad, h - 14);
+    }
+    targetCtx.restore();
+  };
+
+  updateUI();
+})();
+</script>
+<script id="btyGateScript">
+/* ═══════════════════════════════════════════════════════════════════════════════
+   뷰티더영 시술 매핑 시뮬레이터 · 구매자 고유 PIN 잠금 게이트 (스크립트)
+   ───────────────────────────────────────────────────────────────────────────────
+   [원장님·운영용 메모 — 화면에 표시되지 않음]
+   1) PIN은 평문으로 저장하지 않습니다. 4~6자리 숫자의 SHA-256(hex) 해시만 기록합니다.
+      · 새 구매자 PIN 발급: pin-admin.html 에서 고유 PIN·해시 생성
+        → 아래 ALLOWED_PIN_RECORDS 에 레코드 추가(오프라인 배포용)
+        → 또는 Supabase(sim_pins) 연동 후에는 서버에서 바로 발급·해지.
+      · 해시 직접 만들기(터미널):  printf '%s' '1234' | sha256sum
+   2) 레코드 형식: { hash, label, active, maxDevices }
+      · active:false → 즉시 사용 정지(같은 해시로 재인증 불가)
+      · maxDevices → 이 PIN으로 등록 가능한 기기 수(기본 2 = 본인 폰·태블릿)
+   3) 기기 바인딩(타인 공유 방지):
+      · 브라우저마다 고유 bty_sim_device_id 를 만들어 저장하고,
+        인증 성공 시 PIN 해시에 그 기기 ID를 묶습니다.
+      · Supabase 연동 전(로컬 미리보기)에는 브라우저 localStorage(bty_sim_bound_devices)
+        로 같은 규칙을 미리 시뮬레이션합니다. (같은 브라우저 pin-admin.html 의 '기기 초기화'로 해제 가능)
+      · Supabase 연동 후에는 서버 sim_pins.bound_devices 가 기준이 되어,
+        해지·기기 초과·다른 기기 접속 시 새로고침만 해도 즉시 잠깁니다.
+   4) Supabase 연동: 아래 SIM_SUPABASE.anonKey 를 채우면 원격 검증(RPC sim_pin_verify /
+      sim_pin_check)이 자동 활성화됩니다. (테이블·RPC 생성 SQL은 pin-admin.html 하단에서 복사)
+   5) 로컬 미리보기: 같은 브라우저에서 pin-admin.html 로 발급한 PIN은
+      localStorage(bty_sim_extra_pin_records)를 통해 시뮬레이터에서 바로 테스트됩니다.
+   ═══════════════════════════════════════════════════════════════════════════════ */
+(function () {
+  'use strict';
+
+  /* ── localStorage 키 ── */
+  const LS_UNLOCKED   = 'bty_sim_pin_unlocked';      // '1' = 인증됨
+  const LS_PIN_HASH   = 'bty_sim_pin_hash';          // 인증에 성공한 PIN의 SHA-256 해시
+  const LS_SHOP_LABEL = 'bty_sim_shop_label';        // 인증된 구매자 상호/표시명
+  const LS_DEVICE_ID  = 'bty_sim_device_id';         // 이 브라우저의 고유 기기 ID
+  const LS_BOUND_DEVS = 'bty_sim_bound_devices';     // 로컬 미리보기용 기기 등록표 { pinHash: [deviceId, ...] }
+  const LS_EXTRA_RECS = 'bty_sim_extra_pin_records'; // 같은 브라우저 pin-admin.html 이 발급한 레코드
+
+  /* ── Supabase 연결 훅 (테이블 생성 승인 전까지 anonKey 는 비워 둠 = 로컬 모드) ── */
+  const SIM_SUPABASE = {
+    url: 'https://kjavwewsnhvdbfieofcj.supabase.co',
+    anonKey: '',                 // TODO(승인 후): 공개 anon key 입력 → 원격 PIN 검증·기기 바인딩 자동 활성화
+    rpcVerify: 'sim_pin_verify', // (p_pin_hash, p_device_id) → { ok, label, max_devices, bound } | { ok:false, reason }
+    rpcCheck:  'sim_pin_check'   // (p_pin_hash, p_device_id) → 재방문 시 해지·기기 초과 즉시 잠금
+  };
+
+  /* ── 구매자별 고유 PIN 레코드 (평문 PIN 없음 · SHA-256 hex + 메타데이터) ──
+     새 구매자 추가 예:
+       { hash: 'pin-admin.html에서 생성한 SHA-256 해시', label: '위례 OO뷰티', active: true, maxDevices: 2 },
+  */
+  const ALLOWED_PIN_RECORDS = [
+    { hash: '2baab0452bed0c8f2d0ccff962de00a6e9c1eb3f6714ca64f2d24807f9bdaf21', label: '원장님 미리보기', active: true, maxDevices: 2 }
+  ];
+  const DEFAULT_MAX_DEVICES = 2;
+
+  /* ── 메시지 ── */
+  const MSG_INVALID = '등록되지 않은 PIN이거나 비활성화된 번호입니다. 입금 확인 후 발급받은 고유 PIN을 입력해 주세요.';
+
+  /* ── DOM ── */
+  const gate     = document.getElementById('btyGate');
+  const appShell = document.querySelector('.app-shell');
+  const form     = document.getElementById('gatePinForm');
+  const input    = document.getElementById('gatePinInput');
+  const btn      = document.getElementById('gatePinBtn');
+  const msgEl    = document.getElementById('gatePinMsg');
+  const noticeEl = document.getElementById('gateNotice');
+  const copyBtn  = document.getElementById('gateCopyBtn');
+  if (!gate || !form || !input || !btn) return;
+
+  /* ── 작은 유틸 ── */
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }
+  function lsDel(k) { try { localStorage.removeItem(k); } catch (e) {} }
+
+  function getDeviceId() {
+    let id = lsGet(LS_DEVICE_ID);
+    if (id && /^[A-Za-z0-9._-]{8,64}$/.test(id)) return id;
+    try {
+      id = (window.crypto && typeof crypto.randomUUID === 'function')
+        ? crypto.randomUUID()
+        : 'dev-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 12);
+    } catch (e) {
+      id = 'dev-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 12);
+    }
+    lsSet(LS_DEVICE_ID, id);
+    return id;
+  }
+
+  function readBoundDevices() {
+    try {
+      const m = JSON.parse(lsGet(LS_BOUND_DEVS) || '{}');
+      return (m && typeof m === 'object' && !Array.isArray(m)) ? m : {};
+    } catch (e) { return {}; }
+  }
+  function writeBoundDevices(map) { lsSet(LS_BOUND_DEVS, JSON.stringify(map)); }
+
+  /* ── SHA-256 (crypto.subtle 우선, file:// 등 미지원 환경은 순수 JS 구현으로 대체) ── */
+  const K256 = [
+    0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+    0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+    0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+    0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+    0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+    0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+    0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+    0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
+  ];
+  function sha256HexSync(str) {
+    function rr(x, n) { return (x >>> n) | (x << (32 - n)); }
+    const bytes = [];
+    const s = unescape(encodeURIComponent(String(str)));
+    for (let i = 0; i < s.length; i++) bytes.push(s.charCodeAt(i) & 255);
+    const bitLen = bytes.length * 8;
+    bytes.push(0x80);
+    while (bytes.length % 64 !== 56) bytes.push(0);
+    const hi = Math.floor(bitLen / 0x100000000), lo = bitLen >>> 0;
+    bytes.push((hi >>> 24) & 255, (hi >>> 16) & 255, (hi >>> 8) & 255, hi & 255,
+               (lo >>> 24) & 255, (lo >>> 16) & 255, (lo >>> 8) & 255, lo & 255);
+    const H = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19];
+    for (let j = 0; j < bytes.length; j += 64) {
+      const w = new Array(64);
+      for (let t = 0; t < 16; t++) {
+        w[t] = (bytes[j + t * 4] << 24) | (bytes[j + t * 4 + 1] << 16) | (bytes[j + t * 4 + 2] << 8) | bytes[j + t * 4 + 3];
+      }
+      for (let t = 16; t < 64; t++) {
+        const s0 = rr(w[t - 15], 7) ^ rr(w[t - 15], 18) ^ (w[t - 15] >>> 3);
+        const s1 = rr(w[t - 2], 17) ^ rr(w[t - 2], 19) ^ (w[t - 2] >>> 10);
+        w[t] = (w[t - 16] + s0 + w[t - 7] + s1) | 0;
+      }
+      let a = H[0], b = H[1], c = H[2], d = H[3], e = H[4], f = H[5], g = H[6], h = H[7];
+      for (let t = 0; t < 64; t++) {
+        const S1 = rr(e, 6) ^ rr(e, 11) ^ rr(e, 25);
+        const ch = (e & f) ^ (~e & g);
+        const t1 = (h + S1 + ch + K256[t] + w[t]) | 0;
+        const S0 = rr(a, 2) ^ rr(a, 13) ^ rr(a, 22);
+        const maj = (a & b) ^ (a & c) ^ (b & c);
+        const t2 = (S0 + maj) | 0;
+        h = g; g = f; f = e; e = (d + t1) | 0; d = c; c = b; b = a; a = (t1 + t2) | 0;
+      }
+      H[0] = (H[0] + a) | 0; H[1] = (H[1] + b) | 0; H[2] = (H[2] + c) | 0; H[3] = (H[3] + d) | 0;
+      H[4] = (H[4] + e) | 0; H[5] = (H[5] + f) | 0; H[6] = (H[6] + g) | 0; H[7] = (H[7] + h) | 0;
+    }
+    return H.map(function (x) { return (x >>> 0).toString(16).padStart(8, '0'); }).join('');
+  }
+  async function sha256Hex(str) {
+    if (window.crypto && crypto.subtle && typeof crypto.subtle.digest === 'function' && typeof TextEncoder !== 'undefined') {
+      try {
+        const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(str)));
+        return Array.from(new Uint8Array(buf)).map(function (b) { return b.toString(16).padStart(2, '0'); }).join('');
+      } catch (e) { /* 아래 순수 JS 구현으로 대체 */ }
+    }
+    return sha256HexSync(str);
+  }
+
+  /* ── PIN 레코드 조회 (로컬 미리보기: pin-admin 이 발급한 레코드가 정적 레코드보다 우선) ── */
+  function readExtraRecords() {
+    try {
+      const arr = JSON.parse(lsGet(LS_EXTRA_RECS) || '[]');
+      return Array.isArray(arr) ? arr.filter(function (r) { return r && typeof r.hash === 'string'; }) : [];
+    } catch (e) { return []; }
+  }
+  function findLocalRecord(hash) {
+    const extra = readExtraRecords();
+    for (let i = 0; i < extra.length; i++) if (extra[i].hash === hash) return extra[i];
+    for (let i = 0; i < ALLOWED_PIN_RECORDS.length; i++) if (ALLOWED_PIN_RECORDS[i].hash === hash) return ALLOWED_PIN_RECORDS[i];
+    return null;
+  }
+
+  /* ── 로컬 검증 + 기기 바인딩(미리보기) ── */
+  function maxDevicesOf(rec) {
+    const n = Number(rec && rec.maxDevices);
+    return (isFinite(n) && n > 0) ? Math.floor(n) : DEFAULT_MAX_DEVICES;
+  }
+  function checkLocalByHash(hash, deviceId) {
+    const rec = findLocalRecord(hash);
+    if (!rec || rec.active !== true) return { ok: false, reason: 'not_found' };
+    const maxDevices = maxDevicesOf(rec);
+    const registry = readBoundDevices();
+    const devs = Array.isArray(registry[hash]) ? registry[hash].slice() : [];
+    if (devs.indexOf(deviceId) === -1) {
+      if (devs.length >= maxDevices) return { ok: false, reason: 'device_limit', max_devices: maxDevices };
+      devs.push(deviceId);
+      registry[hash] = devs;
+      writeBoundDevices(registry);
+    }
+    return { ok: true, label: rec.label || '구매자', max_devices: maxDevices, bound: devs.length };
+  }
+
+  /* ── Supabase 원격 검증 훅 ── */
+  function supabaseReady() {
+    return !!(SIM_SUPABASE.url && SIM_SUPABASE.anonKey && typeof fetch === 'function');
+  }
+  async function callRpc(fnName, payload) {
+    const res = await fetch(SIM_SUPABASE.url + '/rest/v1/rpc/' + fnName, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'apikey': SIM_SUPABASE.anonKey,
+        'Authorization': 'Bearer ' + SIM_SUPABASE.anonKey
+      },
+      body: JSON.stringify(payload)
+    });
+    if (!res.ok) throw new Error('Supabase RPC ' + fnName + ' HTTP ' + res.status);
+    const data = await res.json();
+    return Array.isArray(data) ? (data[0] || { ok: false, reason: 'not_found' }) : (data || { ok: false, reason: 'not_found' });
+  }
+  function normalizeResult(r) {
+    if (!r || typeof r !== 'object') return { ok: false, reason: 'not_found' };
+    if (r.ok === true) {
+      return {
+        ok: true,
+        label: r.label || '구매자',
+        max_devices: Number(r.max_devices) || DEFAULT_MAX_DEVICES,
+        bound: Array.isArray(r.bound) ? r.bound.length : undefined
+      };
+    }
+    return { ok: false, reason: r.reason || 'not_found', max_devices: r.max_devices };
+  }
+  async function verifyPinByHash(hash, deviceId) {
+    if (supabaseReady()) {
+      // 서버가 active·max_devices·bound_devices 를 확인하고, 자리가 있으면 이 기기를 bound_devices 에 추가한다.
+      return normalizeResult(await callRpc(SIM_SUPABASE.rpcVerify, { p_pin_hash: hash, p_device_id: deviceId }));
+    }
+    return checkLocalByHash(hash, deviceId);
+  }
+  async function recheckSavedByHash(hash, deviceId) {
+    if (supabaseReady()) {
+      // 재방문 시: 해지(active=false)·기기 초과·다른 기기 여부를 서버에서 다시 확인 → 즉시 잠금
+      return normalizeResult(await callRpc(SIM_SUPABASE.rpcCheck, { p_pin_hash: hash, p_device_id: deviceId }));
+    }
+    return checkLocalByHash(hash, deviceId);
+  }
+
+  /* ── 화면 상태 ── */
+  function setMsg(text, kind) {
+    msgEl.textContent = text || '';
+    msgEl.className = 'bty-pin-msg' + (kind ? ' is-' + kind : '');
+  }
+  function setNotice(text) {
+    if (!noticeEl) return;
+    if (text) { noticeEl.textContent = text; noticeEl.classList.remove('hidden'); }
+    else { noticeEl.textContent = ''; noticeEl.classList.add('hidden'); }
+  }
+  function shake() {
+    input.classList.remove('is-shake');
+    void input.offsetWidth;
+    input.classList.add('is-shake');
+  }
+  function showGate() {
+    document.documentElement.classList.remove('bty-unlocked');
+    document.documentElement.classList.add('bty-locked');
+    if (appShell) { appShell.setAttribute('inert', ''); appShell.setAttribute('aria-hidden', 'true'); }
+    gate.removeAttribute('aria-hidden');
+  }
+  function hideGate() {
+    document.documentElement.classList.remove('bty-locked');
+    document.documentElement.classList.add('bty-unlocked');
+    if (appShell) { appShell.removeAttribute('inert'); appShell.removeAttribute('aria-hidden'); }
+    gate.setAttribute('aria-hidden', 'true');
+    window.scrollTo(0, 0);
+    requestAnimationFrame(function () { window.dispatchEvent(new Event('resize')); });
+  }
+  function completeUnlock(hash, result) {
+    lsSet(LS_UNLOCKED, '1');
+    lsSet(LS_PIN_HASH, hash);
+    lsSet(LS_SHOP_LABEL, (result && result.label) || '');
+    input.value = '';
+    setMsg(''); setNotice('');
+    hideGate();
+  }
+  function revokeToGate(message) {
+    lsDel(LS_UNLOCKED);
+    lsDel(LS_PIN_HASH);
+    lsDel(LS_SHOP_LABEL);
+    setNotice(message || '');
+    setMsg('');
+    showGate();
+  }
+
+  function reasonMessage(result) {
+    const r = result || {};
+    if (r.reason === 'device_limit') {
+      const max = r.max_devices || DEFAULT_MAX_DEVICES;
+      return '이 PIN은 최대 ' + max + '대의 기기(본인 폰·태블릿)에서만 사용할 수 있습니다. 기기 변경·초기화는 카톡 채널 \'쩡원장 자료실\'로 문의해 주세요.';
+    }
+    if (r.reason === 'device_mismatch') {
+      return '등록된 기기가 아닌 곳에서 접속이 확인되었습니다. 본인 기기라면 카톡 채널 \'쩡원장 자료실\'로 문의해 주세요.';
+    }
+    if (r.reason === 'network') {
+      return '연결에 문제가 생겼습니다. 잠시 후 다시 시도해 주세요.';
+    }
+    return MSG_INVALID;
+  }
+
+  /* ── PIN 입력 ── */
+  input.addEventListener('input', function () {
+    const digits = input.value.replace(/\D/g, '').slice(0, 6);
+    if (input.value !== digits) input.value = digits;
+    input.classList.remove('is-error', 'is-shake');
+    if (msgEl.textContent) setMsg('');
+  });
+
+  form.addEventListener('submit', async function (e) {
+    e.preventDefault();
+    const pin = (input.value || '').replace(/\D/g, '');
+    if (pin.length < 4) {
+      input.classList.add('is-error'); shake();
+      setMsg('발급받은 PIN 숫자를 모두 입력해 주세요.');
+      input.focus();
+      return;
+    }
+    input.classList.remove('is-error', 'is-shake');
+    setMsg('확인 중…', 'info');
+    const originalLabel = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = '확인 중…';
+    try {
+      const hash = await sha256Hex(pin);
+      const deviceId = getDeviceId();
+      const result = await verifyPinByHash(hash, deviceId);
+      if (result && result.ok) {
+        setMsg('인증 완료! 시뮬레이터를 열고 있습니다…', 'ok');
+        btn.textContent = '인증 완료 ✓';
+        await new Promise(function (resolve) { setTimeout(resolve, 260); });
+        completeUnlock(hash, result);
+      } else {
+        input.classList.add('is-error'); shake();
+        input.value = '';
+        setMsg(reasonMessage(result));
+        input.focus();
+      }
+    } catch (err) {
+      setMsg(reasonMessage({ reason: 'network' }));
+    } finally {
+      btn.disabled = false;
+      btn.textContent = originalLabel;
+    }
+  });
+
+  /* ── 계좌번호 1탭 복사 ── */
+  function legacyCopy(text) {
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed'; ta.style.top = '-1000px'; ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { ta.setSelectionRange(0, text.length); } catch (e) {}
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    ta.remove();
+    return ok;
+  }
+  async function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      try { await navigator.clipboard.writeText(text); return true; } catch (e) {}
+    }
+    return legacyCopy(text);
+  }
+  if (copyBtn) {
+    let copyTimer = null;
+    copyBtn.addEventListener('click', async function () {
+      const ok = await copyText(copyBtn.getAttribute('data-copy') || '');
+      copyBtn.textContent = ok ? '✓ 복사됨' : '✗ 복사 실패';
+      copyBtn.classList.toggle('is-copied', ok);
+      clearTimeout(copyTimer);
+      copyTimer = setTimeout(function () {
+        copyBtn.textContent = '📋 복사';
+        copyBtn.classList.remove('is-copied');
+      }, 1800);
+    });
+  }
+
+  /* ── 시작: 저장된 인증이 있으면 재검증(해지·기기 초과 시 즉시 잠금), 없으면 게이트 표시 ── */
+  async function init() {
+    const deviceId = getDeviceId();
+    const unlocked = lsGet(LS_UNLOCKED) === '1';
+    if (!unlocked) { lockForFirstVisit(); return; }
+
+    const savedHash = lsGet(LS_PIN_HASH) || '';
+    if (!savedHash) { revokeToGate('다시 PIN 인증이 필요합니다.'); return; }
+
+    if (supabaseReady()) { showGate(); } // 원격 재검증 동안은 잠금 화면 유지
+
+    try {
+      const result = await recheckSavedByHash(savedHash, deviceId);
+      if (result && result.ok) {
+        if (result.label) lsSet(LS_SHOP_LABEL, result.label);
+        hideGate();
+        return;
+      }
+      if (result && result.reason === 'device_limit') {
+        revokeToGate('이 PIN은 최대 ' + (result.max_devices || DEFAULT_MAX_DEVICES) + '대의 기기 등록을 초과해 잠금 처리되었습니다. 기기 초기화는 카톡 채널 \'쩡원장 자료실\'로 문의해 주세요.');
+      } else if (result && result.reason === 'device_mismatch') {
+        revokeToGate('등록된 기기가 아닌 곳에서 접속이 확인되어 잠금 처리되었습니다. 본인 기기라면 카톡 채널 \'쩡원장 자료실\'로 문의해 주세요.');
+      } else {
+        revokeToGate('이용 중이던 PIN이 비활성화되어 잠금 처리되었습니다. 카톡 채널 \'쩡원장 자료실\'로 문의해 주세요.');
+      }
+    } catch (err) {
+      revokeToGate('PIN 상태를 확인하지 못해 다시 인증이 필요합니다. 잠시 후 PIN을 다시 입력해 주세요.');
+    }
+  }
+  function lockForFirstVisit() {
+    showGate();
+    gate.scrollTop = 0;
+  }
+
+  /* 콘솔에서 잠금 상태 초기화(테스트용): btySimLock() */
+  window.btySimLock = function () {
+    lsDel(LS_UNLOCKED); lsDel(LS_PIN_HASH); lsDel(LS_SHOP_LABEL);
+    location.reload();
+  };
+  window.btySimGate = { sha256Hex: sha256Hex, sha256HexSync: sha256HexSync, deviceId: getDeviceId };
+
+  init();
+})();
+</script>
+</body>
+</html>
