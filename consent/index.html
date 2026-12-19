@@ -349,6 +349,18 @@
   .watermark strong { color: var(--gold); font-weight: 800; }
   .watermark .app-sign { margin-bottom: 7px; font-size: 12.5px; letter-spacing: .14em; color: var(--gold); font-weight: 800; }
   .watermark .app-sign span { font-size: 10px; letter-spacing: .2em; font-weight: 700; opacity: .75; }
+  /* 맞춤 제작 카톡 문의 한 줄 링크 */
+  .inquiry-link-wrap { text-align: center; margin: 10px 0 0; }
+  .inquiry-link {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 8px 16px; background: #FFFFFF;
+    border: 1px solid var(--gold-border); border-radius: 999px;
+    font-size: 12.5px; font-weight: 700; color: var(--ink-sub);
+    text-decoration: none; letter-spacing: -0.01em;
+    box-shadow: 0 1px 3px rgba(28,27,24,0.04);
+    transition: background .15s ease, border-color .15s ease;
+  }
+  .inquiry-link:hover, .inquiry-link:active { background: var(--gold-bg); border-color: var(--gold); }
 
   .hidden { display: none !important; }
   .toast {
@@ -404,7 +416,7 @@
 
   @media print {
     body { background: #fff; }
-    .tabs, .btn-gear, .settings-box, .btn-row, .toast, .lang-switch { display: none !important; }
+    .tabs, .btn-gear, .settings-box, .btn-row, .toast, .lang-switch, .inquiry-link-wrap { display: none !important; }
     .card, .header { box-shadow: none; border-color: #ccc; }
   }
 </style>
@@ -462,62 +474,6 @@
         <div style="display:flex;gap:6px;margin-top:8px;">
           <button type="button" class="btn-secondary" style="flex:1;padding:7px;font-size:12px;" onclick="copySavedShopLink()">📋 다시 복사</button>
           <a id="savedShopLinkOpen" href="#" target="_blank" rel="noopener" class="btn-gold" style="flex:1;padding:7px;font-size:12px;text-align:center;text-decoration:none;">🔗 전용 화면 열기</a>
-        </div>
-      </div>
-
-      <div style="margin-top:16px;padding-top:14px;border-top:1px dashed var(--line);">
-        <div style="font-size:13.5px;font-weight:800;color:var(--ink);margin-bottom:4px;">💎 우리 샵 전용 맞춤 제작 신청 <span style="font-size:11px;background:#FEF2F2;color:#B91C1C;padding:2px 7px;border-radius:999px;margin-left:4px;">오픈 특가</span></div>
-        <p style="margin:0 0 10px;font-size:12px;color:var(--ink-sub);line-height:1.5;">현재 오픈 특가 구매 시 별도 월 이용료 없이 1회 맞춤 제작으로 이용 가능합니다. <em>(단, 외부 서버 정책 변경 등 불가피한 운영 변동 시 최소 30일 전 사전 안내)</em> 우리 샵 로고·컬러·메뉴·주의사항 맞춤 반영 및 하단 워터마크 제거를 원하시면 아래에서 신청해 주세요. (손님 화면에는 보이지 않습니다)</p>
-
-        <div style="display:grid;grid-template-columns:1fr;gap:8px;margin-bottom:10px;">
-          <button type="button" class="cat-btn selected" id="ordPlanBasic" onclick="pickOrderPlan('basic')">
-            <span class="cat-name">✨ 기본 맞춤 세팅 · <span style="text-decoration:line-through;color:var(--ink-muted);font-weight:500;">150,000원</span> → <span style="color:#B91C1C;">99,000원</span></span>
-            <span class="cat-sub">샵 로고·브랜드 컬러·시술 메뉴/특약 맞춤 반영 + 워터마크 제거</span>
-          </button>
-          <button type="button" class="cat-btn" id="ordPlanPro" onclick="pickOrderPlan('pro')">
-            <span class="cat-name">🚀 프리미엄 실시간 연동 · <span style="text-decoration:line-through;color:var(--ink-muted);font-weight:500;">200,000원</span> → <span style="color:#B91C1C;">149,000원</span></span>
-            <span class="cat-sub">기본 맞춤 전체 + 주력 시술 1종 맞춤 상담 차트(시술별 추가 1종당 +30,000원) + 태블릿↔원장님 폰 실시간 DB 연동(최근 1년 보관·자동 파기, PNG/PDF 별도 저장) + 시술별 주의사항 원클릭 문자 발송 + 주요 공통 양식·법적 문구 업데이트 공유</span>
-          </button>
-        </div>
-
-        <div style="background:#FAF9F6;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:10px;font-size:11.5px;color:var(--ink-sub);line-height:1.6;">
-          <strong style="color:var(--ink);">📌 맞춤 제작 가이드라인 (필독)</strong><br>
-          • <strong>제공 범위:</strong> 보유 중인 로고(PNG/JPG) 삽입 · 상호/연락처/대표 컬러 변경 · 시술 메뉴/특약 문구 반영 · 워터마크 제거 <em>(로고 신규 제작 및 레이아웃·신규 기능 개발은 미포함)</em><br>
-          • <strong>자료 전달:</strong> 입금 후 카톡으로 ① 로고 파일 ② 상호/연락처 ③ 메뉴·특약 텍스트를 1회 일괄 전달해 주세요.<br>
-          • <strong>제작 기간 및 수정:</strong> <strong>제작은 입금 순서대로 진행되며 약 3~7일 소요</strong>됩니다. 납품 후 <strong>단순 오타/문구 수정 1회 무료</strong> (이후 추가 수정은 별도 비용 발생)<br>
-          • <strong>환불 규정:</strong> <strong>주문 제작 상품 특성상 입금 및 제작 착수 후 취소·환불이 불가</strong>합니다.<br>
-          • <strong>사용 권한 (1매장 1링크):</strong> <strong>매장 고유 PIN 잠금</strong>이 기본 적용되며(매장 내 원장님 폰·PC·태블릿 연동 사용 가능), 1매장 전용 라이선스입니다. <strong>PIN 번호는 납품 시 1회 제공되니 분실하지 않도록 반드시 별도 기록해 주세요.</strong> 타 매장 무단 공유·양도·재배포 시 사전 안내 없이 접속이 제한될 수 있습니다.
-        </div>
-
-        <div class="grid-2">
-          <div class="field" style="margin-bottom:8px;">
-            <label>매장명 <span class="req">*</span></label>
-            <input type="text" id="ordShop" placeholder="예: OO뷰티 위례점">
-          </div>
-          <div class="field" style="margin-bottom:8px;">
-            <label>입금자명 (원장님 성함) <span class="req">*</span></label>
-            <input type="text" id="ordDepositor" placeholder="계좌이체 시 확인용 성함">
-          </div>
-        </div>
-        <div class="field" style="margin-bottom:8px;">
-          <label>연락처 또는 카톡 ID <span class="req">*</span></label>
-          <input type="text" id="ordContact" placeholder="010-0000-0000">
-        </div>
-        <div class="field" style="margin-bottom:8px;">
-          <label>원하시는 컬러 · 요청사항 (선택)</label>
-          <textarea id="ordNote" placeholder="예: 핑크/화이트 톤 원해요, 속눈썹+반영구 위주로 맞추고 싶어요." style="min-height:58px;"></textarea>
-        </div>
-        <button type="button" class="btn-primary" style="padding:11px 14px;font-size:13.5px;" onclick="submitCustomOrder()">오픈 특가 맞춤 제작 신청하기</button>
-
-        <div id="ordDoneBox" class="hidden" style="margin-top:10px;background:#F0FDF4;border:1px solid #BBF7D0;border-radius:12px;padding:12px 14px;">
-          <div style="font-size:13px;font-weight:800;color:#15803D;margin-bottom:6px;">✅ 맞춤 제작 신청이 접수되었습니다!</div>
-          <div style="background:#fff;border:1px solid #BBF7D0;border-radius:10px;padding:10px 12px;margin-bottom:10px;font-size:12.5px;color:#1C1B18;line-height:1.6;">
-            <div><strong>입금 금액:</strong> <span id="ordDoneAmt" style="color:#B91C1C;font-weight:800;">99,000원</span></div>
-            <div><strong>입금 계좌:</strong> 카카오뱅크 <strong>3333-34-8970179</strong> (김현정)</div>
-            <button type="button" class="btn-secondary" style="margin-top:6px;padding:5px 10px;font-size:11.5px;" onclick="copyBankAcct()">📋 계좌번호 복사</button>
-          </div>
-          <p style="margin:0 0 10px;font-size:12px;color:#166534;line-height:1.5;">입금 후 아래 카카오톡 채널로 <strong>'맞춤 제작 입금했습니다'</strong>라고 톡 주시면 확인 후 바로 제작 진행해 드려요.</p>
-          <a href="https://pf.kakao.com/_rKyxfn" target="_blank" rel="noopener" style="display:block;text-align:center;background:#FEE500;color:#191919;font-weight:800;font-size:13px;padding:10px;border-radius:10px;text-decoration:none;">💬 쩡원장 자료실 카톡 채널로 입금 확인하기</a>
         </div>
       </div>
 
@@ -802,6 +758,11 @@
       <button type="button" class="btn-secondary" onclick="resetCurrentForm()" data-i18n="done.new">새 동의서 작성</button>
     </div>
   </section>
+
+  <!-- 맞춤 제작 카톡 문의 (유료 제작) · 한 줄 링크 -->
+  <div class="inquiry-link-wrap">
+    <a class="inquiry-link" href="https://pf.kakao.com/_rKyxfn" target="_blank" rel="noopener">💬 맞춤 제작 카톡 문의 (유료 제작)</a>
+  </div>
 
   <footer class="watermark" onclick="handleWatermarkTap()">
     <div class="app-sign"><strong>뷰티차트</strong> <span>BEAUTYCHART</span></div>
@@ -2050,38 +2011,6 @@ function handleWatermarkTap() {
     wmTaps = 0;
     document.getElementById('gearBtn').classList.remove('hidden');
     showToast('원장님 설정 버튼이 열렸습니다');
-  }
-}
-
-let ordPlan = 'basic';
-function pickOrderPlan(p) {
-  ordPlan = p;
-  document.getElementById('ordPlanBasic').classList.toggle('selected', p === 'basic');
-  document.getElementById('ordPlanPro').classList.toggle('selected', p === 'pro');
-}
-
-async function submitCustomOrder() {
-  const shop = (document.getElementById('ordShop').value || '').trim();
-  const depositor = (document.getElementById('ordDepositor').value || '').trim();
-  const contact = (document.getElementById('ordContact').value || '').trim();
-  const note = (document.getElementById('ordNote').value || '').trim();
-  if (!shop || !depositor || !contact) {
-    showToast('매장명, 입금자명, 연락처를 모두 입력해 주세요');
-    return;
-  }
-  const planLabel = ordPlan === 'pro' ? '프리미엄 실시간 연동 (오픈특가 149,000원)' : '기본 맞춤 세팅 (오픈특가 99,000원)';
-  await logConsentEvent('custom_order', shop, JSON.stringify({ plan: planLabel, depositor, contact, note }));
-  document.getElementById('ordDoneAmt').textContent = ordPlan === 'pro' ? '149,000원' : '99,000원';
-  document.getElementById('ordDoneBox').classList.remove('hidden');
-  showToast('맞춤 제작 신청이 접수되었습니다!');
-}
-
-function copyBankAcct() {
-  const txt = '3333348970179';
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(txt).then(() => showToast('계좌번호가 복사되었습니다!'));
-  } else {
-    showToast('3333-34-8970179 카카오뱅크 김현정');
   }
 }
 
