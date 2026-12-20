@@ -2480,20 +2480,17 @@ document.addEventListener('keydown', (e) => {
     targetCtx.fill();
   }
 
-  /* ── 헤어스트록(hairstroke): 초미세 3D 페더링 결 렌더러 ──────────────────────────
-     실제 헤어스트록 시술 사진(깃털 척추 구조)을 그대로 재현한다. 배경 음영·박스 테두리 없이
-     피부 위에 가는 결만 자연스럽게 얹는다(클리핑 없음).
-     · 척추(spine): 몸통 중앙보다 살짝 위에서 시작해 눈썹산을 지나 꼬리 끝으로 수렴하는 중심선
-     · 아랫결: 아랫선(앞쪽은 머리 아래쪽)에서 솟아 위·오른쪽으로 부드럽게 휘어 척추에
-       접선(tangent)으로 합류한 뒤 척추를 따라 꼬리 쪽으로 흐르며 사라진다
-     · 윗결(깃가지): 척추(눈썹산~꼬리)에서 위·오른쪽으로 부챗살처럼 휘어 뻗으며 윗 테두리에서 사라진다
-     · 앞머리: 앞가장자리의 가볍고 성긴 짧은 결(안쪽으로 갈수록 진하고 길어짐)
-     · 꼬리: 척추로 모여드는 가는 결 + 아랫선의 잔털 팬으로 바늘처럼 뾰족한 꼬리 끝
-     모든 결은 cubic 베지어(또는 척추 곡선)를 샘플링한 '가변 폭 리본'으로 그린다 — 뿌리와 끝은
-     바늘처럼 가늘어지고 중간(30~65%)에서 가장 굵어지며, 길이 방향 농도 엔벨로프까지 함께 준다.
-     굵은 1차 결에는 더 좁은 중심 색소 코어를 한 번 더 채워 가장자리는 부드럽고 중심은 또렷하게.
-     3단 레이어(1차 주 결 → 2차 사이 채움 결 → 3차 솜털/잔털)로 겹쳐, 척추를 따라 결이
-     겹치며 자연스럽게 진해지는 코어를 만든다(multiply 합성).
+  /* ── 헤어스트록(hairstroke): 한 올씩 독립적으로 그리는 미세 털 결 렌더러 ─────────────
+     모든 결을 '뿌리 → 몸통 → 끝'이 하나로 이어지는 가는 털 리본으로만 그린다.
+     · 중심 척추선·코어 덧칠·척추 합류(ride) 없음 — 결들이 공통 곡선 위에 겹쳐 뭉치지 않는다.
+     · 합성은 source-over — 겹치는 지점만 옅게 진해질 뿐 검은 띠로 굳지 않는다.
+     · 아랫결(주 결): 아랫선 밖 뿌리에서 솟아 위·꼬리 쪽으로 둥글게 휘는 한 올들. 앞 결부터
+       차례로 겹쳐 놓여(nested) 서로 엉키지 않고, 끝은 윗선 언저리에 물결처럼 어긋나 잦아든다.
+     · 속결: 주 결 사이사이 아랫선에서 솟아 띠 중간에서 가볍게 사라지는 짧은 한 올.
+     · 윗 솜결: 띠 안쪽에서 시작해 윗 테두리 밖으로 가볍게 빠지는 가는 결.
+     · 앞머리 결 / 꼬리 결: 앞가장자리와 꼬리 끝에서도 한 올씩 따로 읽히며 부드럽게 이어진다.
+     · 각 결은 가변 폭 엔벨로프(뿌리 0 → 몸통 최대 → 바늘끝 0)와 길이 방향 농도 그라디언트
+       (뿌리·끝 모두 옅게 사라짐)를 가진 닫힌 리본 폴리곤으로 채운다.
      난수는 seeded() 해시만 사용하므로 드래그·리사이즈·PNG 저장에도 픽셀이 흔들리지 않는다. */
   function hsClamp01(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
   function hsSmooth(a, b, x) {
@@ -2503,46 +2500,34 @@ document.addEventListener('keydown', (e) => {
 
   function drawHairstrokeBrow(targetCtx, browW, browH, profile, rgb, opacity) {
     const W = browW, H = browH;
-    const S = Math.max(1.08, W / 205);                          // 기준 눈썹 폭 205px 기준 필 두께 배율
-    const dens = Math.max(0.85, Math.min(1.45, (H / W) / 0.75)); // 두께 슬라이더를 올리면 결 수도 늘림
+    const S = Math.max(1.08, W / 205);                             // 기준 눈썹 폭 205px 기준 결 굵기 배율
+    const dens = Math.max(0.85, Math.min(1.30, (H / W) / 0.75));   // 두께 비율이 클수록 결 수를 약간 늘림
     const col = (a) => `rgba(${rgb.r},${rgb.g},${rgb.b},${Math.max(0, Math.min(1, a))})`;
-    const P = profile;
-    const band = (t) => evalBrow(P, hsClamp01(t));
-    const deg = (d) => (d * Math.PI) / 180;
 
-    // 척추: 눈썹 띠 중심보다 약간(≈10% 두께) 아래를 지나며 꼬리 끝으로 수렴
-    const spine = (t) => {
-      t = hsClamp01(t);
-      const e = band(t);
-      const off = 0.01 - 0.05 * hsSmooth(0.10, 0.48, t);
-      return { x: t * W, y: (e.cy + e.thick * off) * H };
+    // 띠 좌표: t(0..1 머리→꼬리) × v(-1 윗선 ~ +1 아랫선). v가 ±1을 살짝 넘으면 테두리 밖이다.
+    const bandPt = (t, v) => {
+      const e = evalBrow(profile, hsClamp01(t));
+      return { x: t * W, y: (e.cy + e.thick * 0.5 * v) * H };
     };
-    const spineDir = (t) => {
-      const a = spine(Math.max(0, t - 0.025));
-      const b = spine(Math.min(1, t + 0.025));
-      const dx = b.x - a.x, dy = b.y - a.y;
-      const l = Math.hypot(dx, dy) || 1;
-      return { x: dx / l, y: dy / l };
-    };
-    const spineAt = (t, lateral) => {
-      const sp = spine(t), d = spineDir(t);
-      return { x: sp.x - d.y * lateral, y: sp.y + d.x * lateral };
+    const flowAngle = (t) => {
+      const a = bandPt(Math.max(0, t - 0.02), 0), b = bandPt(Math.min(1, t + 0.02), 0);
+      return Math.atan2(b.y - a.y, b.x - a.x);
     };
 
-    // ── 가변 폭 리본: 중심점 배열을 따라 양끝이 바늘처럼 가늘어지는 한 올을 채운다 ──
-    function fillRibbon(pts, maxW, alpha, peak, gradMode) {
+    // ── 한 올을 채우는 가변 폭 털 리본: 양끝이 바늘처럼 가늘어지고 길이 방향으로 농도가 옅어진다 ──
+    function fillStrand(pts, maxW, alpha, peak, mode) {
       const n = pts.length;
-      if (n < 2 || maxW <= 0 || alpha <= 0.001) return;
+      if (n < 2 || maxW <= 0 || alpha <= 0.002) return;
       const left = [], right = [];
+      const riseP = mode === 'wisp' ? 0.64 : 0.58;
+      const fallP = mode === 'wisp' ? 1.34 : 1.28;
       for (let i = 0; i < n; i++) {
         const a = pts[Math.max(0, i - 1)], b = pts[Math.min(n - 1, i + 1)];
         let tx = b.x - a.x, ty = b.y - a.y;
         const tl = Math.hypot(tx, ty) || 1;
         tx /= tl; ty /= tl;
         const s = i / (n - 1);
-        // 폭 엔벨로프: 뿌리 0 → peak 최대 → 끝 0 (바늘 끝)
-        const riseP = gradMode === 'fan' ? 0.58 : 0.78;
-        const fallP = gradMode === 'fan' ? 1.30 : 1.14;
+        // 폭 엔벨로프: 뿌리 0 → peak 최대 → 끝 0 (바늘 끝). 실처럼 몸통은 길게 유지한다.
         const env = s <= peak
           ? Math.pow(s / peak, riseP)
           : Math.pow((1 - s) / (1 - peak), fallP);
@@ -2555,310 +2540,185 @@ document.addEventListener('keydown', (e) => {
       for (let i = 1; i < n; i++) targetCtx.lineTo(left[i].x, left[i].y);
       for (let i = n - 1; i >= 0; i--) targetCtx.lineTo(right[i].x, right[i].y);
       targetCtx.closePath();
-      // 길이 방향 농도 엔벨로프
+      // 길이 방향 농도 엔벨로프 — 뿌리도 부드럽게 살아나고, 끝은 완전히 사라진다
       const p0 = pts[0], p1 = pts[n - 1];
       const g = targetCtx.createLinearGradient(p0.x, p0.y, p1.x, p1.y);
-      if (gradMode === 'fan') {
-        // 윗결(척추 → 위쪽 깃가지): 가볍고 가는 솜결처럼 — 중간이 가장 진하고 끝은 사라짐
-        g.addColorStop(0.00, col(alpha * 0.28));
-        g.addColorStop(0.18, col(alpha * 0.72));
-        g.addColorStop(0.42, col(alpha * 1.00));
-        g.addColorStop(0.68, col(alpha * 0.62));
-        g.addColorStop(0.88, col(alpha * 0.24));
-        g.addColorStop(1.00, col(alpha * 0.02));
-      } else if (gradMode === 'soft') {
-        g.addColorStop(0.00, col(alpha * 0.08));
-        g.addColorStop(0.24, col(alpha * 0.52));
-        g.addColorStop(0.46, col(alpha * 1.00));
-        g.addColorStop(0.70, col(alpha * 0.70));
-        g.addColorStop(1.00, col(alpha * 0.03));
+      if (mode === 'wisp') {
+        g.addColorStop(0.00, col(alpha * 0.26));
+        g.addColorStop(0.10, col(alpha * 0.70));
+        g.addColorStop(0.28, col(alpha * 0.98));
+        g.addColorStop(0.55, col(alpha * 0.86));
+        g.addColorStop(0.80, col(alpha * 0.46));
+        g.addColorStop(0.94, col(alpha * 0.14));
+        g.addColorStop(1.00, col(alpha * 0.01));
       } else {
-        // 아랫결·척추 코어 결: 뿌리는 사라지듯 연하게, 중간이 가장 진하고, 끝은 사라지듯
-        g.addColorStop(0.00, col(alpha * 0.03));
-        g.addColorStop(0.13, col(alpha * 0.28));
-        g.addColorStop(0.30, col(alpha * 0.64));
-        g.addColorStop(0.46, col(alpha * 1.00));
-        g.addColorStop(0.60, col(alpha * 0.72));
-        g.addColorStop(0.78, col(alpha * 0.30));
-        g.addColorStop(1.00, col(alpha * 0.02));
+        g.addColorStop(0.00, col(alpha * 0.30));
+        g.addColorStop(0.10, col(alpha * 0.78));
+        g.addColorStop(0.26, col(alpha * 0.98));
+        g.addColorStop(0.52, col(alpha * 1.00));
+        g.addColorStop(0.76, col(alpha * 0.70));
+        g.addColorStop(0.92, col(alpha * 0.26));
+        g.addColorStop(1.00, col(alpha * 0.01));
       }
       targetCtx.fillStyle = g;
       targetCtx.fill();
     }
 
-    function cubicHair(p0, c1, c2, p3, maxW, alpha, peak, gradMode) {
-      const N = 18;
+    // ── 한 올의 털: 뿌리 p0에서 각도 a0로 솟아, 끝 p3에서 a3 방향으로 잦아드는 cubic 베지어 ──
+    function drawHair(p0, a0, p3, a3, k0, k1, maxW, alpha, peak, mode, waveAmp, wavePh, waveCyc) {
+      const L = Math.hypot(p3.x - p0.x, p3.y - p0.y) || 1;
+      const c1 = { x: p0.x + Math.cos(a0) * L * k0, y: p0.y + Math.sin(a0) * L * k0 };
+      const c2 = { x: p3.x - Math.cos(a3) * L * k1, y: p3.y - Math.sin(a3) * L * k1 };
+      const N = 22;
       const pts = [];
       for (let k = 0; k <= N; k++) {
         const s = k / N, m = 1 - s;
-        pts.push({
-          x: m * m * m * p0.x + 3 * m * m * s * c1.x + 3 * m * s * s * c2.x + s * s * s * p3.x,
-          y: m * m * m * p0.y + 3 * m * m * s * c1.y + 3 * m * s * s * c2.y + s * s * s * p3.y
-        });
+        let x = m * m * m * p0.x + 3 * m * m * s * c1.x + 3 * m * s * s * c2.x + s * s * s * p3.x;
+        let y = m * m * m * p0.y + 3 * m * m * s * c1.y + 3 * m * s * s * c2.y + s * s * s * p3.y;
+        if (waveAmp) {
+          // 길이 방향 미세 굴곡 — 양끝에서는 0이라 뿌리·끝의 방향은 그대로다
+          const tx = 3 * m * m * (c1.x - p0.x) + 6 * m * s * (c2.x - c1.x) + 3 * s * s * (p3.x - c2.x);
+          const ty = 3 * m * m * (c1.y - p0.y) + 6 * m * s * (c2.y - c1.y) + 3 * s * s * (p3.y - c2.y);
+          const tl = Math.hypot(tx, ty) || 1;
+          const wv = Math.sin(s * Math.PI * waveCyc + wavePh) * waveAmp * Math.sin(s * Math.PI);
+          x += (-ty / tl) * wv;
+          y += (tx / tl) * wv;
+        }
+        pts.push({ x, y });
       }
-      fillRibbon(pts, maxW, alpha, peak === undefined ? 0.44 : peak, gradMode);
+      fillStrand(pts, maxW, alpha, peak, mode);
     }
 
-    // 아랫결: 뿌리 → (cubic, 시작 각도 θ로 솟아) → 척추 attachT에 접선 합류 → 척추를 따라 endT까지 흐르며 사라짐
-    function ribPoints(p0, thetaDeg, attachT, lat, c1k, c2k, endT) {
-      const a = spineAt(attachT, lat);
-      const tg = spineDir(attachT);
-      const chord = Math.hypot(a.x - p0.x, a.y - p0.y) || 1;
-      const th = deg(thetaDeg);
-      const c1 = { x: p0.x + Math.cos(th) * chord * c1k, y: p0.y + Math.sin(th) * chord * c1k };
-      const c2 = { x: a.x - tg.x * chord * c2k, y: a.y - tg.y * chord * c2k };
-      const pts = [];
-      const n1 = 12;
-      for (let k = 0; k <= n1; k++) {
-        const s = k / n1, m = 1 - s;
-        pts.push({
-          x: m * m * m * p0.x + 3 * m * m * s * c1.x + 3 * m * s * s * c2.x + s * s * s * a.x,
-          y: m * m * m * p0.y + 3 * m * m * s * c1.y + 3 * m * s * s * c2.y + s * s * s * a.y
-        });
-      }
-      const n2 = 10;
-      for (let k = 1; k <= n2; k++) {
-        const t = attachT + (endT - attachT) * (k / n2);
-        pts.push(spineAt(Math.min(1.0, t), lat));
-      }
-      return { pts, join: n1 / (n1 + n2) };
-    }
+    const RAD = Math.PI / 180;
+    const clampN = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
+    targetCtx.save();
+    targetCtx.globalCompositeOperation = 'source-over';   // 겹침 누적(곱하기)으로 검게 굳는 것을 금지
 
-    // 척추를 따라 흐르는 코어 결
-    function spineHair(t0, t1, lateral, maxW, alpha, peak, waveAmp, wavePhase) {
-      const N = 30;
-      const pts = [];
-      for (let k = 0; k <= N; k++) {
-        const s = k / N;
-        const t = Math.max(0, Math.min(1, t0 + (t1 - t0) * s));
-        const wave = waveAmp ? Math.sin((s * 1.6 + wavePhase) * Math.PI * 2) * waveAmp : 0;
-        pts.push(spineAt(t, lateral + wave));
-      }
-      fillRibbon(pts, maxW, alpha, peak === undefined ? 0.34 : peak, 'rib');
-    }
-
-    // ✦ 3차 — 솜털·잔털 (가장 먼저 깔아 테두리를 부드럽게 푸는 초미세 결)
+    // ── 1. 아랫결(주 결): 아랫선 밖 뿌리에서 솟아 위·꼬리 쪽으로 둥글게 휘는 한 올들.
+    //       끝 가로 위치가 머리→꼬리로 단조 증가해 결들이 서로 엉키지 않고 차례로 겹쳐 놓인다.
     {
-      // 윗 테두리로 뻗는 아주 가는 솜가지 (윗선보다 살짝 더 뻗어 공기감 있는 깃털 윗선을 만든다)
-      const n = Math.round(34 * dens);
+      const n = Math.max(10, Math.round((W / (4.4 * S)) * (0.92 + 0.12 * dens)));
       for (let i = 0; i < n; i++) {
-        const u = hsClamp01((i + seeded(i * 7 + 301)) / n);
-        const r1 = seeded(i * 11 + 302), r2 = seeded(i * 13 + 303), r3 = seeded(i * 17 + 304);
-        const baseT = 0.335 + Math.pow(u, 1.22) * 0.635;
-        const dT = (0.040 + 0.078 * Math.sin(Math.PI * Math.pow(u, 0.85))) * (0.88 + r1 * 0.30);
-        const tipT = Math.min(1.04, baseT + dT);
-        const eT = band(Math.min(1, tipT));
-        const base = spineAt(baseT, (r2 - 0.5) * band(baseT).thick * H * 0.10);
-        const over = 0.03 + r3 * 0.16;
-        const tip = { x: tipT * W, y: (eT.cy - eT.thick * (0.50 + over)) * H };
-        const chord = Math.hypot(tip.x - base.x, tip.y - base.y) || 1;
-        const phi = Math.atan2(tip.y - base.y, tip.x - base.x);
-        const bend = deg(18 + 14 * Math.sin(Math.PI * u));
-        const c1 = { x: base.x + Math.cos(phi - bend * 0.45) * chord * 0.42, y: base.y + Math.sin(phi - bend * 0.45) * chord * 0.42 };
-        const c2 = { x: tip.x - Math.cos(phi + bend * 0.55) * chord * 0.42, y: tip.y - Math.sin(phi + bend * 0.55) * chord * 0.42 };
-        cubicHair(base, c1, c2, tip, (0.58 + r2 * 0.22) * S, (0.22 + r3 * 0.12) * opacity, 0.40, 'fan');
-      }
+        const u = hsClamp01((i + 0.5 + (seeded(i * 23 + 501) - 0.5) * 0.36) / n);
+        const r1 = seeded(i * 5 + 502), r2 = seeded(i * 7 + 503), r3 = seeded(i * 11 + 504), r4 = seeded(i * 13 + 505);
+        const rootT = 0.026 + u * 0.905;
+        const p0 = bandPt(rootT + (r2 - 0.5) * 0.006, 1.02 + r1 * 0.16);
 
-      // 앞머리 앞·아래 솜털 (앞가장자리의 아주 연한 짧은 결)
-      const nh = Math.round(10 * dens);
-      for (let i = 0; i < nh; i++) {
-        const u = (i + 0.2) / nh;
-        const t = 0.004 + u * 0.075;
-        const e = band(t);
-        const r1 = seeded(i * 19 + 341), r2 = seeded(i * 23 + 342);
-        const p0 = { x: (t + (r1 - 0.5) * 0.020) * W, y: (e.cy + e.thick * (0.34 + r2 * 0.20)) * H };
-        const tipX = (t + 0.012 + u * 0.030 + (r1 - 0.5) * 0.018) * W;
-        const tipY = (e.cy - e.thick * (0.46 + r2 * 0.16)) * H;
-        const hLen = p0.y - tipY;
-        const c1 = { x: p0.x + (r1 - 0.5) * 0.014 * W, y: p0.y - hLen * 0.58 };
-        const c2 = { x: tipX - (r2 - 0.2) * 0.016 * W, y: tipY + hLen * 0.46 };
-        cubicHair(p0, c1, c2, { x: tipX, y: tipY }, (0.58 + r2 * 0.26) * S, (0.09 + u * 0.10) * opacity, 0.48, 'soft');
-      }
+        // 끝 가로 위치: 머리→꼬리로 단조 증가하되 꼬리 끝에서도 간격이 유지되도록 완만한 거듭제곱
+        const tipT = Math.min(1.0, 0.112 + 0.888 * Math.pow(u, 0.46));
 
-      // 아랫선 바깥 잔털 (아랫 테두리를 부드럽게 풀어 주는 짧은 속털)
-      const nl = Math.round(18 * dens);
+        // 끝 높이: 윗선 언저리에서 완만하게 물결치고, 꼬리로 갈수록 띠 가운데로 잦아든다
+        const tailTaper = hsSmooth(0.70, 0.99, u);
+        const topV = -0.84 - 0.20 * Math.sin(Math.PI * Math.pow(u, 0.92))
+          + (0.07 * Math.sin(u * 19.5 + 1.1) + 0.045 * Math.sin(u * 41 + 0.4) + (r4 - 0.5) * 0.07) * (1 - tailTaper);
+        const tipV = topV * (1 - 0.90 * tailTaper);
+        const p3 = bandPt(tipT, tipV);
+
+        const a0 = -(76 - 56 * Math.pow(u, 0.95)) * RAD + (r1 - 0.5) * 0.07;   // 뿌리가 솟는 각
+        const a3 = flowAngle(tipT) + (r2 - 0.5) * 0.14;                        // 끝은 꼬리 흐름을 따라 잦아듦
+        const k0 = 0.34 + 0.04 * r3 + 0.05 * Math.sin(Math.PI * u);
+        const k1 = 0.28 + 0.04 * r4;
+        const midW = 0.84 + 0.20 * Math.sin(Math.PI * hsClamp01(0.05 + u * 0.9));
+        const mw = (1.16 + r1 * 0.30) * S * midW;
+        const alpha = (0.62 + r3 * 0.12) * opacity * (0.84 + 0.16 * Math.sin(Math.PI * hsClamp01(0.05 + u * 0.9)));
+        drawHair(p0, a0, p3, a3, k0, k1, mw, alpha, 0.30 + r2 * 0.10, 'main',
+          0.004 * H * (0.5 + r4), r1 * 6.28, 1.4 + r3 * 1.2);
+      }
+    }
+
+    // ── 2. 속결: 주 결 사이사이 아랫선에서 솟아 띠 중간~중상단에서 가볍게 잦아드는 짧은 한 올
+    {
+      const n = Math.max(4, Math.round((W / (14 * S)) * (0.92 + 0.12 * dens)));
+      for (let i = 0; i < n; i++) {
+        const u = hsClamp01((i + 0.1 + (seeded(i * 31 + 571) - 0.5) * 0.50) / n);
+        const r1 = seeded(i * 43 + 572), r2 = seeded(i * 47 + 573), r3 = seeded(i * 53 + 574), r4 = seeded(i * 59 + 575);
+        const rootT = 0.06 + u * 0.80;
+        const p0 = bandPt(rootT + (r1 - 0.5) * 0.01, 0.96 + r2 * 0.16);
+        const tipT = Math.min(0.97, rootT + 0.075 + 0.13 * Math.sin(Math.PI * Math.pow(u, 0.9)) * (0.8 + r3 * 0.4));
+        const p3 = bandPt(tipT, -0.18 - r4 * 0.55);
+        const a0 = -(76 - 46 * Math.pow(u, 0.95)) * RAD + (r1 - 0.5) * 0.12;
+        const a3 = flowAngle(tipT) - 0.02 + (r2 - 0.5) * 0.18;
+        const mw = (0.90 + r1 * 0.26) * S;
+        const alpha = (0.30 + r3 * 0.10) * opacity;
+        drawHair(p0, a0, p3, a3, 0.36 + r2 * 0.05, 0.30 + r4 * 0.06, mw, alpha, 0.32 + r3 * 0.08, 'main',
+          0.003 * H * (0.4 + r4), r2 * 6.28, 1.4);
+      }
+    }
+
+    // ── 3. 윗 솜결: 띠 안쪽에서 솟아 윗 테두리 밖으로 가볍게 빠져나가는 가는 결
+    {
+      const n = Math.max(6, Math.round((W / (7.5 * S)) * (0.92 + 0.12 * dens)));
+      for (let i = 0; i < n; i++) {
+        const u = hsClamp01((i + 0.5 + (seeded(i * 29 + 531) - 0.5) * 0.50) / n);
+        const r1 = seeded(i * 7 + 522), r2 = seeded(i * 11 + 523), r3 = seeded(i * 13 + 524), r4 = seeded(i * 17 + 525);
+        const rootT = 0.20 + Math.pow(u, 0.96) * 0.50;
+        const p0 = bandPt(rootT + (r2 - 0.5) * 0.012, -0.05 + r1 * 0.55);
+        const sweep = (0.095 + 0.145 * Math.sin(Math.PI * Math.pow(u, 0.85))) * (0.82 + r3 * 0.36);
+        const tipT = Math.min(1.0, rootT + sweep);
+        const p3 = bandPt(tipT, -(0.86 + r4 * 0.52));
+        const a0 = -(68 - 34 * u) * RAD + (r1 - 0.5) * 0.14;
+        const a3 = clampN(flowAngle(tipT) - 0.08 + (r2 - 0.5) * 0.30, -0.55, 0.30);
+        const mw = (0.88 + r1 * 0.28) * S;
+        const alpha = (0.30 + r3 * 0.12) * opacity * (0.86 + 0.14 * u);
+        drawHair(p0, a0, p3, a3, 0.38 + r3 * 0.08, 0.30 + r4 * 0.10, mw, alpha, 0.36 + r2 * 0.10, 'wisp',
+          0.003 * H * (0.5 + r4), r2 * 6.28, 1.3 + r1);
+      }
+    }
+
+    // ── 4. 앞머리 결: 앞가장자리에서 부드러운 호를 그리며 올라서는 짧은 결
+    {
+      const n = Math.max(3, Math.round(W / (26 * S)));
+      for (let i = 0; i < n; i++) {
+        const u = hsClamp01((i + 0.35 + (seeded(i * 31 + 541) - 0.5) * 0.55) / n);
+        const r1 = seeded(i * 19 + 542), r2 = seeded(i * 23 + 543), r3 = seeded(i * 37 + 544);
+        const rootT = -0.006 + u * 0.070;
+        const p0 = bandPt(rootT + (r3 - 0.5) * 0.014, 0.80 + r1 * 0.40);
+        const tipT = rootT + 0.040 + 0.040 * u + r2 * 0.03;
+        const p3 = bandPt(tipT, -(0.83 + r3 * 0.32));
+        const a0 = -(73 - 8 * u) * RAD + (r1 - 0.5) * 0.14;
+        const a3 = flowAngle(tipT) - 0.02 + (r2 - 0.5) * 0.18;
+        const mw = (0.95 + r2 * 0.30) * S;
+        const alpha = (0.26 + Math.pow(u, 0.8) * 0.24 + r3 * 0.08) * opacity;
+        drawHair(p0, a0, p3, a3, 0.36 + r3 * 0.05, 0.32 + r1 * 0.05, mw, alpha, 0.36 + r1 * 0.10, 'main',
+          0.003 * H * r3, r1 * 6.28, 1.4);
+      }
+    }
+
+    // ── 5. 꼬리 결: 위·아래에서 꼬리 끝으로 가늘게 모여드는 한 올들 (끝은 세로로 어긋나게)
+    {
+      const nl = Math.max(4, Math.round(W / (30 * S)));
       for (let i = 0; i < nl; i++) {
-        const u = hsClamp01((i + seeded(i * 29 + 361)) / nl);
-        const t = 0.07 + u * 0.82;
-        const e = band(t);
-        const r1 = seeded(i * 31 + 362), r2 = seeded(i * 37 + 363), r3 = seeded(i * 41 + 364);
-        const p0 = { x: (t + (r1 - 0.5) * 0.012) * W, y: (e.cy + e.thick * (0.50 + r2 * 0.12)) * H };
-        const attachT = Math.min(0.99, 0.40 + Math.pow(u, 0.9) * 0.58);
-        const endT = Math.min(1.0, attachT + 0.03 + r3 * 0.04);
-        const lat = (r2 - 0.5) * band(attachT).thick * H * 0.22;
-        const theta = -(82 - 52 * Math.pow(u, 1.0) + (r1 - 0.5) * 10);
-        const { pts, join } = ribPoints(p0, theta, attachT, lat, 0.44 + r3 * 0.12, 0.22, endT);
-        fillRibbon(pts, (0.54 + r1 * 0.22) * S, (0.09 + r2 * 0.08) * opacity, Math.max(0.3, Math.min(0.55, join * 0.9)), 'rib');
+        const u = (i + 0.5) / nl;
+        const r1 = seeded(i * 41 + 551), r2 = seeded(i * 43 + 552), r3 = seeded(i * 47 + 553), r4 = seeded(i * 53 + 554);
+        const rootT = 0.72 + u * 0.235;
+        const p0 = bandPt(rootT + (r1 - 0.5) * 0.008, 0.96 + r2 * 0.18);
+        const tipT = 0.985 + r3 * 0.032;
+        const p3 = bandPt(tipT, (r4 - 0.5) * 0.7);
+        const a0 = -(30 - 14 * u) * RAD + (r1 - 0.5) * 0.10;
+        const a3 = flowAngle(tipT) + (r2 - 0.5) * 0.10;
+        const mw = (1.02 + r1 * 0.30) * S;
+        const alpha = (0.40 + r3 * 0.12) * opacity;
+        drawHair(p0, a0, p3, a3, 0.36, 0.28, mw, alpha, 0.36 + r2 * 0.08, 'main',
+          0.002 * H * r4, r1 * 6.28, 1.4);
+      }
+      const nu = Math.max(4, Math.round(W / (34 * S)));
+      for (let i = 0; i < nu; i++) {
+        const u = (i + 0.5) / nu;
+        const r1 = seeded(i * 59 + 561), r2 = seeded(i * 61 + 562), r3 = seeded(i * 67 + 563), r4 = seeded(i * 71 + 564);
+        const rootT = 0.78 + u * 0.15;
+        const p0 = bandPt(rootT + (r1 - 0.5) * 0.01, -(0.55 + r2 * 0.42));
+        const tipT = 0.982 + r3 * 0.036;
+        const p3 = bandPt(tipT, (r4 - 0.5) * 0.7 - 0.04);
+        const a0 = -(24 - 10 * u) * RAD + (r1 - 0.5) * 0.10;
+        const a3 = flowAngle(tipT) + (r2 - 0.5) * 0.10;
+        const mw = (1.0 + r1 * 0.3) * S;
+        const alpha = (0.34 + r3 * 0.12) * opacity;
+        drawHair(p0, a0, p3, a3, 0.34, 0.28, mw, alpha, 0.36 + r2 * 0.08, 'wisp',
+          0.002 * H * r4, r1 * 6.28, 1.4);
       }
     }
 
-    // ✦ 1차 — 아랫결(주 결): 아랫선에서 솟아(앞쪽은 윗선을 감싸는 큰 아치로) 척추에 접선 합류하고 척추를 따라 흐르는 굵은 결
-    {
-      const n = Math.round(24 * dens);
-      for (let i = 0; i < n; i++) {
-        const u = hsClamp01((i + 0.5 + (seeded(i * 23 + 501) - 0.5) * 0.30) / n);
-        const r1 = seeded(i * 5 + 502), r2 = seeded(i * 7 + 503), r3 = seeded(i * 11 + 504);
-        const rootT = 0.060 + u * 0.825;
-        const e = band(rootT);
-        const p0 = {
-          x: (rootT + (r1 - 0.5) * 0.006) * W,
-          y: (e.cy + e.thick * (0.44 + r2 * 0.10)) * H
-        };
-        const attachT = Math.min(0.988, 0.40 + Math.pow(u, 0.85) * 0.588);
-        const ride = (0.02 + 0.10 * Math.pow(1 - u, 1.1)) * (0.75 + r3 * 0.4);
-        const endT = Math.min(1.0, attachT + ride);
-        const lat = (r2 - 0.5) * band(attachT).thick * H * (0.06 + 0.12 * u);
-        const theta = -(82 - 50 * Math.pow(u, 1.02) + (r1 - 0.5) * 4);
-        const front = Math.pow(hsClamp01(1 - u / 0.34), 1.4);   // 앞쪽 결만 위로 크게 솟는 아치형
-        const c1k = 0.36 + 0.40 * front + r3 * 0.02;
-        const c2k = 0.24 + 0.07 * front;
-        const { pts, join } = ribPoints(p0, theta, attachT, lat, c1k, c2k, endT);
-        const mw = (0.60 + 0.40 * Math.sin(Math.PI * hsClamp01(0.06 + u * 0.88))) * (0.86 + 0.14 * Math.min(1, u * 4));
-        const pk = Math.max(0.36, Math.min(0.60, join * 0.92));
-        const mwPx = (1.78 + r1 * 0.42) * S;
-        const aRib = (0.72 + r3 * 0.11) * opacity * mw;
-        fillRibbon(pts, mwPx, aRib, pk, 'rib');
-        // 가는 중심 색소 코어: 가장자리는 부드럽게, 결의 중심은 또렷하게
-        fillRibbon(pts, mwPx * 0.40, Math.min(0.98, aRib * 1.10), pk, 'rib');
-      }
-    }
-
-    // ✦ 2차 — 아랫결 사이를 채우는 보조 결 (얇고 짧으며 위상이 어긋나 풍성한 공기감을 더한다)
-    {
-      const n = Math.round(24 * dens);
-      for (let i = 0; i < n; i++) {
-        const u = hsClamp01((i + 0.5 + (seeded(i * 41 + 511) - 0.5) * 0.50) / n);
-        const r1 = seeded(i * 13 + 512), r2 = seeded(i * 17 + 513), r3 = seeded(i * 19 + 514);
-        const rootT = 0.05 + u * 0.86;
-        const e = band(rootT);
-        const p0 = {
-          x: (rootT + (r1 - 0.5) * 0.014) * W,
-          y: (e.cy + e.thick * (0.16 + r2 * 0.30)) * H
-        };
-        const attachT = Math.min(0.988, 0.43 + Math.pow(u, 0.86) * 0.558);
-        const ride = (0.01 + 0.05 * Math.pow(1 - u, 1.2)) * (0.7 + r3 * 0.6);
-        const endT = Math.min(1.0, attachT + ride);
-        const lat = (r2 - 0.5) * band(attachT).thick * H * 0.18;
-        const theta = -(82 - 52 * Math.pow(u, 1.02) + (r3 - 0.5) * 6);
-        const front = Math.pow(hsClamp01(1 - u / 0.34), 1.4);
-        const c1k = 0.34 + 0.26 * front + r1 * 0.04;
-        const c2k = 0.22 + 0.04 * front;
-        const { pts, join } = ribPoints(p0, theta, attachT, lat, c1k, c2k, endT);
-        const mw = 0.74 + 0.26 * Math.sin(Math.PI * hsClamp01(0.05 + u * 0.90));
-        const pk2 = Math.max(0.34, Math.min(0.58, join * 0.90));
-        const mw2 = (0.98 + r1 * 0.36) * S;
-        const a2 = (0.34 + r2 * 0.12) * opacity * mw;
-        fillRibbon(pts, mw2, a2, pk2, 'rib');
-        fillRibbon(pts, mw2 * 0.44, Math.min(0.98, a2 * 1.16), pk2, 'rib');
-      }
-    }
-
-    // ✦ 1차 — 윗결(깃가지): 척추(눈썹산~꼬리)에서 위·오른쪽으로 부챗살처럼 뻗어 윗 테두리에서 사라지는 가는 결
-    {
-      const n = Math.round(32 * dens);
-      for (let i = 0; i < n; i++) {
-        const u = hsClamp01((i + 0.5 + (seeded(i * 43 + 521) - 0.5) * 0.55) / n);
-        const r1 = seeded(i * 7 + 522), r2 = seeded(i * 11 + 523), r3 = seeded(i * 13 + 524);
-        const baseT = 0.345 + Math.pow(u, 1.22) * 0.625;
-        const dT = (0.044 + 0.084 * Math.sin(Math.PI * Math.pow(u, 0.85))) * (0.86 + r1 * 0.28);
-        const tipT = Math.min(1.03, baseT + dT);
-        const eT = band(Math.min(1, tipT));
-        const base = spineAt(baseT, (r2 - 0.5) * band(baseT).thick * H * 0.10);
-        const tip = { x: tipT * W, y: (eT.cy - eT.thick * (0.48 + r3 * 0.07)) * H };
-        const chord = Math.hypot(tip.x - base.x, tip.y - base.y) || 1;
-        const phi = Math.atan2(tip.y - base.y, tip.x - base.x);
-        const bend = deg(18 + 14 * Math.sin(Math.PI * u));
-        const c1 = { x: base.x + Math.cos(phi - bend * 0.45) * chord * 0.42, y: base.y + Math.sin(phi - bend * 0.45) * chord * 0.42 };
-        const c2 = { x: tip.x - Math.cos(phi + bend * 0.55) * chord * 0.42, y: tip.y - Math.sin(phi + bend * 0.55) * chord * 0.42 };
-        const uw = 1 - 0.14 * u;
-        cubicHair(base, c1, c2, tip, (0.96 + r1 * 0.28) * S, (0.46 + r3 * 0.14) * opacity * uw, 0.40, 'fan');
-      }
-    }
-
-    // ✦ 2차 — 윗결 사이 보조 가지
-    {
-      const n = Math.round(28 * dens);
-      for (let i = 0; i < n; i++) {
-        const u = hsClamp01((i + 0.5 + (seeded(i * 47 + 531) - 0.5) * 0.6) / n);
-        const r1 = seeded(i * 29 + 532), r2 = seeded(i * 31 + 533), r3 = seeded(i * 37 + 534);
-        const baseT = 0.365 + Math.pow(u, 1.22) * 0.60;
-        const dT = (0.036 + 0.072 * Math.sin(Math.PI * Math.pow(u, 0.85))) * (0.85 + r1 * 0.3);
-        const tipT = Math.min(1.03, baseT + dT);
-        const eT = band(Math.min(1, tipT));
-        const base = spineAt(baseT, (r2 - 0.5) * band(baseT).thick * H * 0.16);
-        const tip = { x: tipT * W, y: (eT.cy - eT.thick * (0.46 + r3 * 0.09)) * H };
-        const chord = Math.hypot(tip.x - base.x, tip.y - base.y) || 1;
-        const phi = Math.atan2(tip.y - base.y, tip.x - base.x);
-        const bend = deg(18 + 14 * Math.sin(Math.PI * u));
-        const c1 = { x: base.x + Math.cos(phi - bend * 0.45) * chord * 0.42, y: base.y + Math.sin(phi - bend * 0.45) * chord * 0.42 };
-        const c2 = { x: tip.x - Math.cos(phi + bend * 0.55) * chord * 0.42, y: tip.y - Math.sin(phi + bend * 0.55) * chord * 0.42 };
-        cubicHair(base, c1, c2, tip, (0.74 + r1 * 0.24) * S, (0.33 + r2 * 0.12) * opacity, 0.40, 'fan');
-      }
-    }
-
-    // ✦ 앞머리 결: 가볍고 성긴 짧은 결 — 안쪽으로 갈수록 진하고 길어진다
-    {
-      const n = Math.round(18 * dens);
-      for (let i = 0; i < n; i++) {
-        const u = (i + 0.5) / n;
-        const t = 0.006 + Math.pow(u, 1.08) * 0.175;
-        const e = band(t);
-        const r1 = seeded(i * 17 + 401), r2 = seeded(i * 19 + 402);
-        const p0 = { x: (t + (r1 - 0.5) * 0.012) * W, y: (e.cy + e.thick * (0.34 + r2 * 0.20)) * H };
-        const lean = 0.012 + u * 0.050 + (r1 - 0.5) * 0.012;
-        const tipX = (t + lean) * W;
-        const tipY = (e.cy - e.thick * (0.40 + r2 * 0.18)) * H;
-        const hLen = p0.y - tipY;
-        const c1 = { x: p0.x + (tipX - p0.x) * 0.10 + (r2 - 0.5) * 0.014 * W, y: p0.y - hLen * 0.54 };
-        const c2 = { x: tipX - (tipX - p0.x) * 0.30, y: tipY + hLen * 0.42 };
-        cubicHair(p0, c1, c2, { x: tipX, y: tipY }, (1.02 + r2 * 0.40) * S, (0.22 + Math.pow(u, 0.85) * 0.44) * opacity, 0.50, 'soft');
-      }
-    }
-
-    // ✦ 꼬리 아랫선 잔털 팬: 꼬리 아래에서 오른쪽으로 부챗살처럼 모여드는 가는 결
-    {
-      const n = Math.round(14 * dens);
-      for (let i = 0; i < n; i++) {
-        const u = hsClamp01((i + 0.5 + (seeded(i * 53 + 541) - 0.5) * 0.5) / n);
-        const rootT = 0.68 + u * 0.30;
-        const e = band(rootT);
-        const r1 = seeded(i * 59 + 542), r2 = seeded(i * 61 + 543), r3 = seeded(i * 67 + 544);
-        const p0 = { x: (rootT + (r1 - 0.5) * 0.010) * W, y: (e.cy + e.thick * (0.42 + r2 * 0.14)) * H };
-        const attachT = 0.94 + u * 0.058;
-        const endT = Math.min(1.0, attachT + 0.02 + r3 * 0.02);
-        const lat = (r1 - 0.5) * band(attachT).thick * H * 0.30;
-        const theta = -(26 - 12 * u + (r2 - 0.5) * 8);
-        const { pts, join } = ribPoints(p0, theta, attachT, lat, 0.40, 0.24, endT);
-        fillRibbon(pts, (0.78 + r2 * 0.34) * S, (0.20 + r3 * 0.14) * opacity, Math.max(0.3, Math.min(0.55, join * 0.9)), 'rib');
-      }
-    }
-
-    // ✦ 척추 코어 결: 척추를 따라 길게 흐르며 결들이 겹쳐 진한 중심선을 만든다
-    {
-      // 긴 코어 결 — 척추 폭을 따라 고르게 퍼진 굵은 평행 결들
-      const thickRef = band(0.6).thick * H;
-      for (let k = 0; k < 4; k++) {
-        const r1 = seeded(k * 31 + 601), r2 = seeded(k * 37 + 602), r3 = seeded(k * 41 + 603);
-        const t0 = 0.33 + k * 0.026 + r1 * 0.02;
-        const lat = ((k + 0.5) / 4 - 0.5) * thickRef * 0.27 + (r2 - 0.5) * 0.008 * W;
-        spineHair(t0, 0.997, lat, (1.10 + r3 * 0.24) * S, (0.16 + r2 * 0.07) * opacity, 0.30 + r1 * 0.08,
-          thickRef * 0.016, r1);
-      }
-      // 눈썹산~꼬리 보강 코어 결
-      for (let k = 0; k < 4; k++) {
-        const r1 = seeded(k * 43 + 611), r2 = seeded(k * 47 + 612);
-        const t0 = 0.46 + k * 0.065 + r1 * 0.03;
-        const lat = ((k + 0.3) / 4 - 0.5) * band(0.75).thick * H * 0.24;
-        spineHair(t0, 0.995, lat, (0.86 + r1 * 0.22) * S, (0.13 + r2 * 0.06) * opacity, 0.40,
-          band(0.75).thick * H * 0.014, r2);
-      }
-      // 꼬리 끝을 바늘처럼 마무리하는 아주 가는 꼬리 결
-      for (let k = 0; k < 4; k++) {
-        const r1 = seeded(k * 53 + 621), r2 = seeded(k * 59 + 622);
-        const lat = (r2 - 0.5) * band(0.95).thick * H * 0.34;
-        spineHair(0.80 + k * 0.03 + r1 * 0.02, 1.0 + r2 * 0.012, lat, (0.70 + r1 * 0.22) * S, (0.17 + r2 * 0.07) * opacity, 0.34);
-      }
-    }
+    targetCtx.restore();
   }
   function drawSingleBrow(targetCtx, browW, browH, side, profile, tech, rgb, opacity) {
     targetCtx.save();
