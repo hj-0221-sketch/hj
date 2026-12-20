@@ -3,45 +3,32 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#FEF8E2">
 <title>뷰티더영 고객 상담·관리 차트</title>
 <style>
+  /* Beauty The Young brand palette — always light (harmonized with 뷰티차트 · 뷰티 브로우핏) */
   :root {
-    --bg: #FAF8F4;
-    --surface: #FFFFFF;
-    --surface-sub: #F4F1EA;
-    --ink: #141413;
-    --ink-sub: #5A5852;
-    --ink-muted: #8C887E;
-    --border: #E6E1D6;
-    --yellow: #F5C518;
-    --yellow-soft: #FFF7D6;
-    --yellow-deep: #9A7400;
-    --danger: #C93B3B;
-    --danger-soft: #FDF0F0;
+    color-scheme: light;
+    --bg: #FEF8E2;
+    --surface: #FFFDF5;
+    --surface-strong: #FFFFFF;
+    --surface-sub: #F7F1DC;
+    --ink: #2E2417;
+    --ink-sub: #6E5B42;
+    --ink-muted: #7F6A4B;
+    --border: #EBD89E;
+    --border-chip: #E2CFA0;
+    --gold: #D4A017;
+    --yellow: #F6CE55;
+    --yellow-soft: #FFF3C4;
+    --yellow-deep: #9A6200;   /* gold text — deepened from brand #B57600 to stay AA-readable on cream/yellow */
+    --danger: #C62828;
+    --danger-soft: #FDECEC;
     --ok: #1E7A4C;
     --ok-soft: #EAF6EF;
     --kakao: #FEE500;
-    --shadow: 0 4px 16px rgba(20, 20, 19, 0.06);
-  }
-
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --bg: #161614;
-      --surface: #21211E;
-      --surface-sub: #2B2A26;
-      --ink: #F5F3EE;
-      --ink-sub: #C8C4BA;
-      --ink-muted: #8E8A80;
-      --border: #363530;
-      --yellow: #F5C518;
-      --yellow-soft: rgba(245, 197, 24, 0.14);
-      --yellow-deep: #FFD94D;
-      --danger: #F06A6A;
-      --danger-soft: rgba(240, 106, 106, 0.14);
-      --ok: #4AC282;
-      --ok-soft: rgba(74, 194, 130, 0.14);
-      --shadow: 0 4px 16px rgba(0, 0, 0, 0.28);
-    }
+    --shadow: 0 4px 16px rgba(181, 118, 0, 0.10);
   }
 
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -55,6 +42,12 @@
     font-size: 15px;
     line-height: 1.5;
     overflow-x: hidden;
+  }
+
+  body {
+    background-image: linear-gradient(180deg, #FFFDF5 0%, rgba(254, 248, 226, 0) 300px);
+    background-repeat: no-repeat;
+    min-height: 100vh;
   }
 
   .app {
@@ -87,7 +80,9 @@
     height: 36px;
     border-radius: 50%;
     background: var(--yellow);
-    color: #141413;
+    color: #2E2417;
+    border: 1.5px solid var(--gold);
+    box-shadow: 0 2px 8px rgba(212, 160, 23, 0.28);
     display: grid;
     place-items: center;
     font-family: 'Hahmlet', serif;
@@ -114,6 +109,7 @@
   .mode-tabs {
     display: flex;
     background: var(--surface-sub);
+    border: 1px solid var(--border);
     padding: 4px;
     border-radius: 12px;
     gap: 4px;
@@ -127,7 +123,7 @@
     padding: 7px 12px;
     border-radius: 9px;
     font-size: 13px;
-    font-weight: 600;
+    font-weight: 700;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
@@ -136,14 +132,15 @@
   }
 
   .mode-btn.active {
-    background: var(--surface);
-    color: var(--ink);
-    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    background: var(--yellow);
+    color: #2E2417;
+    font-weight: 800;
+    box-shadow: inset 0 0 0 1px rgba(212, 160, 23, 0.6), 0 2px 6px rgba(181, 118, 0, 0.2);
   }
 
   .count-pill {
-    background: var(--yellow);
-    color: #141413;
+    background: var(--ink);
+    color: #F6CE55;
     font-family: 'JetBrains Mono', monospace;
     font-size: 11px;
     font-weight: 700;
@@ -220,13 +217,14 @@
   .rec-suggest-item:first-of-type { border-top: 0; padding-top: 2px; }
 
   .rec-apply-btn {
-    border: 0;
+    border: 1px solid var(--gold);
     background: var(--yellow);
-    color: #141413;
+    color: #2E2417;
     font-size: 12px;
     font-weight: 800;
     padding: 7px 11px;
     border-radius: 9px;
+    box-shadow: 0 1px 4px rgba(181, 118, 0, 0.16);
     cursor: pointer;
     white-space: nowrap;
     flex-shrink: 0;
@@ -249,15 +247,17 @@
     gap: 12px;
     padding: 13px 14px;
     border-radius: 14px;
-    border: 1.5px solid var(--border);
-    background: var(--surface);
+    border: 1.5px solid var(--border-chip);
+    background: var(--surface-strong);
+    box-shadow: 0 1px 3px rgba(181, 118, 0, 0.06);
     cursor: pointer;
     text-align: left;
   }
 
   .service-card.selected {
-    border-color: var(--yellow);
+    border-color: var(--gold);
     background: var(--yellow-soft);
+    box-shadow: 0 2px 10px rgba(212, 160, 23, 0.18);
   }
 
   .service-left {
@@ -272,21 +272,21 @@
     width: 20px;
     height: 20px;
     border-radius: 6px;
-    border: 1.5px solid var(--ink-muted);
+    border: 1.5px solid #C8B383;
     display: grid;
     place-items: center;
     flex-shrink: 0;
     margin-top: 2px;
-    background: var(--surface);
+    background: var(--surface-strong);
     font-size: 12px;
     font-weight: 800;
-    color: #141413;
+    color: #2E2417;
   }
 
   .service-card.selected .check-box,
   .consent-item.checked .check-box {
     background: var(--yellow);
-    border-color: var(--yellow);
+    border-color: var(--gold);
   }
 
   .service-name {
@@ -308,7 +308,7 @@
     color: var(--ink-sub);
   }
 
-  .badge.hot { background: var(--yellow); color: #141413; }
+  .badge.hot { background: var(--yellow); color: #2E2417; }
   .badge.ok { background: var(--ok-soft); color: var(--ok); }
   .badge.warn { background: var(--danger-soft); color: var(--danger); }
 
@@ -343,8 +343,8 @@
   }
 
   .curl-card {
-    border: 1.5px solid var(--border);
-    background: var(--surface);
+    border: 1.5px solid var(--border-chip);
+    background: var(--surface-strong);
     border-radius: 14px;
     padding: 12px;
     text-align: left;
@@ -352,11 +352,13 @@
     display: flex;
     flex-direction: column;
     gap: 6px;
+    box-shadow: 0 1px 3px rgba(181, 118, 0, 0.06);
   }
 
   .curl-card.selected {
-    border-color: var(--yellow);
+    border-color: var(--gold);
     background: var(--yellow-soft);
+    box-shadow: 0 2px 10px rgba(212, 160, 23, 0.18);
   }
 
   .curl-top { display: flex; align-items: center; justify-content: space-between; }
@@ -366,8 +368,8 @@
   .chip-row { display: flex; flex-wrap: wrap; gap: 8px; }
 
   .chip {
-    border: 1.5px solid var(--border);
-    background: var(--surface);
+    border: 1.5px solid var(--border-chip);
+    background: #FFF9E8;
     color: var(--ink);
     border-radius: 999px;
     padding: 8px 14px;
@@ -377,9 +379,10 @@
   }
 
   .chip.selected {
-    border-color: var(--yellow);
+    border-color: var(--gold);
     background: var(--yellow-soft);
     color: var(--ink);
+    font-weight: 700;
   }
 
   .field { margin-top: 14px; }
@@ -400,8 +403,8 @@
   input[type="password"],
   textarea {
     width: 100%;
-    border: 1.5px solid var(--border);
-    background: var(--bg);
+    border: 1.5px solid var(--border-chip);
+    background: var(--surface-strong);
     color: var(--ink);
     border-radius: 12px;
     padding: 11px 13px;
@@ -410,7 +413,12 @@
     outline: none;
   }
 
-  input:focus, textarea:focus { border-color: var(--yellow); }
+  input::placeholder, textarea::placeholder { color: #867050; }
+
+  input:focus, textarea:focus {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px rgba(246, 206, 85, 0.35);
+  }
 
   .car-box {
     margin-top: 10px;
@@ -474,8 +482,8 @@
   .sig-canvas {
     width: 100%;
     height: 110px;
-    background: var(--surface);
-    border: 1.5px dashed var(--border);
+    background: #FFFFFF;
+    border: 1.5px dashed #C9AE6A;
     border-radius: 12px;
     touch-action: none;
     display: block;
@@ -491,7 +499,7 @@
   }
 
   .photo-slot {
-    border: 1.5px dashed var(--border);
+    border: 1.5px dashed var(--border-chip);
     border-radius: 12px;
     background: var(--surface-sub);
     padding: 10px;
@@ -551,11 +559,13 @@
     left: 0;
     right: 0;
     bottom: 0;
-    background: var(--surface);
+    background: rgba(255, 253, 245, 0.96);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
     border-top: 1px solid var(--border);
     padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
     z-index: 50;
-    box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.08);
+    box-shadow: 0 -6px 20px rgba(181, 118, 0, 0.10);
   }
 
   .sticky-inner {
@@ -579,13 +589,14 @@
   .est-note { font-size: 11.5px; color: var(--yellow-deep); font-weight: 600; }
 
   .submit-btn {
-    border: 0;
+    border: 1px solid var(--gold);
     background: var(--yellow);
-    color: #141413;
+    color: #2E2417;
     font-size: 15px;
     font-weight: 800;
     padding: 13px 20px;
     border-radius: 13px;
+    box-shadow: 0 2px 8px rgba(212, 160, 23, 0.28);
     cursor: pointer;
     white-space: nowrap;
     flex-shrink: 0;
@@ -600,7 +611,8 @@
     height: 56px;
     border-radius: 50%;
     background: var(--yellow);
-    color: #141413;
+    color: #2E2417;
+    border: 1.5px solid var(--gold);
     display: grid;
     place-items: center;
     font-size: 26px;
@@ -633,8 +645,8 @@
 
   .btn-secondary {
     flex: 1;
-    border: 1.5px solid var(--border);
-    background: var(--surface);
+    border: 1.5px solid var(--border-chip);
+    background: var(--surface-strong);
     color: var(--ink);
     padding: 12px;
     border-radius: 12px;
@@ -645,9 +657,9 @@
 
   .btn-primary {
     flex: 1;
-    border: 0;
+    border: 1px solid var(--gold);
     background: var(--yellow);
-    color: #141413;
+    color: #2E2417;
     padding: 12px;
     border-radius: 12px;
     font-size: 14px;
@@ -684,7 +696,7 @@
   }
 
   .stat-box {
-    background: var(--surface);
+    background: var(--surface-strong);
     border: 1px solid var(--border);
     border-radius: 12px;
     padding: 10px 12px;
@@ -708,7 +720,7 @@
     box-shadow: var(--shadow);
   }
 
-  .record-card.unread { border-color: var(--yellow); }
+  .record-card.unread { border-color: var(--gold); box-shadow: 0 4px 16px rgba(212, 160, 23, 0.16); }
 
   .rec-top {
     display: flex;
@@ -738,12 +750,13 @@
     margin-left: 4px;
   }
 
-  .status-pill.wait { background: var(--yellow-soft); color: var(--yellow-deep); }
-  .status-pill.done { background: var(--ok-soft); color: var(--ok); }
+  .status-pill.wait { background: var(--yellow-soft); color: var(--yellow-deep); border: 1px solid rgba(212, 160, 23, 0.45); }
+  .status-pill.done { background: var(--ok-soft); color: var(--ok); border: 1px solid rgba(30, 122, 76, 0.25); }
 
   .alert-tag {
     display: inline-block;
     background: var(--danger-soft);
+    border: 1px solid rgba(198, 40, 40, 0.28);
     color: var(--danger);
     font-size: 12px;
     font-weight: 700;
@@ -752,10 +765,22 @@
     margin-top: 4px;
   }
 
+  .allergy-alert {
+    display: inline-block;
+    background: var(--danger-soft);
+    border: 1px solid rgba(198, 40, 40, 0.28);
+    color: var(--danger);
+    font-size: 12px;
+    font-weight: 800;
+    padding: 3px 8px;
+    border-radius: 6px;
+    margin-top: 6px;
+  }
+
   .msg-tools { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
 
   .msg-btn {
-    border: 1px solid var(--border);
+    border: 1px solid var(--border-chip);
     background: var(--surface-sub);
     color: var(--ink);
     padding: 6px 10px;
@@ -778,7 +803,7 @@
   }
 
   .rec-btn {
-    border: 1px solid var(--border);
+    border: 1px solid var(--border-chip);
     background: var(--surface-sub);
     color: var(--ink);
     padding: 7px 12px;
@@ -788,7 +813,7 @@
     cursor: pointer;
   }
 
-  .rec-btn.del { color: var(--danger); }
+  .rec-btn.del { color: var(--danger); background: var(--danger-soft); border-color: rgba(198, 40, 40, 0.28); }
 
   .empty-box {
     text-align: center;
@@ -801,6 +826,7 @@
 
   .error-banner {
     background: var(--danger-soft);
+    border: 1px solid rgba(198, 40, 40, 0.28);
     color: var(--danger);
     padding: 10px 13px;
     border-radius: 10px;
@@ -817,8 +843,9 @@
     left: 50%;
     bottom: calc(84px + env(safe-area-inset-bottom));
     transform: translateX(-50%);
-    background: #141413;
-    color: #FFFFFF;
+    background: #2E2417;
+    color: #FFFDF5;
+    box-shadow: 0 4px 14px rgba(46, 36, 23, 0.22);
     padding: 9px 16px;
     border-radius: 999px;
     font-size: 13px;
@@ -1018,9 +1045,9 @@
         <textarea id="custMemo" rows="2" placeholder="예: 왼쪽 속눈썹이 더 잘 풀려요 / 자연스럽게 해주세요"></textarea>
       </div>
 
-      <div class="summary-box" style="margin:14px 0;padding:12px 14px;border:1px solid #FDE047;background:#FEFCE8;">
-        <div style="font-size:13px;font-weight:800;color:#854D0E;margin-bottom:6px;">✓ 시술 후 주의사항 안내 (평균 유지 3~8주)</div>
-        <div style="font-size:12px;color:#713F12;line-height:1.55;">
+      <div class="summary-box" style="margin:14px 0;padding:12px 14px;border:1px solid #EBD89E;background:#FFF9E8;">
+        <div style="font-size:13px;font-weight:800;color:#8A5E00;margin-bottom:6px;">✓ 시술 후 주의사항 안내 (평균 유지 3~8주)</div>
+        <div style="font-size:12px;color:#5E4718;line-height:1.55;">
           • 당일 세안은 최소 4시간 이후, 미온수로 해주세요.<br>
           • 3일간 사우나 및 목욕탕, 수영장은 삼가주세요.<br>
           • 엎드려 자거나 눈을 비비는 행동은 자제해주세요.<br>
@@ -1147,9 +1174,9 @@
         </button>
       </div>
 
-      <div class="summary-box" style="margin:0 0 14px;padding:14px;border:1px solid #FDE047;background:#FEFCE8;">
-        <div style="font-size:13.5px;font-weight:800;color:#854D0E;margin-bottom:8px;">💛 티켓팅 이용 정중 안내</div>
-        <div style="font-size:12.5px;color:#713F12;line-height:1.65;">
+      <div class="summary-box" style="margin:0 0 14px;padding:14px;border:1px solid #EBD89E;background:#FFF9E8;">
+        <div style="font-size:13.5px;font-weight:800;color:#8A5E00;margin-bottom:8px;">💛 티켓팅 이용 정중 안내</div>
+        <div style="font-size:12.5px;color:#5E4718;line-height:1.65;">
           <strong>1. 유효기간 및 혜택 안내</strong><br>
           • 3회권은 구매일로부터 <strong>6개월</strong>, 5회권은 <strong>1년</strong>, 10회권은 <strong>15개월</strong> 동안 사용하실 수 있으며, 유효기간 경과 시 잔여 회차는 자동 소멸됩니다.<br>
           • 10회권 구매 시 <strong>틴팅 5회 + 수분 5회 무료 업그레이드 시술</strong>이 포함됩니다.<br><br>
@@ -1314,7 +1341,7 @@ const SEMI_SERVICES = [
   { id: 'semi_lip', name: '입술 반영구', desc: '생기 있는 립 톤 · 가격 상담', price: 0, consult: true }
 ];
 
-const EYE_BASE_SVG = '<path d="M6 27Q17 20 26.5 17.5C27.8 17.2 28.5 18.2 27.6 19.3C24 19.6 16 22.8 6 27Z" fill="#3F3A36"/><path d="M12 24.5Q19 21 25 19.5" stroke="#9E978E" stroke-width="0.7" stroke-linecap="round"/><path d="M27.5 18.8Q30.2 24.5 26.5 31.5" stroke="#57534E" stroke-width="1" stroke-linecap="round"/><ellipse cx="23.5" cy="25.2" rx="3.1" ry="5.2" fill="#292524"/><circle cx="22.4" cy="22.8" r="0.9" fill="#FFFFFF"/><circle cx="24.5" cy="23.6" r="0.6" fill="#FFFFFF"/><path d="M13.5 30Q20 32.5 26.8 32" stroke="#3F3A36" stroke-width="1.4" stroke-linecap="round"/>';
+const EYE_BASE_SVG = '<path d="M6 27Q17 20 26.5 17.5C27.8 17.2 28.5 18.2 27.6 19.3C24 19.6 16 22.8 6 27Z" fill="#3A2E20"/><path d="M12 24.5Q19 21 25 19.5" stroke="#8A7350" stroke-width="0.7" stroke-linecap="round"/><path d="M27.5 18.8Q30.2 24.5 26.5 31.5" stroke="#6E5B42" stroke-width="1" stroke-linecap="round"/><ellipse cx="23.5" cy="25.2" rx="3.1" ry="5.2" fill="#2E2417"/><circle cx="22.4" cy="22.8" r="0.9" fill="#FFFFFF"/><circle cx="24.5" cy="23.6" r="0.6" fill="#FFFFFF"/><path d="M13.5 30Q20 32.5 26.8 32" stroke="#3A2E20" stroke-width="1.4" stroke-linecap="round"/>';
 
 const CURLS = [
   { id: 'C컬 · 자연스럽게', desc: '과하지 않고 동그랗게 올라가는 데일리 라운드 컬', svg: `<svg width="68" height="40" viewBox="0 0 68 40" fill="none">${EYE_BASE_SVG}<path d="M26.2 18.1C35 18.2 42 14 47 7C43.2 15.2 35.5 19.8 27.4 19.2Z" fill="currentColor"/><path d="M24.5 18.6C33 18.8 39.5 15.2 44 9.2" stroke="currentColor" stroke-width="0.95" stroke-linecap="round" opacity="0.65"/></svg>` },
@@ -1390,7 +1417,7 @@ function initSigCanvas() {
   sigCtx.lineWidth = 2.2;
   sigCtx.lineCap = 'round';
   sigCtx.lineJoin = 'round';
-  sigCtx.strokeStyle = '#141413';
+  sigCtx.strokeStyle = '#2E2417';
 }
 
 function sigPos(e) {
@@ -2362,7 +2389,7 @@ function initTkSigCanvas() {
   tkSigCtx.lineWidth = 2.2;
   tkSigCtx.lineCap = 'round';
   tkSigCtx.lineJoin = 'round';
-  tkSigCtx.strokeStyle = '#141413';
+  tkSigCtx.strokeStyle = '#2E2417';
 }
 tkSigCanvas.addEventListener('pointerdown', (e) => {
   tkDrawing = true;
