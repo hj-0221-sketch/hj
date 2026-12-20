@@ -920,14 +920,20 @@ html.bty-unlocked .bty-gate { display: none !important; }
   margin: 10px 0 0; font-size: 12.5px; line-height: 1.62; color: var(--text-sub); word-break: keep-all;
 }
 .bty-cta {
-  margin-top: 12px; display: flex; align-items: center; justify-content: center; gap: 6px;
-  width: 100%; min-height: 50px; padding: 10px 14px;
+  margin-top: 12px; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 2px 6px;
+  width: 100%; min-height: 50px; padding: 10px 12px;
   border-radius: 16px; border: 1px solid #DFB12D;
   background: linear-gradient(180deg, #FFDD6A 0%, #F2C94C 100%);
-  color: var(--text); font-size: 14.5px; font-weight: 800; text-decoration: none; letter-spacing: -0.01em;
+  color: var(--text); font-size: 14.5px; font-weight: 800; line-height: 1.35; text-decoration: none; letter-spacing: -0.01em;
   box-shadow: 0 10px 20px -13px rgba(201, 148, 0, 0.9);
   transition: transform 0.1s ease, filter 0.15s ease;
-  text-align: center;
+  text-align: center; word-break: keep-all;
+}
+.bty-cta-main, .bty-cta-sub { display: inline-block; }
+.bty-cta-sub { font-size: 12.5px; font-weight: 800; color: #5A4508; letter-spacing: -0.01em; }
+@media (max-width: 400px) {
+  .bty-cta { font-size: 13.5px; padding: 10px 10px; }
+  .bty-cta-sub { font-size: 12px; }
 }
 .bty-cta:active { transform: scale(0.98); filter: brightness(0.98); }
 
@@ -1283,7 +1289,7 @@ html.bty-unlocked .bty-gate { display: none !important; }
           <li>디지털 상품 특성상 코드 발송 이후에는 환불이 불가한 점 양해 부탁드립니다.</li>
         </ul>
 
-        <button type="button" class="bty-cta" id="btyOrderBtn">💬 주문 신청하고 카카오톡 1:1 채팅 열기</button>
+        <button type="button" class="bty-cta" id="btyOrderBtn"><span class="bty-cta-main">💬 주문 신청하고 카카오톡 1:1 채팅 열기</span> <span class="bty-cta-sub">(고유 코드 PIN 받기)</span></button>
         <p class="bty-order-msg hidden" id="btyOrderMsg" role="status" aria-live="polite"></p>
         <pre class="bty-order-preview hidden" id="btyOrderPreview" aria-label="주문 신청 문구"></pre>
         <p class="bty-order-help">카카오톡 1:1 채팅창이 자동으로 열리지 않으면 <a id="btyOrderChatLink" href="https://pf.kakao.com/_rKyxfn/chat" target="_blank" rel="noopener noreferrer">여기를 눌러 쩡원장 카카오톡 채널 1:1 채팅 열기</a>를 눌러 주세요.</p>
