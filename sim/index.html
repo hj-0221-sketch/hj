@@ -1253,13 +1253,6 @@ html.bty-unlocked .bty-gate { display: none !important; }
 .png-modal-hint strong { color: var(--gold-bright); font-weight: 800; }
 .png-modal-hint .sub { display: block; margin-top: 4px; font-size: 12px; color: var(--text-sub); }
 .png-modal-hint .sub strong { color: var(--gold); }
-.png-modal-inapp {
-  margin-top: 8px; background: var(--gold-bg); border: 1px dashed var(--gold);
-  border-radius: 12px; padding: 9px 12px;
-  font-size: 12.5px; font-weight: 700; line-height: 1.5; color: var(--gold-bright);
-  word-break: keep-all;
-}
-.png-modal-inapp strong { font-weight: 800; }
 .png-modal-btns { display: flex; gap: 8px; margin-top: 12px; }
 .png-modal-btns .btn-primary { flex: 1.35; min-width: 0; min-height: 0; padding: 12px 10px; font-size: 14px; }
 .png-modal-secondary {
@@ -1830,7 +1823,6 @@ html.bty-unlocked .bty-gate { display: none !important; }
       <div id="pngModalHintMain">이미지를 <strong>길게 눌러</strong> <strong>「사진에 저장」</strong>을 누르면 사진첩에 바로 저장돼요.</div>
       <span class="sub" id="pngModalHintSub">또는 아래 <strong>「파일로 다운로드」</strong>를 눌러 파일로 저장할 수도 있어요.</span>
     </div>
-    <div class="png-modal-inapp hidden" id="pngModalInapp">📸 인스타그램·앱 안에서 열려 있다면 우측 상단 <strong>⋯ → 사파리/크롬으로 열기</strong> 후 다시 저장해 주세요.</div>
     <div class="png-modal-btns">
       <button type="button" class="btn-primary" id="pngModalDownload" onclick="downloadPngFromModal()">파일로 다운로드</button>
       <button type="button" class="png-modal-secondary" id="pngModalClose" onclick="closePngPreviewModal()">닫기</button>
@@ -1841,10 +1833,10 @@ html.bty-unlocked .bty-gate { display: none !important; }
 
 <script id="pngSaveHelperScript">
 /* ============================================================
-   PNG 저장 헬퍼 (뷰티차트 consent/index.html f19ead7 과 동일한 로직)
+   PNG 저장 헬퍼 (뷰티차트 consent/index.html 과 동일한 로직)
    - 데스크톱: 기존처럼 즉시 a.download
-   - 모바일(iPhone/iPad Safari·Android): PNG Blob → navigator.share(사진에 저장) 시도,
-     안 되면(또는 인스타·카카오톡 등 앱 내장 브라우저) 미리보기 모달을 띄워
+   - 모바일·태블릿(iPhone/iPad Safari·Android): PNG Blob → navigator.share(사진에 저장) 시도,
+     안 되면 미리보기 모달을 띄워
      '길게 눌러 사진에 저장' 또는 '파일로 다운로드' 를 제공한다.
    ============================================================ */
 var pngModalState = { url: '', filename: 'beauty-browfit.png' };
@@ -1861,25 +1853,14 @@ function triggerPngDownload(href, filename) {
   } catch (e) {}
 }
 
-/* 인스타그램·카카오톡·네이버·라인 등 앱 내장 브라우저 감지 */
-function isPngInAppBrowser() {
-  try {
-    const ua = navigator.userAgent || '';
-    if (/Instagram|FBAN|FBAV|FB_IAB|KAKAOTALK|NAVER|Line\/|Threads|TikTok|musical_ly|BAND|DaumApps/i.test(ua)) return true;
-    // Android 앱 내장 웹뷰 (Chrome Custom Tabs에는 없는 'wv' 토큰)
-    if (/Android/i.test(ua) && /\bwv\b/i.test(ua)) return true;
-    // iOS WKWebView (UA에 Safari 토큰이 없음)
-    if (/iP(hone|od|ad)/.test(ua) && !/Safari/i.test(ua)) return true;
-  } catch (e) {}
-  return false;
-}
-
-/* 모바일/터치 기기 감지 (iPadOS는 Macintosh UA + maxTouchPoints로 판별) */
+/* 모바일·태블릿 기기 감지 (iPadOS는 Macintosh UA + maxTouchPoints > 1 로 판별) */
 function isPngMobileDevice() {
   try {
-    if ((navigator.maxTouchPoints || 0) > 0) return true;
-    return /iPhone|iPad|iPod|Android/i.test(navigator.userAgent || '');
-  } catch (e) { return false; }
+    const ua = navigator.userAgent || '';
+    if (/iPhone|iPad|iPod|Android/i.test(ua)) return true;
+    if (/Macintosh/i.test(ua) && (navigator.maxTouchPoints || 0) > 1) return true;
+  } catch (e) {}
+  return false;
 }
 
 function canvasToPngBlob(canvas) {
@@ -1906,7 +1887,7 @@ function dataUrlToBlob(dataUrl) {
   } catch (e) { return null; }
 }
 
-function showPngPreviewModal(dataUrl, filename, inApp) {
+function showPngPreviewModal(dataUrl, filename) {
   const modal = document.getElementById('pngModal');
   if (!modal) {
     // 모달을 쓸 수 없는 환경이면 기존 방식(파일 다운로드)으로라도 저장
@@ -1916,8 +1897,6 @@ function showPngPreviewModal(dataUrl, filename, inApp) {
   pngModalState = { url: dataUrl || '', filename: filename || 'beauty-browfit.png' };
   const img = document.getElementById('pngModalImg');
   img.src = pngModalState.url;
-  const inappEl = document.getElementById('pngModalInapp');
-  if (inappEl) inappEl.classList.toggle('hidden', !inApp);
   modal.classList.remove('hidden');
   document.body.style.overflow = 'hidden';
 }
@@ -1941,7 +1920,6 @@ function saveCanvasAsPng(canvas, filename, onAfterTrigger) {
 
   const filenameSafe = filename || 'beauty-browfit.png';
   const isMobile = isPngMobileDevice();
-  const inApp = isPngInAppBrowser();
 
   // 데스크톱: 기존처럼 즉시 파일 다운로드
   if (!isMobile) {
@@ -1959,10 +1937,8 @@ function saveCanvasAsPng(canvas, filename, onAfterTrigger) {
   };
   canvasToPngBlob(canvas).then((blob) => {
     if (!blob) blob = dataUrlToBlob(getDataUrl());
-    // 앱 내장 브라우저(인스타·카톡·네이버 등)는 파일 다운로드가 막히는 경우가 많아
-    // 바로 미리보기 모달(길게 눌러 사진에 저장 + 파일로 다운로드 버튼)을 띄운다.
-    if (inApp || !blob) {
-      showPngPreviewModal(getDataUrl(), filenameSafe, inApp);
+    if (!blob) {
+      showPngPreviewModal(getDataUrl(), filenameSafe);
       return;
     }
     const file = new File([blob], filenameSafe, { type: 'image/png' });
@@ -1971,7 +1947,7 @@ function saveCanvasAsPng(canvas, filename, onAfterTrigger) {
       canShareFile = !!(navigator.share && navigator.canShare && navigator.canShare({ files: [file] }));
     } catch (e) { canShareFile = false; }
     if (!canShareFile) {
-      showPngPreviewModal(getDataUrl(), filenameSafe, inApp);
+      showPngPreviewModal(getDataUrl(), filenameSafe);
       return;
     }
     try {
@@ -1979,11 +1955,11 @@ function saveCanvasAsPng(canvas, filename, onAfterTrigger) {
       if (sharePromise && typeof sharePromise.catch === 'function') {
         sharePromise.catch((err) => {
           if (err && err.name === 'AbortError') return; // 사용자가 공유 시트를 그냥 닫은 경우
-          showPngPreviewModal(getDataUrl(), filenameSafe, inApp);
+          showPngPreviewModal(getDataUrl(), filenameSafe);
         });
       }
     } catch (e) {
-      showPngPreviewModal(getDataUrl(), filenameSafe, inApp);
+      showPngPreviewModal(getDataUrl(), filenameSafe);
     }
   });
 }
