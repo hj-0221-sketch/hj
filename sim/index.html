@@ -2720,6 +2720,154 @@ document.addEventListener('keydown', (e) => {
 
     targetCtx.restore();
   }
+  /* ── 엠보(자연눈썹): 결 하나하나가 또렷한 '한 번의 블레이드 선' 렌더러 ───────────────
+     참고 사진(헤어스트록 vs 엠보)의 아래쪽처럼 음영·솜털·보조 결 없이 깔끔한 단선만으로 결을 만든다.
+     · 아래 결(앞머리 → 몸통 → 꼬리 아랫결): 아랫선에 가지런히 시작해 오른쪽 위로 비스듬히
+       솟아 윗선 언저리에서 살짝 꺾이는 균일 간격의 C 호 선들. 끝은 윗선을 따라 차례로
+       어긋나게 놓여 꼬리 끝으로 모인다.
+     · 위 결(중간·눈썹산 → 꼬리 윗결): 윗선(눈썹산·꼬리 윤곽)에서 부드럽게 오른쪽 아래로
+       내려오며 꼬리로 흐르는 선들 — 아래 결과 가지런한 헤링본(chevron) 리듬.
+     · 합성은 source-over — 꼬리에서 겹쳐도 검게 뭉치지 않는다.
+     · 선 굵기는 몸통 내내 일정하고 뿌리·끝에서만 짧게 가늘어지는 마이크로 테이퍼.
+     · seeded() 미세 변화만 사용 → 드래그·리사이즈·PNG 저장에도 픽셀이 결정론적. */
+  function drawEmboBrow(targetCtx, browW, browH, profile, rgb, opacity) {
+    const W = browW, H = browH;
+    const S = Math.max(0.95, W / 205);                             // 기준 눈썹 폭 205px 기준 선 굵기 배율
+    const dens = Math.max(0.85, Math.min(1.30, (H / W) / 0.75));   // 두께 비율이 클수록 선 수를 약간 늘림
+    const col = (a) => `rgba(${rgb.r},${rgb.g},${rgb.b},${Math.max(0, Math.min(1, a))})`;
+    const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
+    const smooth = (a, b, x) => { const t = clamp01((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+
+    // 띠 좌표: t(0..1 머리→꼬리) × v(-1 윗선 ~ +1 아랫선)
+    const bandPt = (t, v) => {
+      const tt = t < 0 ? 0 : t > 1 ? 1 : t;
+      const e = evalBrow(profile, tt);
+      return { x: tt * W, y: (e.cy + e.thick * 0.5 * v) * H };
+    };
+
+    // ── 선 하나: 몸통 굵기가 일정한 깔끔한 블레이드 리본. 뿌리·끝만 짧게 가늘어진다 ──
+    function fillBlade(pts, maxW, alpha) {
+      const n = pts.length;
+      if (n < 2 || maxW <= 0 || alpha <= 0.002) return;
+      const left = [], right = [];
+      for (let i = 0; i < n; i++) {
+        const a = pts[Math.max(0, i - 1)], b = pts[Math.min(n - 1, i + 1)];
+        let tx = b.x - a.x, ty = b.y - a.y;
+        const tl = Math.hypot(tx, ty) || 1;
+        tx /= tl; ty /= tl;
+        const s = i / (n - 1);
+        let env;
+        if (s < 0.12) env = 0.42 + 0.58 * Math.pow(s / 0.12, 0.72);       // 뿌리 마이크로 테이퍼
+        else if (s > 0.80) env = Math.pow((1 - s) / 0.20, 1.12);          // 끝 크리스프 테이퍼
+        else env = 1;                                                      // 몸통은 일정 굵기
+        const hw = maxW * 0.5 * env;
+        left.push({ x: pts[i].x - ty * hw, y: pts[i].y + tx * hw });
+        right.push({ x: pts[i].x + ty * hw, y: pts[i].y - tx * hw });
+      }
+      targetCtx.beginPath();
+      targetCtx.moveTo(left[0].x, left[0].y);
+      for (let i = 1; i < n; i++) targetCtx.lineTo(left[i].x, left[i].y);
+      for (let i = n - 1; i >= 0; i--) targetCtx.lineTo(right[i].x, right[i].y);
+      targetCtx.closePath();
+      const p0 = pts[0], p1 = pts[n - 1];
+      const g = targetCtx.createLinearGradient(p0.x, p0.y, p1.x, p1.y);
+      g.addColorStop(0.00, col(alpha * 0.80));
+      g.addColorStop(0.10, col(alpha));
+      g.addColorStop(0.88, col(alpha));
+      g.addColorStop(1.00, col(alpha * 0.72));
+      targetCtx.fillStyle = g;
+      targetCtx.fill();
+    }
+
+    // ── (t,v) 밴드 좌표의 3차 베지어를 실제 픽셀 곡선으로 샘플링해 한 선으로 채운다 ──
+    function drawBandCurve(p0, p1, p2, p3, maxW, alpha) {
+      const N = 30;
+      const pts = [];
+      for (let k = 0; k <= N; k++) {
+        const s = k / N, m = 1 - s;
+        const t = m * m * m * p0[0] + 3 * m * m * s * p1[0] + 3 * m * s * s * p2[0] + s * s * s * p3[0];
+        const v = m * m * m * p0[1] + 3 * m * m * s * p1[1] + 3 * m * s * s * p2[1] + s * s * s * p3[1];
+        pts.push(bandPt(t, v));
+      }
+      fillBlade(pts, maxW, alpha);
+    }
+
+    targetCtx.save();
+    targetCtx.globalCompositeOperation = 'source-over';   // 겹침 누적(곱하기) 금지
+
+    // 눈썹 밴드 안으로 클립 — 선은 밴드 안에서만 또렷하게 읽힌다
+    {
+      const steps = 40;
+      targetCtx.beginPath();
+      for (let i = 0; i <= steps; i++) {
+        const t = i / steps;
+        const e = evalBrow(profile, t);
+        const x = t * W, y = (e.cy - e.thick * 0.5) * H;
+        if (i === 0) targetCtx.moveTo(x, y); else targetCtx.lineTo(x, y);
+      }
+      for (let i = steps; i >= 0; i--) {
+        const t = i / steps;
+        const e = evalBrow(profile, t);
+        targetCtx.lineTo(t * W, (e.cy + e.thick * 0.5) * H);
+      }
+      targetCtx.closePath();
+      targetCtx.clip();
+    }
+
+    const nLow = Math.max(16, Math.min(22, Math.round(17 + (dens - 0.85) * 6)));
+
+    // ── 1. 아래 결: 아랫선에 가지런히 시작해 오른쪽 위로 C 호를 그리며 끝이 대각선으로
+    //       어긋나게 놓이는 선들 — 꼬리로 갈수록 길게 뻗어 꼬리 끝으로 모인다 ──
+    {
+      for (let i = 0; i < nLow; i++) {
+        const u = i / (nLow - 1);                                   // 0 머리 ~ 1 꼬리
+        const r1 = seeded(i * 7 + 901), r2 = seeded(i * 11 + 902), r3 = seeded(i * 13 + 903);
+        const rootT = 0.040 + u * 0.700 + (r1 - 0.5) * 0.006;
+        const tailM = smooth(0.72, 1, u);
+        const tipT = Math.min(0.994, 0.500 + u * 0.490 + (r2 - 0.5) * (0.008 + 0.030 * tailM));
+        const span = Math.max(0.07, tipT - rootT);
+        const rootV = 0.985 + r3 * 0.03;
+        const tipV = -0.64 + 0.66 * u + (r3 - 0.5) * (0.04 + 0.06 * tailM);
+
+        const P0 = [rootT, rootV];
+        const P1 = [rootT + span * 0.20, 0.05];                    // 비스듬히 오른쪽 위로 상승
+        const P2 = [tipT - span * 0.26, -1.25];                    // 윗선 언저리에서 꺾이는 C 호
+        const P3 = [tipT, tipV];
+
+        const w = 1.46 * S * (0.94 + r1 * 0.10);
+        const a = (0.84 + r3 * 0.10) * opacity * (0.86 + 0.14 * Math.sin(Math.PI * Math.min(1, u + 0.08)))
+          * (1 - 0.12 * tailM);
+        drawBandCurve(P0, P1, P2, P3, w, a);
+      }
+    }
+
+    // ── 2. 위 결: 눈썹산·꼬리 윗선에서 부드럽게 오른쪽 아래로 내려오는 선들 ──
+    {
+      const nUp = Math.max(7, Math.min(10, Math.round(7 + (dens - 0.85) * 5 + (W > 400 ? 1 : 0))));
+      for (let j = 0; j < nUp; j++) {
+        const u = j / (nUp - 1);
+        const r1 = seeded(j * 17 + 931), r2 = seeded(j * 19 + 932), r3 = seeded(j * 23 + 933);
+        const rootT = 0.42 + u * 0.26 + (r1 - 0.5) * 0.008;
+        const span = (0.26 - 0.08 * u) + (r2 - 0.5) * 0.008;
+        const tipT = Math.min(0.995, rootT + span);
+        const rootV = -0.85 + r3 * 0.03;
+
+        // 윗선을 따라 흐르다 오른쪽 아래로 내려와 아래 결의 흐름 위에서 잦아든다
+        const tipV = -0.82 + 0.27 * u + (r2 - 0.5) * 0.04;
+
+        const P0 = [rootT, rootV];
+        const P1 = [rootT + span * 0.32, -0.95];
+        const P2 = [tipT - span * 0.28, -1.15];
+        const P3 = [tipT, tipV];
+
+        const w = 1.34 * S * (0.94 + r1 * 0.10);
+        const a = (0.78 + r3 * 0.12) * opacity * (0.86 + 0.14 * Math.sin(Math.PI * (0.25 + 0.75 * u)));
+        drawBandCurve(P0, P1, P2, P3, w, a);
+      }
+    }
+
+    targetCtx.restore();
+  }
   function drawSingleBrow(targetCtx, browW, browH, side, profile, tech, rgb, opacity) {
     targetCtx.save();
     targetCtx.scale(side, 1);
@@ -2789,7 +2937,7 @@ document.addEventListener('keydown', (e) => {
       targetCtx.restore();
     }
 
-    if (tech === 'embo' || tech === 'combo') {
+    if (tech === 'combo') {
       targetCtx.save();
       traceBrowPath();
       targetCtx.clip();
@@ -2870,6 +3018,11 @@ document.addEventListener('keydown', (e) => {
     // 헤어스트록: 클리핑 없이 피부 위에 자연스럽게 떠 있는 깃털 결 (배경 음영·테두리 없음)
     if (tech === 'hairstroke') {
       drawHairstrokeBrow(targetCtx, browW, browH, profile, rgb, opacity);
+    }
+
+    // 엠보(자연눈썹): 음영·솜털 없이 깔끔한 단선 결만 (밴드 안으로 클립)
+    if (tech === 'embo') {
+      drawEmboBrow(targetCtx, browW, browH, profile, rgb, opacity);
     }
 
     targetCtx.restore();
