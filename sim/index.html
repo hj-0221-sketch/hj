@@ -1204,6 +1204,73 @@ html.bty-unlocked .bty-gate { display: none !important; }
 #lashSideBox,
 #lashAngleStrip,
 #lashControls { display: none !important; }
+
+/* ============================================================
+   결과 PNG 저장 미리보기 모달 (BeautyChart f19ead7 과 동일한 UX)
+   · 모바일 사파리·인스타 인앱에서 '길게 눌러 사진에 저장' + '파일로 다운로드'
+   ============================================================ */
+.png-modal {
+  position: fixed; top: 0; right: 0; bottom: 0; left: 0;
+  z-index: 10000;
+  display: flex; align-items: center; justify-content: center;
+  padding: 14px;
+  background: rgba(44,36,27,0.58);
+  -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px);
+}
+.png-modal.hidden { display: none !important; }
+.png-modal-panel {
+  width: 100%; max-width: 520px;
+  max-height: calc(100vh - 28px);
+  max-height: calc(100dvh - 28px);
+  overflow-y: auto; -webkit-overflow-scrolling: touch;
+  background: var(--bg);
+  border: 1px solid var(--border-strong);
+  border-radius: 20px;
+  padding: 16px 16px calc(16px + env(safe-area-inset-bottom, 0px));
+  box-shadow: 0 18px 50px rgba(44,36,27,0.30);
+}
+.png-modal-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+.png-modal-kicker { font-size: 10px; font-weight: 800; letter-spacing: .16em; color: var(--gold); margin-bottom: 2px; }
+.png-modal-title { margin: 0; font-size: 17px; font-weight: 800; letter-spacing: -0.02em; color: var(--text); }
+.png-modal-x {
+  flex-shrink: 0; width: 32px; height: 32px; border-radius: 50%;
+  border: 1px solid var(--border); background: var(--surface); color: var(--text-sub);
+  font-size: 14px; font-weight: 800; line-height: 1; cursor: pointer;
+}
+.png-modal-preview {
+  display: block; width: 100%; max-width: 100%; height: auto;
+  border-radius: 12px; border: 1px solid var(--border-strong);
+  background: var(--surface); box-shadow: 0 2px 10px rgba(44,36,27,0.08);
+  margin-bottom: 12px;
+  -webkit-touch-callout: default;
+}
+.png-modal-hint {
+  background: var(--surface); border: 1px solid var(--border-strong);
+  border-radius: 12px; padding: 10px 12px;
+  font-size: 13.5px; line-height: 1.55; color: var(--text);
+  word-break: keep-all;
+}
+.png-modal-hint strong { color: var(--gold-bright); font-weight: 800; }
+.png-modal-hint .sub { display: block; margin-top: 4px; font-size: 12px; color: var(--text-sub); }
+.png-modal-hint .sub strong { color: var(--gold); }
+.png-modal-inapp {
+  margin-top: 8px; background: var(--gold-bg); border: 1px dashed var(--gold);
+  border-radius: 12px; padding: 9px 12px;
+  font-size: 12.5px; font-weight: 700; line-height: 1.5; color: var(--gold-bright);
+  word-break: keep-all;
+}
+.png-modal-inapp strong { font-weight: 800; }
+.png-modal-btns { display: flex; gap: 8px; margin-top: 12px; }
+.png-modal-btns .btn-primary { flex: 1.35; min-width: 0; min-height: 0; padding: 12px 10px; font-size: 14px; }
+.png-modal-secondary {
+  flex: 1; min-width: 0; padding: 12px 10px;
+  border: 1.5px solid var(--border); border-radius: 14px;
+  background: var(--surface); color: var(--text);
+  font-size: 14px; font-weight: 700; cursor: pointer;
+}
+.png-modal-secondary:active { transform: scale(0.98); }
+@media (max-width: 340px) { .png-modal-btns { flex-direction: column; } }
+@media print { .png-modal { display: none !important; } }
 </style>
 <script>
 /* 첫 페인트 전에 잠금 상태를 적용한다.
@@ -1747,6 +1814,188 @@ html.bty-unlocked .bty-gate { display: none !important; }
     </div>
   </footer>
 </div>
+
+<!-- PNG 저장 미리보기 모달 (모바일 사진첩 저장: 길게 눌러 사진에 저장 / 파일로 다운로드) -->
+<div class="png-modal hidden" id="pngModal" role="dialog" aria-modal="true" aria-labelledby="pngModalTitle" onclick="if(event.target===this)closePngPreviewModal()">
+  <div class="png-modal-panel" id="pngModalPanel">
+    <div class="png-modal-head">
+      <div>
+        <div class="png-modal-kicker">SAVE TO PHOTOS</div>
+        <h3 class="png-modal-title" id="pngModalTitle">상담 결과 이미지 저장</h3>
+      </div>
+      <button type="button" class="png-modal-x" id="pngModalX" onclick="closePngPreviewModal()" aria-label="닫기">✕</button>
+    </div>
+    <img class="png-modal-preview" id="pngModalImg" src="" alt="뷰티 브로우핏 상담 결과 이미지 미리보기">
+    <div class="png-modal-hint">
+      <div id="pngModalHintMain">이미지를 <strong>길게 눌러</strong> <strong>「사진에 저장」</strong>을 누르면 사진첩에 바로 저장돼요.</div>
+      <span class="sub" id="pngModalHintSub">또는 아래 <strong>「파일로 다운로드」</strong>를 눌러 파일로 저장할 수도 있어요.</span>
+    </div>
+    <div class="png-modal-inapp hidden" id="pngModalInapp">📸 인스타그램·앱 안에서 열려 있다면 우측 상단 <strong>⋯ → 사파리/크롬으로 열기</strong> 후 다시 저장해 주세요.</div>
+    <div class="png-modal-btns">
+      <button type="button" class="btn-primary" id="pngModalDownload" onclick="downloadPngFromModal()">파일로 다운로드</button>
+      <button type="button" class="png-modal-secondary" id="pngModalClose" onclick="closePngPreviewModal()">닫기</button>
+    </div>
+  </div>
+</div>
+
+
+<script id="pngSaveHelperScript">
+/* ============================================================
+   PNG 저장 헬퍼 (뷰티차트 consent/index.html f19ead7 과 동일한 로직)
+   - 데스크톱: 기존처럼 즉시 a.download
+   - 모바일(iPhone/iPad Safari·Android): PNG Blob → navigator.share(사진에 저장) 시도,
+     안 되면(또는 인스타·카카오톡 등 앱 내장 브라우저) 미리보기 모달을 띄워
+     '길게 눌러 사진에 저장' 또는 '파일로 다운로드' 를 제공한다.
+   ============================================================ */
+var pngModalState = { url: '', filename: 'beauty-browfit.png' };
+
+function triggerPngDownload(href, filename) {
+  try {
+    const a = document.createElement('a');
+    a.download = filename;
+    a.rel = 'noopener';
+    a.href = href;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => { try { a.remove(); } catch (e) {} }, 1500);
+  } catch (e) {}
+}
+
+/* 인스타그램·카카오톡·네이버·라인 등 앱 내장 브라우저 감지 */
+function isPngInAppBrowser() {
+  try {
+    const ua = navigator.userAgent || '';
+    if (/Instagram|FBAN|FBAV|FB_IAB|KAKAOTALK|NAVER|Line\/|Threads|TikTok|musical_ly|BAND|DaumApps/i.test(ua)) return true;
+    // Android 앱 내장 웹뷰 (Chrome Custom Tabs에는 없는 'wv' 토큰)
+    if (/Android/i.test(ua) && /\bwv\b/i.test(ua)) return true;
+    // iOS WKWebView (UA에 Safari 토큰이 없음)
+    if (/iP(hone|od|ad)/.test(ua) && !/Safari/i.test(ua)) return true;
+  } catch (e) {}
+  return false;
+}
+
+/* 모바일/터치 기기 감지 (iPadOS는 Macintosh UA + maxTouchPoints로 판별) */
+function isPngMobileDevice() {
+  try {
+    if ((navigator.maxTouchPoints || 0) > 0) return true;
+    return /iPhone|iPad|iPod|Android/i.test(navigator.userAgent || '');
+  } catch (e) { return false; }
+}
+
+function canvasToPngBlob(canvas) {
+  return new Promise((resolve) => {
+    try {
+      if (canvas && typeof canvas.toBlob === 'function') {
+        canvas.toBlob((b) => resolve(b || null), 'image/png');
+        return;
+      }
+    } catch (e) {}
+    resolve(null);
+  });
+}
+
+function dataUrlToBlob(dataUrl) {
+  try {
+    const parts = String(dataUrl || '').split(',');
+    if (parts.length < 2) return null;
+    const mime = (parts[0].match(/data:([^;]+)/) || [])[1] || 'image/png';
+    const bin = atob(parts[1]);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new Blob([bytes], { type: mime });
+  } catch (e) { return null; }
+}
+
+function showPngPreviewModal(dataUrl, filename, inApp) {
+  const modal = document.getElementById('pngModal');
+  if (!modal) {
+    // 모달을 쓸 수 없는 환경이면 기존 방식(파일 다운로드)으로라도 저장
+    if (dataUrl) triggerPngDownload(dataUrl, filename);
+    return;
+  }
+  pngModalState = { url: dataUrl || '', filename: filename || 'beauty-browfit.png' };
+  const img = document.getElementById('pngModalImg');
+  img.src = pngModalState.url;
+  const inappEl = document.getElementById('pngModalInapp');
+  if (inappEl) inappEl.classList.toggle('hidden', !inApp);
+  modal.classList.remove('hidden');
+  document.body.style.overflow = 'hidden';
+}
+
+function closePngPreviewModal() {
+  const modal = document.getElementById('pngModal');
+  if (!modal) return;
+  modal.classList.add('hidden');
+  document.body.style.overflow = '';
+  const img = document.getElementById('pngModalImg');
+  if (img) img.removeAttribute('src');
+}
+
+function downloadPngFromModal() {
+  if (!pngModalState.url) return;
+  triggerPngDownload(pngModalState.url, pngModalState.filename);
+}
+
+function saveCanvasAsPng(canvas, filename, onAfterTrigger) {
+  try { if (typeof onAfterTrigger === 'function') onAfterTrigger(); } catch (e) {}
+
+  const filenameSafe = filename || 'beauty-browfit.png';
+  const isMobile = isPngMobileDevice();
+  const inApp = isPngInAppBrowser();
+
+  // 데스크톱: 기존처럼 즉시 파일 다운로드
+  if (!isMobile) {
+    let dataUrl = '';
+    try { dataUrl = canvas.toDataURL('image/png'); } catch (e) {}
+    if (dataUrl) triggerPngDownload(dataUrl, filenameSafe);
+    return;
+  }
+
+  // 모바일: PNG Blob 생성(실패 시 DataURL로 대체) 후 공유 시트 → 미리보기 모달 순으로 시도
+  let dataUrlMemo = '';
+  const getDataUrl = () => {
+    if (!dataUrlMemo) { try { dataUrlMemo = canvas.toDataURL('image/png'); } catch (e) {} }
+    return dataUrlMemo;
+  };
+  canvasToPngBlob(canvas).then((blob) => {
+    if (!blob) blob = dataUrlToBlob(getDataUrl());
+    // 앱 내장 브라우저(인스타·카톡·네이버 등)는 파일 다운로드가 막히는 경우가 많아
+    // 바로 미리보기 모달(길게 눌러 사진에 저장 + 파일로 다운로드 버튼)을 띄운다.
+    if (inApp || !blob) {
+      showPngPreviewModal(getDataUrl(), filenameSafe, inApp);
+      return;
+    }
+    const file = new File([blob], filenameSafe, { type: 'image/png' });
+    let canShareFile = false;
+    try {
+      canShareFile = !!(navigator.share && navigator.canShare && navigator.canShare({ files: [file] }));
+    } catch (e) { canShareFile = false; }
+    if (!canShareFile) {
+      showPngPreviewModal(getDataUrl(), filenameSafe, inApp);
+      return;
+    }
+    try {
+      const sharePromise = navigator.share({ files: [file], title: filenameSafe });
+      if (sharePromise && typeof sharePromise.catch === 'function') {
+        sharePromise.catch((err) => {
+          if (err && err.name === 'AbortError') return; // 사용자가 공유 시트를 그냥 닫은 경우
+          showPngPreviewModal(getDataUrl(), filenameSafe, inApp);
+        });
+      }
+    } catch (e) {
+      showPngPreviewModal(getDataUrl(), filenameSafe, inApp);
+    }
+  });
+}
+
+/* 미리보기 모달: Esc 키로 닫기 */
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    const m = document.getElementById('pngModal');
+    if (m && !m.classList.contains('hidden')) closePngPreviewModal();
+  }
+});
+</script>
 
 <script>
 (() => {
@@ -3372,13 +3621,7 @@ html.bty-unlocked .bty-gate { display: none !important; }
     outCanvas.height = 1200;
     const oCtx = outCanvas.getContext('2d');
     renderToContext(oCtx, outCanvas.width, outCanvas.height, true);
-    const dataUrl = outCanvas.toDataURL('image/png');
-    const a = document.createElement('a');
-    a.href = dataUrl;
-    a.download = `beauty-browfit-${Date.now()}.png`;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
+    saveCanvasAsPng(outCanvas, `beauty-browfit-${Date.now()}.png`);
   });
 
   window.addEventListener('resize', resizeCanvas);
