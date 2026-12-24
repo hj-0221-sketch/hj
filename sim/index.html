@@ -2301,32 +2301,40 @@ document.addEventListener('keydown', (e) => {
 
     targetCtx.restore();
   }
-  /* ── 엠보(자연눈썹): 결 하나하나가 또렷한 '한 번의 블레이드 선' 렌더러 ───────────────
-     참고 사진(헤어스트록 vs 엠보)의 아래쪽처럼 음영·솜털·보조 결 없이 깔끔한 단선만으로 결을 만든다.
-     · 아래 결(앞머리 → 몸통 → 꼬리 아랫결): 아랫선에 가지런히 시작해 오른쪽 위로 비스듬히
-       솟아 윗선 언저리에서 살짝 꺾이는 균일 간격의 C 호 선들. 끝은 윗선을 따라 차례로
-       어긋나게 놓여 꼬리 끝으로 모인다.
-     · 위 결(중간·눈썹산 → 꼬리 윗결): 윗선(눈썹산·꼬리 윤곽)에서 부드럽게 오른쪽 아래로
-       내려오며 꼬리로 흐르는 선들 — 아래 결과 가지런한 헤링본(chevron) 리듬.
-     · 합성은 source-over — 꼬리에서 겹쳐도 검게 뭉치지 않는다.
-     · 선 굵기는 몸통 내내 일정하고 뿌리·끝에서만 짧게 가늘어지는 마이크로 테이퍼.
-     · seeded() 미세 변화만 사용 → 드래그·리사이즈·PNG 저장에도 픽셀이 결정론적. */
+  /* ── 엠보(자연눈썹): 음영 없이 결(단선)만으로 눈썹 형태를 그리는 렌더러 ───────────────
+     · 배경 채우기·그라데이션·음영·점묘·흐림 전부 없음 — source-over 단색 블레이드 선만 사용.
+     · 헤어스트록과의 차이: 선의 시작·끝이 흐려지지 않는 또렷한 단선 눈썹결.
+       몸통은 일정 굵기, 시작은 짧게 다듬은 단면, 끝은 바늘끝. 솜털·옅게 사라지는 끝·물결 없음.
+     · 형태(실루엣)를 선 자체로 만든다:
+       1) 앞머리 결: 아랫선에서 수직에 가깝게 솟아 윗선(앞머리 구간)에서 또렷하게 끝나는 짧은 결.
+       2) 몸통→꼬리 결: 앞머리 아랫선에서 솟아 각자 다른 높이의 '결 층'으로 부채처럼 펼쳐진 뒤
+          눈썹 결 방향을 따라 흐르고, 눈썹산(archX) 이후부터 꼬리 끝 한 점으로 매끄럽게 모인다.
+          맨 윗결은 윗선을, 맨 아랫결은 아랫선을 따라 흘러 눈썹 외곽이 선만으로 또렷하다.
+       3) 모든 결이 서로 스치지 않고 층층이 내재해 꼬리가 엉성하지 않고 날렵하고 매끈하다.
+     · seeded() 미세 변화만 사용 → 드래그·리사이즈·PNG 저장에도 픽셀 결정론적. */
   function drawEmboBrow(targetCtx, browW, browH, profile, rgb, opacity) {
     const W = browW, H = browH;
     const S = Math.max(0.95, W / 205);                             // 기준 눈썹 폭 205px 기준 선 굵기 배율
     const dens = Math.max(0.85, Math.min(1.30, (H / W) / 0.75));   // 두께 비율이 클수록 선 수를 약간 늘림
     const col = (a) => `rgba(${rgb.r},${rgb.g},${rgb.b},${Math.max(0, Math.min(1, a))})`;
-    const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
-    const smooth = (a, b, x) => { const t = clamp01((x - a) / (b - a)); return t * t * (3 - 2 * t); };
 
-    // 띠 좌표: t(0..1 머리→꼬리) × v(-1 윗선 ~ +1 아랫선)
+    // 띠 좌표: t(0..1 머리→꼬리) × v(−1 윗선 ~ +1 아랫선)
     const bandPt = (t, v) => {
       const tt = t < 0 ? 0 : t > 1 ? 1 : t;
       const e = evalBrow(profile, tt);
       return { x: tt * W, y: (e.cy + e.thick * 0.5 * v) * H };
     };
 
-    // ── 선 하나: 몸통 굵기가 일정한 깔끔한 블레이드 리본. 뿌리·끝만 짧게 가늘어진다 ──
+    // 꼬리 수렴: 눈썹산(archX)이 지나면 각 '결 층'이 꼬리 끝 한 점으로 매끄럽게 좁혀진다
+    const t0 = Math.min(0.80, profile.archX + 0.05);
+    const fanEnd = 0.03;                                           // t=1에서 남는 미세 벌어짐(뾰족한 끝)
+    const fan = (t) => {
+      if (t <= t0) return 1;
+      const s = (t - t0) / (1 - t0);
+      return 1 - (1 - fanEnd) * Math.pow(s, 1.8);
+    };
+
+    // ── 선 하나: 몸통 굵기가 일정한 깔끔한 단선 블레이드. 시작은 또렷한 단면, 끝은 바늘끝 ──
     function fillBlade(pts, maxW, alpha) {
       const n = pts.length;
       if (n < 2 || maxW <= 0 || alpha <= 0.002) return;
@@ -2338,9 +2346,9 @@ document.addEventListener('keydown', (e) => {
         tx /= tl; ty /= tl;
         const s = i / (n - 1);
         let env;
-        if (s < 0.12) env = 0.42 + 0.58 * Math.pow(s / 0.12, 0.72);       // 뿌리 마이크로 테이퍼
-        else if (s > 0.80) env = Math.pow((1 - s) / 0.20, 1.12);          // 끝 크리스프 테이퍼
-        else env = 1;                                                      // 몸통은 일정 굵기
+        if (s < 0.03) env = 0.62 + 0.38 * (s / 0.03);                 // 시작: 짧은 진입(또렷한 단면)
+        else if (s > 0.94) env = (1 - s) / 0.06;                       // 끝: 짧고 바늘처럼 좁아지는 마무리
+        else env = 1;                                                   // 몸통은 일정 굵기
         const hw = maxW * 0.5 * env;
         left.push({ x: pts[i].x - ty * hw, y: pts[i].y + tx * hw });
         right.push({ x: pts[i].x + ty * hw, y: pts[i].y - tx * hw });
@@ -2350,35 +2358,26 @@ document.addEventListener('keydown', (e) => {
       for (let i = 1; i < n; i++) targetCtx.lineTo(left[i].x, left[i].y);
       for (let i = n - 1; i >= 0; i--) targetCtx.lineTo(right[i].x, right[i].y);
       targetCtx.closePath();
-      const p0 = pts[0], p1 = pts[n - 1];
-      const g = targetCtx.createLinearGradient(p0.x, p0.y, p1.x, p1.y);
-      g.addColorStop(0.00, col(alpha * 0.80));
-      g.addColorStop(0.10, col(alpha));
-      g.addColorStop(0.88, col(alpha));
-      g.addColorStop(1.00, col(alpha * 0.72));
-      targetCtx.fillStyle = g;
+      targetCtx.fillStyle = col(alpha);   // 단색 그대로 — 농도 그라데이션 없음
       targetCtx.fill();
     }
 
-    // ── (t,v) 밴드 좌표의 3차 베지어를 실제 픽셀 곡선으로 샘플링해 한 선으로 채운다 ──
-    function drawBandCurve(p0, p1, p2, p3, maxW, alpha) {
-      const N = 30;
-      const pts = [];
-      for (let k = 0; k <= N; k++) {
+    // ── (t,v) 밴드 좌표의 3차 베지어를 픽셀 곡선으로 샘플링해 pts에 이어 붙인다 ──
+    function pushBandCubic(pts, P0, P1, P2, P3, N) {
+      for (let k = pts.length ? 1 : 0; k <= N; k++) {
         const s = k / N, m = 1 - s;
-        const t = m * m * m * p0[0] + 3 * m * m * s * p1[0] + 3 * m * s * s * p2[0] + s * s * s * p3[0];
-        const v = m * m * m * p0[1] + 3 * m * m * s * p1[1] + 3 * m * s * s * p2[1] + s * s * s * p3[1];
+        const t = m * m * m * P0[0] + 3 * m * m * s * P1[0] + 3 * m * s * s * P2[0] + s * s * s * P3[0];
+        const v = m * m * m * P0[1] + 3 * m * m * s * P1[1] + 3 * m * s * s * P2[1] + s * s * s * P3[1];
         pts.push(bandPt(t, v));
       }
-      fillBlade(pts, maxW, alpha);
     }
 
     targetCtx.save();
-    targetCtx.globalCompositeOperation = 'source-over';   // 겹침 누적(곱하기) 금지
+    targetCtx.globalCompositeOperation = 'source-over';   // 겹침 누적(곱하기)·음영 금지
 
-    // 눈썹 밴드 안으로 클립 — 선은 밴드 안에서만 또렷하게 읽힌다
+    // 눈썹 밴드(윗선~아랫선) 안으로 클립 — 선이 밴드 밖으로 삐져나오지 않는다
     {
-      const steps = 40;
+      const steps = 44;
       targetCtx.beginPath();
       for (let i = 0; i <= steps; i++) {
         const t = i / steps;
@@ -2395,55 +2394,54 @@ document.addEventListener('keydown', (e) => {
       targetCtx.clip();
     }
 
-    const nLow = Math.max(16, Math.min(22, Math.round(17 + (dens - 0.85) * 6)));
-
-    // ── 1. 아래 결: 아랫선에 가지런히 시작해 오른쪽 위로 C 호를 그리며 끝이 대각선으로
-    //       어긋나게 놓이는 선들 — 꼬리로 갈수록 길게 뻗어 꼬리 끝으로 모인다 ──
+    // ── 1. 앞머리 결: 아랫선(0.008~0.058)에서 수직에 가깝게 솟아 윗선(0.030~0.105)에서 또렷하게 끝난다 ──
     {
-      for (let i = 0; i < nLow; i++) {
-        const u = i / (nLow - 1);                                   // 0 머리 ~ 1 꼬리
-        const r1 = seeded(i * 7 + 901), r2 = seeded(i * 11 + 902), r3 = seeded(i * 13 + 903);
-        const rootT = 0.040 + u * 0.700 + (r1 - 0.5) * 0.006;
-        const tailM = smooth(0.72, 1, u);
-        const tipT = Math.min(0.994, 0.500 + u * 0.490 + (r2 - 0.5) * (0.008 + 0.030 * tailM));
-        const span = Math.max(0.07, tipT - rootT);
-        const rootV = 0.985 + r3 * 0.03;
-        const tipV = -0.64 + 0.66 * u + (r3 - 0.5) * (0.04 + 0.06 * tailM);
-
-        const P0 = [rootT, rootV];
-        const P1 = [rootT + span * 0.20, 0.05];                    // 비스듬히 오른쪽 위로 상승
-        const P2 = [tipT - span * 0.26, -1.25];                    // 윗선 언저리에서 꺾이는 C 호
-        const P3 = [tipT, tipV];
-
-        const w = 1.46 * S * (0.94 + r1 * 0.10);
-        const a = (0.84 + r3 * 0.10) * opacity * (0.86 + 0.14 * Math.sin(Math.PI * Math.min(1, u + 0.08)))
-          * (1 - 0.12 * tailM);
-        drawBandCurve(P0, P1, P2, P3, w, a);
+      const n = Math.max(4, Math.min(8, Math.round((0.056 * W) / (4.0 * S) * (0.94 + 0.08 * dens))));
+      for (let i = 0; i < n; i++) {
+        const u = n > 1 ? i / (n - 1) : 0;
+        const r1 = seeded(i * 7 + 2401), r2 = seeded(i * 11 + 2402);
+        const rootT = 0.008 + u * 0.050 + (r1 - 0.5) * 0.003;
+        const tipT = 0.030 + u * 0.075 + (r2 - 0.5) * 0.003;
+        const span = tipT - rootT;
+        const pts = [];
+        pushBandCubic(pts,
+          [rootT, 0.99],
+          [rootT + span * 0.16, 0.02 + 0.06 * u],
+          [tipT - span * 0.30, -0.93 - 0.05 * u],
+          [tipT, -0.994], 26);
+        const w = 1.42 * S * (0.94 + r1 * 0.10);
+        const a = (0.88 + r1 * 0.08) * opacity;
+        fillBlade(pts, w, a);
       }
     }
 
-    // ── 2. 위 결: 눈썹산·꼬리 윗선에서 부드럽게 오른쪽 아래로 내려오는 선들 ──
+    // ── 2. 몸통→꼬리 결: 앞머리 아랫선에서 솟아 결 층(L)으로 부채처럼 펼쳐진 뒤,
+    //       결 방향을 따라 흐르며 꼬리 끝으로 매끄럽게 모인다 (층층이 내재 — 교차 없음) ──
     {
-      const nUp = Math.max(7, Math.min(10, Math.round(7 + (dens - 0.85) * 5 + (W > 400 ? 1 : 0))));
-      for (let j = 0; j < nUp; j++) {
-        const u = j / (nUp - 1);
-        const r1 = seeded(j * 17 + 931), r2 = seeded(j * 19 + 932), r3 = seeded(j * 23 + 933);
-        const rootT = 0.42 + u * 0.26 + (r1 - 0.5) * 0.008;
-        const span = (0.26 - 0.08 * u) + (r2 - 0.5) * 0.008;
-        const tipT = Math.min(0.995, rootT + span);
-        const rootV = -0.85 + r3 * 0.03;
+      const n = Math.max(10, Math.min(20, Math.round((0.39 * W) / (6.2 * S) * (0.94 + 0.08 * dens))));
+      for (let i = 0; i < n; i++) {
+        const q = n > 1 ? i / (n - 1) : 0;                          // 0 윗결 ~ 1 아랫결
+        const r1 = seeded(i * 13 + 2411), r2 = seeded(i * 17 + 2412), r3 = seeded(i * 19 + 2413);
+        const rootT = 0.082 + 0.385 * Math.pow(q, 0.95) + (r1 - 0.5) * 0.004;
+        const L = -0.965 + 1.93 * q + (r2 - 0.5) * 0.02;             // 결 층 (v)
+        const tTurn = 0.150 + (t0 - 0.170) * q;                      // 펼침이 끝나 결 방향으로 꺾이는 지점
+        const span = tTurn - rootT;
 
-        // 윗선을 따라 흐르다 오른쪽 아래로 내려와 아래 결의 흐름 위에서 잦아든다
-        const tipV = -0.82 + 0.27 * u + (r2 - 0.5) * 0.04;
-
-        const P0 = [rootT, rootV];
-        const P1 = [rootT + span * 0.32, -0.95];
-        const P2 = [tipT - span * 0.28, -1.15];
-        const P3 = [tipT, tipV];
-
+        const pts = [];
+        pushBandCubic(pts,
+          [rootT, 0.99],
+          [rootT + span * 0.20, 0.99 + (L - 0.99) * 0.95],
+          [tTurn - span * 0.30, L],
+          [tTurn, L * fan(tTurn)], 22);
+        // 결 층을 따라 꼬리 끝까지
+        const N = 44;
+        for (let k = 1; k <= N; k++) {
+          const t = tTurn + (1 - tTurn) * (k / N);
+          pts.push(bandPt(t, L * fan(t)));
+        }
         const w = 1.34 * S * (0.94 + r1 * 0.10);
-        const a = (0.78 + r3 * 0.12) * opacity * (0.86 + 0.14 * Math.sin(Math.PI * (0.25 + 0.75 * u)));
-        drawBandCurve(P0, P1, P2, P3, w, a);
+        const a = (0.87 + r3 * 0.08) * opacity;
+        fillBlade(pts, w, a);
       }
     }
 
