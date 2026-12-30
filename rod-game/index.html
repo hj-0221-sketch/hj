@@ -1515,6 +1515,899 @@
     .eye-lib-grid { grid-template-columns: repeat(4, 1fr); }
   }
 </style>
+<style>
+  /* ── Mode segmented tabs ─────────────────────────────── */
+  .mode-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+    padding: 4px;
+    background: #F1E7C6;
+    border: 1px solid var(--line-soft);
+    border-radius: 14px;
+    margin-bottom: 14px;
+  }
+  .mode-tab {
+    min-height: 44px;
+    border: none;
+    border-radius: 10px;
+    background: transparent;
+    font: inherit;
+    font-size: 13.5px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--text-sub);
+    cursor: pointer;
+  }
+  .mode-tab.active {
+    background: #FFFFFF;
+    color: var(--text);
+    font-weight: 800;
+    box-shadow: 0 1px 4px rgba(74, 58, 20, 0.10), inset 0 0 0 1px rgba(217, 178, 59, 0.45);
+  }
+  body[data-screen="game"] .mode-tabs { display: none; }
+  #analyzerPill { display: none; }
+  body[data-screen="analyzer"] #topScore { display: none; }
+  body[data-screen="analyzer"] #analyzerPill { display: inline-block; }
+
+  /* ── Analyzer screen ─────────────────────────────────── */
+  .an-hero {
+    background: var(--surface);
+    border: 1px solid var(--line-soft);
+    border-radius: 18px;
+    padding: 20px 18px 18px;
+    margin-bottom: 12px;
+  }
+  .an-overline, .an-kicker {
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    color: #9A7A18;
+    margin-bottom: 6px;
+  }
+  .an-hero h1 {
+    margin: 0 0 7px;
+    font-size: 21px;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    line-height: 1.25;
+  }
+  .an-hero p {
+    margin: 0;
+    font-size: 13px;
+    color: var(--text-sub);
+    line-height: 1.6;
+  }
+
+  .an-card {
+    background: var(--surface);
+    border: 1px solid var(--line-soft);
+    border-radius: 18px;
+    padding: 16px;
+    margin-bottom: 12px;
+  }
+  .an-card-head {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  .an-no {
+    font-size: 10.5px;
+    font-weight: 800;
+    color: #B08A1E;
+    letter-spacing: 0.08em;
+    flex-shrink: 0;
+  }
+  .an-card-head h2 {
+    margin: 0;
+    font-size: 15.5px;
+    font-weight: 800;
+    letter-spacing: -0.015em;
+    white-space: nowrap;
+  }
+  .an-card-head h2 small {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--text-mute);
+    margin-left: 3px;
+  }
+  .an-tag {
+    margin-left: auto;
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--text-mute);
+    border: 1px solid var(--line-soft);
+    border-radius: 999px;
+    padding: 3px 9px;
+    white-space: nowrap;
+  }
+  .an-help {
+    margin: 0 0 12px;
+    font-size: 12.5px;
+    color: var(--text-mute);
+    line-height: 1.55;
+  }
+
+  /* Photo slots */
+  .an-photo-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .an-photo-slot { min-width: 0; }
+  .an-photo-frame {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    border-radius: 12px;
+    border: 1px dashed #DCCB98;
+    background: #FAF5E3;
+    overflow: hidden;
+  }
+  .an-photo-frame.has-img {
+    border-style: solid;
+    border-color: var(--line-soft);
+    background: #EFE8D8;
+  }
+  .an-photo-empty {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    color: var(--text-mute);
+  }
+  .an-photo-empty .k {
+    font-size: 9.5px;
+    letter-spacing: 0.16em;
+    font-weight: 800;
+    color: #B08A1E;
+  }
+  .an-photo-empty .t { font-size: 12px; font-weight: 700; }
+  .an-photo-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    z-index: 1;
+  }
+  .an-photo-img[hidden] { display: none; }
+  .an-guides {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 2;
+    filter: drop-shadow(0 0 1.5px rgba(20, 15, 5, 0.65));
+  }
+  .an-guides line, .an-guides path {
+    stroke: #FFF9E6;
+    stroke-width: 1.15;
+    vector-effect: non-scaling-stroke;
+    fill: none;
+  }
+  .an-guides .g-dash { stroke-dasharray: 4 3; }
+  .an-guides g { display: none; }
+  .an-guides g.on { display: inline; }
+  .an-photo-frame:not(.has-img) .an-guides { display: none; }
+  .an-photo-actions {
+    display: flex;
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .an-mini-btn {
+    flex: 1;
+    min-height: 40px;
+    border-radius: 10px;
+    border: 1px solid var(--line-soft);
+    background: #FFFFFF;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-sub);
+    cursor: pointer;
+    padding: 0 4px;
+  }
+  .an-mini-btn:active { background: var(--gold-soft); }
+  .an-mini-btn[hidden] { display: none; }
+
+  .an-guide-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+  .an-guide-row .lbl {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-mute);
+    margin-right: 2px;
+  }
+  .an-toggle {
+    min-height: 40px;
+    padding: 0 12px;
+    border-radius: 999px;
+    border: 1px solid var(--line-soft);
+    background: #FFFFFF;
+    font: inherit;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--text-mute);
+    cursor: pointer;
+  }
+  .an-toggle[aria-pressed="true"] {
+    border-color: #C9A53A;
+    color: #6E5400;
+    background: #FFF7DD;
+  }
+
+  /* Step chips */
+  .an-steps {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 5px;
+    margin: 10px 0 14px;
+  }
+  .an-step-chip {
+    min-height: 54px;
+    padding: 5px 2px;
+    border-radius: 10px;
+    border: 1px solid var(--line-soft);
+    background: #FDFAF0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    font: inherit;
+    cursor: pointer;
+  }
+  .an-step-chip b {
+    font-size: 9.5px;
+    letter-spacing: 0.08em;
+    color: #B08A1E;
+    font-weight: 800;
+  }
+  .an-step-chip span {
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--text-mute);
+    white-space: nowrap;
+  }
+  .an-step-chip.done { border-color: #CBD9C6; background: #F3F8F1; }
+  .an-step-chip.done b { color: #3C7A52; }
+  .an-step-chip.done span { color: #3C6A4E; }
+  .an-step-chip.active { border-color: var(--text); background: #FFFFFF; }
+  .an-step-chip.active span { color: var(--text); font-weight: 800; }
+
+  /* Panes */
+  .an-pane[hidden] { display: none; }
+  .an-pane-head h3 {
+    margin: 0 0 5px;
+    font-size: 16.5px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    display: flex;
+    align-items: baseline;
+    gap: 7px;
+    line-height: 1.3;
+  }
+  .an-pane-head h3 span {
+    font-size: 10.5px;
+    color: #B08A1E;
+    letter-spacing: 0.08em;
+    flex-shrink: 0;
+  }
+  .an-pane-head p {
+    margin: 0 0 12px;
+    font-size: 12.5px;
+    color: var(--text-sub);
+    line-height: 1.55;
+  }
+  .an-pane-tip {
+    margin: 0 0 12px;
+    padding: 8px 11px;
+    background: #FBF6E4;
+    border-left: 2px solid #D9B23B;
+    border-radius: 0 8px 8px 0;
+    font-size: 12px;
+    color: var(--text-sub);
+    line-height: 1.5;
+  }
+
+  /* Option cards (real photo rows) */
+  .an-opts {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 7px;
+  }
+  @media (min-width: 720px) {
+    .an-opts { grid-template-columns: 1fr 1fr; }
+  }
+  .an-opt {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 6px;
+    border-radius: 13px;
+    border: 1px solid var(--line-soft);
+    background: #FFFFFF;
+    text-align: left;
+    font: inherit;
+    color: var(--text);
+    cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+  .an-opt:active { background: #FBF6E4; }
+  .an-opt.selected {
+    border-color: #2B241C;
+    background: #FFFCF0;
+    box-shadow: inset 0 0 0 1px #2B241C;
+  }
+  .an-opt-thumb {
+    position: relative;
+    width: 94px;
+    flex-shrink: 0;
+    aspect-ratio: 4 / 3;
+    border-radius: 9px;
+    overflow: hidden;
+    background: #EFE8D8;
+  }
+  .an-opt-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .an-split { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: #FFFFFF; }
+  .an-split .half { position: relative; overflow: hidden; }
+  .an-split .half img { position: absolute; top: 0; width: 200%; height: 100%; max-width: none; }
+  .an-split .half.l img { left: 0; }
+  .an-split .half.r img { right: 0; }
+  .an-opt-body {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-width: 0;
+    padding: 2px 26px 2px 0;
+  }
+  .an-opt-name {
+    font-size: 13.5px;
+    font-weight: 800;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+  }
+  .an-opt-name em {
+    font-style: normal;
+    font-size: 11px;
+    color: var(--text-mute);
+    font-weight: 600;
+    margin-left: 3px;
+  }
+  .an-opt-desc {
+    margin-top: 2px;
+    font-size: 11.5px;
+    color: var(--text-mute);
+    line-height: 1.4;
+    font-weight: 500;
+  }
+  .an-opt-check {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 1.5px solid #D8C99E;
+    background: #FFFFFF;
+  }
+  .an-opt.selected .an-opt-check { border-color: #2B241C; background: #2B241C; }
+  .an-opt.selected .an-opt-check::after {
+    content: "";
+    position: absolute;
+    left: 5px;
+    top: 2px;
+    width: 5px;
+    height: 9px;
+    border: solid #FFFFFF;
+    border-width: 0 1.8px 1.8px 0;
+    transform: rotate(45deg);
+  }
+
+  /* Text-only clinical rows (tension) */
+  .an-opt.an-text { align-items: center; padding: 11px 12px; gap: 12px; }
+  .an-opt.an-text .an-opt-body { padding: 0 24px 0 0; }
+  .an-text-no {
+    width: 28px;
+    height: 28px;
+    border-radius: 7px;
+    border: 1px solid var(--line-soft);
+    background: #FBF6E4;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 800;
+    color: #9A7A18;
+    flex-shrink: 0;
+  }
+  .an-opt.selected .an-text-no { border-color: #2B241C; background: #FFFFFF; color: #2B241C; }
+
+  /* Sub groups + chips (lash) */
+  .an-sub { margin-bottom: 15px; }
+  .an-sub:last-child { margin-bottom: 0; }
+  .an-sub-head {
+    display: flex;
+    align-items: baseline;
+    gap: 7px;
+    margin-bottom: 7px;
+  }
+  .an-sub-head b { font-size: 12.5px; font-weight: 800; }
+  .an-sub-head em { font-style: normal; font-size: 11px; color: var(--text-mute); }
+  .an-chips {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .an-chip {
+    min-height: 54px;
+    padding: 6px 3px;
+    border-radius: 11px;
+    border: 1px solid var(--line-soft);
+    background: #FFFFFF;
+    font: inherit;
+    color: var(--text);
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+  }
+  .an-chip strong { font-size: 12.5px; font-weight: 800; line-height: 1.25; }
+  .an-chip span { font-size: 10.5px; color: var(--text-mute); font-weight: 600; }
+  .an-chip.selected {
+    border-color: #2B241C;
+    background: #FFFCF0;
+    box-shadow: inset 0 0 0 1px #2B241C;
+  }
+
+  /* Step navigation */
+  .an-nav {
+    display: flex;
+    gap: 8px;
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid var(--line-soft);
+  }
+  .an-prev {
+    flex: 0 0 92px;
+    min-height: 48px;
+    border-radius: 12px;
+    border: 1px solid var(--line-soft);
+    background: #FFFFFF;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-sub);
+    cursor: pointer;
+  }
+  .an-prev:disabled { opacity: 0; cursor: default; }
+  .an-next {
+    flex: 1;
+    min-height: 48px;
+    border-radius: 12px;
+    border: none;
+    background: #2B241C;
+    color: #FFF9E6;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+    letter-spacing: -0.01em;
+  }
+  .an-next:disabled { background: #E8E0C8; color: #9A8E76; cursor: not-allowed; }
+
+  /* Report */
+  .an-report {
+    background: #FFFFFF;
+    border: 1px solid var(--line-soft);
+    border-radius: 18px;
+    padding: 18px 16px;
+    margin-bottom: 12px;
+  }
+  .an-report-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .an-report-head h2 {
+    margin: 2px 0 0;
+    font-size: 19px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+  .an-live {
+    font-size: 10.5px;
+    font-weight: 700;
+    color: #3C7A52;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+  }
+  .an-live::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #3C7A52;
+  }
+  .an-empty {
+    border: 1px dashed #DCCB98;
+    border-radius: 12px;
+    padding: 18px 14px;
+    text-align: center;
+    font-size: 12.5px;
+    color: var(--text-mute);
+    line-height: 1.6;
+  }
+  .an-empty strong { color: var(--text-sub); }
+  .an-empty-sub { display: block; margin-top: 3px; font-size: 11.5px; }
+  .an-prog { display: flex; gap: 4px; margin-top: 11px; }
+  .an-prog i { flex: 1; height: 3px; border-radius: 99px; background: #EFE4BC; }
+  .an-prog i.on { background: #D9B23B; }
+
+  .an-rec {
+    border: 1px solid var(--line-soft);
+    border-radius: 14px;
+    padding: 13px 12px 12px;
+    background: #FFFDF6;
+    margin-bottom: 12px;
+  }
+  .an-rec-top { display: flex; gap: 12px; align-items: center; }
+  .an-rec-photo {
+    width: 104px;
+    flex-shrink: 0;
+    aspect-ratio: 4 / 3;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid var(--line-soft);
+    background: #FFFFFF;
+  }
+  .an-rec-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .an-rec-name { font-size: 19px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.25; }
+  .an-rec-trait { margin-top: 3px; font-size: 11.5px; color: var(--text-mute); line-height: 1.4; }
+  .an-rec-size {
+    display: inline-block;
+    margin-top: 7px;
+    padding: 3px 8px;
+    border: 1px solid #2B241C;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 800;
+  }
+  .an-rec-reason {
+    margin: 11px 0 0;
+    font-size: 12.5px;
+    color: var(--text-sub);
+    line-height: 1.6;
+  }
+  .an-alt {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 12px;
+    padding-top: 11px;
+    border-top: 1px solid var(--line-soft);
+  }
+  .an-alt img {
+    width: 56px;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-radius: 8px;
+    border: 1px solid var(--line-soft);
+    flex-shrink: 0;
+  }
+  .an-alt .lbl { font-size: 10px; font-weight: 800; color: var(--text-mute); letter-spacing: 0.08em; }
+  .an-alt strong { display: block; font-size: 13.5px; font-weight: 800; }
+  .an-alt span.alt-sub { display: block; font-size: 11.5px; color: var(--text-mute); }
+
+  .an-block { margin-bottom: 13px; }
+  .an-block:last-child { margin-bottom: 0; }
+  .an-block-title {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 7px;
+    font-size: 12.5px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+  }
+  .an-block-title::before {
+    content: "";
+    width: 3px;
+    height: 12px;
+    border-radius: 2px;
+    background: #D9B23B;
+    flex-shrink: 0;
+  }
+  .an-sizes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .an-size {
+    padding: 8px 4px;
+    border-radius: 10px;
+    border: 1px solid var(--line-soft);
+    background: #FFFFFF;
+    text-align: center;
+  }
+  .an-size b { display: block; font-size: 14px; font-weight: 800; }
+  .an-size span { font-size: 10px; color: var(--text-mute); font-weight: 600; }
+  .an-size.on { border-color: #2B241C; background: #FFFCF0; box-shadow: inset 0 0 0 1px #2B241C; }
+  .an-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 5px; }
+  .an-list li {
+    position: relative;
+    padding-left: 12px;
+    font-size: 12.5px;
+    color: var(--text-sub);
+    line-height: 1.55;
+  }
+  .an-list li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 8px;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: #C9A53A;
+  }
+  .an-cautions {
+    border: 1px solid #EDD9A8;
+    background: #FFF8E6;
+    border-radius: 12px;
+    padding: 12px;
+  }
+  .an-cautions .an-block-title::before { background: #C9882B; }
+
+  .an-asym {
+    border: 1px solid var(--line-soft);
+    border-radius: 12px;
+    padding: 12px;
+    background: #FFFDF6;
+    margin-bottom: 13px;
+  }
+  .an-asym-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 3px 8px;
+    padding: 7px 0;
+    border-top: 1px solid #F0E8D0;
+  }
+  .an-asym-row:first-of-type { border-top: none; padding-top: 2px; }
+  .an-asym-row .side { font-size: 11px; font-weight: 800; color: #8A6500; letter-spacing: 0.03em; flex-shrink: 0; }
+  .an-asym-row strong { font-size: 13px; font-weight: 800; }
+  .an-asym-row em { font-style: normal; flex-basis: 100%; font-size: 11.5px; color: var(--text-mute); line-height: 1.45; }
+
+  .an-ref-imgs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .an-ref-imgs.single { grid-template-columns: 1fr; max-width: 420px; }
+  .an-ref-imgs figure {
+    margin: 0;
+    position: relative;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid var(--line-soft);
+    background: #EFE8D8;
+  }
+  .an-ref-imgs img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; }
+  .an-ref-imgs figcaption {
+    position: absolute;
+    left: 6px;
+    bottom: 6px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: rgba(43, 36, 28, 0.72);
+    color: #FFF9E6;
+    font-size: 9.5px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+  }
+  .an-ref-cap { margin: 7px 0 0; font-size: 11px; color: var(--text-mute); line-height: 1.5; }
+
+  .an-meta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 13px; }
+  .an-meta-box {
+    border: 1px solid var(--line-soft);
+    border-radius: 12px;
+    padding: 10px 12px;
+    background: #FFFDF6;
+    min-width: 0;
+  }
+  .an-meta-box span { display: block; margin-bottom: 3px; font-size: 11px; font-weight: 700; color: var(--text-mute); }
+  .an-meta-box strong { display: block; font-size: 13px; font-weight: 800; line-height: 1.4; }
+  .an-homecare { margin: 0; font-size: 12.5px; color: var(--text-sub); line-height: 1.6; }
+
+  .an-actions { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line-soft); }
+  .an-btn-primary {
+    min-height: 52px;
+    border: none;
+    border-radius: 13px;
+    background: #F4CF57;
+    color: #2B241C;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(217, 169, 28, 0.22);
+  }
+  .an-btn-primary:active { transform: scale(0.99); }
+  .an-btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .an-btn {
+    min-height: 46px;
+    padding: 0 8px;
+    border-radius: 12px;
+    border: 1px solid var(--line-soft);
+    background: #FFFFFF;
+    font: inherit;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--text-sub);
+    cursor: pointer;
+    line-height: 1.3;
+  }
+  .an-btn:active { background: #FBF6E4; }
+
+  /* Client-facing full screen report */
+  .an-client {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    background: var(--bg);
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .an-client[hidden] { display: none; }
+  .an-client-inner {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 18px 16px calc(28px + env(safe-area-inset-bottom));
+  }
+  .an-client-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+  }
+  .an-client-brand { display: flex; align-items: center; gap: 8px; }
+  .an-client-brand img { width: 30px; height: 30px; border-radius: 50%; object-fit: cover; }
+  .an-client-brand span { font-size: 10.5px; font-weight: 800; letter-spacing: 0.14em; color: #8A6500; }
+  .an-client-close {
+    min-height: 40px;
+    padding: 0 15px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: #FFFFFF;
+    font: inherit;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--text-sub);
+    cursor: pointer;
+  }
+  .an-client-head h2 {
+    margin: 0 0 5px;
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.25;
+  }
+  .an-client-head p { margin: 0 0 16px; font-size: 12.5px; color: var(--text-mute); }
+  .an-client-card {
+    background: #FFFFFF;
+    border: 1px solid var(--line-soft);
+    border-radius: 18px;
+    padding: 16px;
+    margin-bottom: 12px;
+  }
+  .an-dl { margin: 0; display: flex; flex-direction: column; }
+  .an-dl-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 10px 0;
+    border-bottom: 1px solid #F0E8D0;
+    font-size: 13.5px;
+  }
+  .an-dl-row:last-child { border-bottom: none; padding-bottom: 2px; }
+  .an-dl-row dt { color: var(--text-mute); font-weight: 600; flex-shrink: 0; }
+  .an-dl-row dd { margin: 0; font-weight: 700; text-align: right; line-height: 1.4; }
+  .an-client-rec-top { display: flex; gap: 14px; align-items: center; }
+  .an-client-rec-photo {
+    width: 132px;
+    flex-shrink: 0;
+    aspect-ratio: 4 / 3;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid var(--line-soft);
+  }
+  .an-client-rec-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .an-client-rec-name { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.25; }
+  .an-client-rec-size {
+    display: inline-block;
+    margin-top: 6px;
+    padding: 3px 9px;
+    border: 1px solid #2B241C;
+    border-radius: 7px;
+    font-size: 12.5px;
+    font-weight: 800;
+  }
+  .an-client-rec-trait { margin-top: 6px; font-size: 12px; color: var(--text-mute); line-height: 1.4; }
+  .an-client-mood {
+    margin-top: 14px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: #FFF7DD;
+    border: 1px solid #EDD9A8;
+  }
+  .an-client-mood span { display: block; margin-bottom: 3px; font-size: 11px; font-weight: 700; letter-spacing: 0.06em; color: #8A6500; }
+  .an-client-mood strong { font-size: 16px; font-weight: 800; letter-spacing: -0.01em; line-height: 1.35; }
+  .an-client-asym { margin-top: 12px; border: 1px solid var(--line-soft); border-radius: 12px; padding: 11px 12px; }
+  .an-client-asym .row { display: flex; justify-content: space-between; gap: 10px; padding: 4px 0; font-size: 12.5px; }
+  .an-client-asym .row span { color: var(--text-mute); font-weight: 600; flex-shrink: 0; }
+  .an-client-asym .row strong { font-weight: 800; text-align: right; }
+  .an-client-alt { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line-soft); }
+  .an-client-alt > span { font-size: 11px; font-weight: 700; letter-spacing: 0.06em; color: var(--text-mute); }
+  .an-client-alt > div { display: flex; align-items: center; gap: 10px; margin-top: 6px; }
+  .an-client-alt img { width: 56px; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 8px; border: 1px solid var(--line-soft); flex-shrink: 0; }
+  .an-client-alt strong { display: block; font-size: 14px; font-weight: 800; }
+  .an-client-alt em { font-style: normal; font-size: 11.5px; color: var(--text-mute); }
+  .an-care-box {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: #FBF6E4;
+    margin-bottom: 12px;
+  }
+  .an-care-box span { font-size: 12px; color: var(--text-mute); font-weight: 600; }
+  .an-care-box strong { font-size: 17px; font-weight: 800; }
+  .an-client-care p { margin: 0; font-size: 13px; color: var(--text-sub); line-height: 1.6; }
+  .an-client-foot { padding: 6px 4px 20px; font-size: 10.5px; color: var(--text-mute); line-height: 1.6; }
+  .an-client-foot .legal-brand { margin-bottom: 4px; }
+  .an-client-tm { font-weight: 700; color: #8A6500; margin-bottom: 4px; }
+
+  /* Toast */
+  .an-toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(24px + env(safe-area-inset-bottom));
+    transform: translate(-50%, 12px);
+    z-index: 300;
+    max-width: calc(100vw - 32px);
+    padding: 11px 16px;
+    border-radius: 999px;
+    background: #2B241C;
+    color: #FFF9E6;
+    font-size: 12.5px;
+    font-weight: 700;
+    line-height: 1.4;
+    text-align: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+  }
+  .an-toast.show { opacity: 1; transform: translate(-50%, 0); }
+</style>
 </head>
 <body>
 <div class="app">
@@ -1527,7 +2420,13 @@
       </div>
     </div>
     <div class="score-pill" id="topScore">0점</div>
+    <div class="score-pill" id="analyzerPill">상담 모드</div>
   </header>
+
+  <nav class="mode-tabs" id="modeTabs" aria-label="모드 선택">
+    <button type="button" class="mode-tab active" data-mode="game">롯드 매칭 게임</button>
+    <button type="button" class="mode-tab" data-mode="analyzer">눈매 분석 상담</button>
+  </nav>
 
   <!-- INTRO -->
   <section class="screen active" id="screen-intro">
@@ -1792,6 +2691,112 @@
     </div>
   </section>
 
+  <!-- ANALYZER: 손님 눈매 분석 상담 -->
+  <section class="screen" id="screen-analyzer">
+    <div class="an-hero">
+      <div class="an-overline">CONSULTATION · EYE &amp; LASH DIAGNOSIS</div>
+      <h1>손님 눈매 분석 상담</h1>
+      <p>고객님 눈매를 5단계로 체크하면 알맞은 롯드·사이즈·컬을 제안합니다. 사진은 이 기기 안에서만 보이며 서버로 전송·저장되지 않습니다.</p>
+    </div>
+
+    <section class="an-card" aria-labelledby="anPhotoTitle">
+      <div class="an-card-head">
+        <span class="an-no">STEP A</span>
+        <h2 id="anPhotoTitle">눈 사진<small>선택</small></h2>
+        <span class="an-tag">로컬 전용 · 업로드 없음</span>
+      </div>
+      <p class="an-help">왼쪽·오른쪽 눈 사진을 각각 올리거나, 정면 사진 한 장만 한쪽에 올려도 됩니다. 사진 없이 체크만 해도 진단 결과가 나옵니다.</p>
+      <div class="an-photo-grid">
+        <div class="an-photo-slot" data-side="left">
+          <div class="an-photo-frame" id="anFrameLeft">
+            <svg class="an-guides" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+              <g data-guide="horiz" class="on">
+                <line x1="3" y1="50" x2="97" y2="50"></line>
+                <line x1="50" y1="45" x2="50" y2="55"></line>
+              </g>
+              <g data-guide="angle" class="on">
+                <line x1="48" y1="50" x2="97" y2="50"></line>
+                <line x1="48" y1="50" x2="94" y2="40"></line>
+                <path d="M 76 50 A 28 28 0 0 0 78 43" class="g-dash"></path>
+              </g>
+              <g data-guide="lid" class="on">
+                <path d="M 10 46 Q 30 30 52 33 Q 78 36 92 47" class="g-dash"></path>
+              </g>
+            </svg>
+            <div class="an-photo-empty"><span class="k">LEFT EYE</span><span class="t">왼쪽 눈</span></div>
+            <img class="an-photo-img" id="anImgLeft" alt="왼쪽 눈 사진" hidden>
+          </div>
+          <div class="an-photo-actions">
+            <button type="button" class="an-mini-btn" data-upload="left">사진 선택</button>
+            <button type="button" class="an-mini-btn" data-clear="left" hidden>삭제</button>
+          </div>
+          <input type="file" accept="image/*" id="anFileLeft" hidden>
+        </div>
+        <div class="an-photo-slot" data-side="right">
+          <div class="an-photo-frame" id="anFrameRight">
+            <svg class="an-guides" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+              <g data-guide="horiz" class="on">
+                <line x1="3" y1="50" x2="97" y2="50"></line>
+                <line x1="50" y1="45" x2="50" y2="55"></line>
+              </g>
+              <g data-guide="angle" class="on">
+                <line x1="48" y1="50" x2="97" y2="50"></line>
+                <line x1="48" y1="50" x2="94" y2="40"></line>
+                <path d="M 76 50 A 28 28 0 0 0 78 43" class="g-dash"></path>
+              </g>
+              <g data-guide="lid" class="on">
+                <path d="M 10 46 Q 30 30 52 33 Q 78 36 92 47" class="g-dash"></path>
+              </g>
+            </svg>
+            <div class="an-photo-empty"><span class="k">RIGHT EYE</span><span class="t">오른쪽 눈</span></div>
+            <img class="an-photo-img" id="anImgRight" alt="오른쪽 눈 사진" hidden>
+          </div>
+          <div class="an-photo-actions">
+            <button type="button" class="an-mini-btn" data-upload="right">사진 선택</button>
+            <button type="button" class="an-mini-btn" data-clear="right" hidden>삭제</button>
+          </div>
+          <input type="file" accept="image/*" id="anFileRight" hidden>
+        </div>
+      </div>
+      <div class="an-guide-row">
+        <span class="lbl">가이드라인</span>
+        <button type="button" class="an-toggle" data-guide-toggle="horiz" aria-pressed="true">눈동자 수평선</button>
+        <button type="button" class="an-toggle" data-guide-toggle="angle" aria-pressed="true">눈꼬리 각도</button>
+        <button type="button" class="an-toggle" data-guide-toggle="lid" aria-pressed="true">쌍꺼풀 라인</button>
+      </div>
+    </section>
+
+    <section class="an-card" id="anCheckCard">
+      <div class="an-card-head">
+        <span class="an-no">STEP B</span>
+        <h2>눈매 체크리스트</h2>
+        <span class="an-tag" id="anDoneCount">0 / 5 완료</span>
+      </div>
+      <div class="an-steps" id="anSteps" role="tablist" aria-label="눈매 체크 단계"></div>
+      <div id="anPanes"></div>
+      <div class="an-nav">
+        <button type="button" class="an-prev" id="anPrev" disabled>이전</button>
+        <button type="button" class="an-next" id="anNext" disabled>이 단계 항목을 선택하세요</button>
+      </div>
+    </section>
+
+    <section class="an-report" id="anReport">
+      <div class="an-report-head">
+        <div>
+          <div class="an-kicker">DIAGNOSIS RESULT</div>
+          <h2>실시간 진단 결과</h2>
+        </div>
+        <span class="an-live">실시간 갱신</span>
+      </div>
+      <div class="an-empty" id="anEmpty">
+        체크리스트를 완료하면 이곳에 <strong>추천 롯드·사이즈·컬</strong>과 <strong>시술 포인트</strong>가 바로 나타납니다.
+        <span class="an-empty-sub" id="anEmptySub">5단계 중 0단계 완료</span>
+        <div class="an-prog" id="anProg"><i></i><i></i><i></i><i></i><i></i></div>
+      </div>
+      <div id="anReportBody" hidden></div>
+    </section>
+  </section>
+
   <footer class="legal-footer">
     <div class="legal-brand">
       <img src="img/logo.png" alt="뷰티더영">
@@ -1803,6 +2808,18 @@
       무단 복제·변형·재배포 및 상업적 도용 시 저작권법 및 상표법에 따라 민·형사상 법적 책임을 물을 수 있습니다.
     </div>
   </footer>
+
+  <!-- CLIENT-FACING REPORT OVERLAY -->
+  <div class="an-client" id="anClient" hidden role="dialog" aria-modal="true" aria-label="고객님 눈매 진단 리포트">
+    <div class="an-client-inner">
+      <div class="an-client-top">
+        <div class="an-client-brand"><img src="img/logo.png" alt="뷰티더영"><span>BEAUTY THE YOUNG</span></div>
+        <button type="button" class="an-client-close" id="anClientClose">닫기</button>
+      </div>
+      <div id="anClientBody"></div>
+    </div>
+  </div>
+  <div class="an-toast" id="anToast" role="status" aria-live="polite"></div>
 </div>
 
 <script>
@@ -2983,5 +4000,1128 @@ renderAllRankBoards();
 logVisitOnce();
 fetchRanks();
 </script>
+<script>
+/* ═══════════════════════════════════════════════════════════
+   손님 눈매 분석기 (상담 모드) — 뷰티더영 롯드 매칭 게임
+   · 사진은 브라우저(FileReader) 안에서만 처리, 서버 전송 없음
+   · 결과·사진·상세 응답은 어떤 서버로도 보내지 않음
+   ═══════════════════════════════════════════════════════════ */
+(function () {
+  'use strict';
+
+  const ANZ_RODS = {
+    L: { id: 'L', name: 'L컬 롯드', img: 'img/rod_l.jpg', trait: '납작한 밑면 · 뿌리 직선 리프트' },
+    U: { id: 'U', name: 'U컬 롯드', img: 'img/rod_u.jpg', trait: '도톰한 아치 · 눈두덩이 회피' },
+    C: { id: 'C', name: 'C컬 롯드', img: 'img/rod_c.jpg', trait: '클래식 라운드 · 자연스러운 곡선' },
+    W: { id: 'W', name: '물방울 롯드', img: 'img/rod_waterdrop.jpg', trait: '둥근 볼륨 · 짧은·약한 모 보호' }
+  };
+
+  const ANZ_STEPS = [
+    {
+      key: 'line', no: '01', nav: '주름라인', title: '주름라인 (쌍꺼풀)',
+      help: '눈을 뜬 정면에서 라인의 깊이와 높이를 확인하세요. 쌍꺼풀 주름이 접히는 정도가 기준입니다.',
+      layout: 'photo',
+      options: [
+        { v: 'mono', name: '무쌍', desc: '쌍꺼풀 라인 없이 매끈함', img: 'img/case5_before.jpg' },
+        { v: 'inner_thin', name: '속쌍 · 얕음', desc: '눈을 뜨면 라인이 거의 안 보임', img: 'img/case1_before.jpg' },
+        { v: 'inner_thick', name: '속쌍 · 두툼함', desc: '접힌 살이 두툼하게 덮임', img: 'img/case2_before.jpg' },
+        { v: 'out_low', name: '유쌍 · 낮은 라인', desc: '라인이 낮고 자연스러움', img: 'img/case3_before.jpg' },
+        { v: 'out_high', name: '유쌍 · 높고 뚜렷함', desc: '라인이 높고 또렷하게 보임', img: 'img/case4_before.jpg' },
+        { v: 'asym', name: '짝눈 · 비대칭', desc: '좌우 라인 깊이·높이가 다름', split: ['img/case3_before.jpg', 'img/case4_before.jpg'] }
+      ]
+    },
+    {
+      key: 'lid', no: '02', nav: '눈두덩', title: '눈두덩이 모양',
+      tip: '정면 사진만으로는 튀어나온 정도를 보기 어려워요. 고객님 옆에서 직접 보고 고르세요.',
+      help: '라인 위·아래 볼륨과 눈을 뜰 때의 힘을 옆에서 확인합니다.',
+      layout: 'photo',
+      options: [
+        { v: 'even', name: '고르게 평평함', desc: '라인 위·아래 모두 완만함', img: 'img/case4_before.jpg' },
+        { v: 'below', name: '라인 아래쪽이 튀어나옴', desc: '라인 아래 볼륨이 도톰하게 올라옴', img: 'img/case2_before.jpg' },
+        { v: 'above', name: '라인 위쪽이 튀어나옴', desc: '라인 위가 부풀어 내려앉음', img: 'img/case1_before.jpg' },
+        { v: 'strong_mono', name: '힘있는 무쌍', desc: '눈 뜰 때 이마·눈꺼풀 힘이 강함', img: 'img/case5_before.jpg' },
+        { v: 'soft_mono', name: '누르고 처지는 무쌍', desc: '위에서 누르듯 눈꺼풀이 처짐', img: 'img/case6_before.jpg' }
+      ]
+    },
+    {
+      key: 'tension', no: '03', nav: '텐션', title: '살성 · 눈꺼풀 텐션',
+      tip: '눈을 깜빡이게 하고, 손끝으로 살짝 밀어 보며 확인하세요.',
+      help: '피부 두께와 되돌아오는 탄력으로 판단합니다. 정면 사진으로는 구분되지 않아 실측 기준으로 체크합니다.',
+      layout: 'text',
+      options: [
+        { v: 'thin', mark: 'A', name: '얇고 부드러움', em: '텐션 약함', desc: '피부가 얇고, 살짝 밀면 쉽게 접힘 · 되돌아오는 속도가 느림' },
+        { v: 'normal', mark: 'B', name: '보통', em: '중간 텐션', desc: '눌렀을 때 탄력 있게 제자리로 돌아옴' },
+        { v: 'firm', mark: 'C', name: '탄탄하고 두꺼움', em: '텐션 강함', desc: '피부가 두툼하고 잘 밀리지 않음 · 꺾인 자국이 오래 남음' },
+        { v: 'lax', mark: 'D', name: '처짐 · 안검하수 경향', em: '리프트 필요', desc: '눈꺼풀이 처지고 눈동자 윗부분을 덮음 · 쌍꺼풀 라인이 무거움' }
+      ]
+    },
+    {
+      key: 'lash', no: '04', nav: '속눈썹', title: '속눈썹 길이 · 굵기 · 방향',
+      help: '눈을 누르지 않은 자연스러운 상태에서 속눈썹 끝을 기준으로 확인하세요.',
+      layout: 'lash'
+    },
+    {
+      key: 'mood', no: '05', nav: '희망 무드', title: '고객 희망 이미지',
+      help: '평소 화장과 원하는 인상을 함께 여쭙고 가장 가까운 무드를 고르세요.',
+      layout: 'photo',
+      options: [
+        { v: 'daily', name: '자연스러운 데일리', desc: 'C컬 무드 · 은은하게 올라간 결', img: 'img/case3_after.jpg' },
+        { v: 'bold', name: '또렷한 뷰러펌', desc: '바짝 올린 선명한 라인', img: 'img/case1_after.jpg' },
+        { v: 'long', name: '길고 시원한 연장 효과', desc: '끝까지 길게 보이는 라인', img: 'img/case4_after.jpg' },
+        { v: 'inline', name: '눈매 교정 · 부드러운 인라인', desc: '처진 눈꼬리를 부드럽게 보완', img: 'img/case8_after.jpg' }
+      ]
+    }
+  ];
+
+  const ANZ_LASH = {
+    len: {
+      title: '길이', unit: '눈썹 끝 기준',
+      options: [
+        { v: 'short', name: '짧음', sub: '~5mm' },
+        { v: 'mid', name: '보통', sub: '6~7mm' },
+        { v: 'long', name: '김', sub: '8mm 이상' }
+      ]
+    },
+    thick: {
+      title: '굵기 · 모질', unit: '모근 굵기 기준',
+      options: [
+        { v: 'fine', name: '가늘고 약함', sub: '0.06~0.08mm' },
+        { v: 'mid', name: '보통', sub: '0.10mm' },
+        { v: 'coarse', name: '두껍고 뻣뻣', sub: '0.12mm 이상' }
+      ]
+    },
+    dir: {
+      title: '방향', unit: '뿌리에서 뻗는 결',
+      options: [
+        { v: 'down', name: '하향 · 직모', desc: '뿌리부터 아래로 처진 직모', img: 'img/case1_before.jpg' },
+        { v: 'flat', name: '수평', desc: '눈꺼풀 라인과 나란히 뻗음', img: 'img/case3_before.jpg' },
+        { v: 'up', name: '상향 · 자연컬', desc: '뿌리에서 자연스럽게 위로 휨', img: 'img/case4_before.jpg' },
+        { v: 'reverse', name: '역속눈썹', desc: '눈을 찌를 듯 아래로 꺾임', img: 'img/case7_before.jpg' }
+      ]
+    }
+  };
+
+  /* 기존 게임 8종 케이스의 정답(롯드·사이즈)과 같은 결이 나오도록 설계한 가중치 */
+  const ANZ_SCORE = {
+    line: {
+      mono:        { L: 5, U: 2, C: 0, W: 0 },
+      inner_thin:  { L: 4, U: 1, C: 1, W: 0 },
+      inner_thick: { U: 5, L: 2, C: 0, W: 0 },
+      out_low:     { C: 3, L: 2, W: 1, U: 0 },
+      out_high:    { C: 5, W: 2, L: -1, U: 0 },
+      asym:        { L: 1, U: 1, C: 1, W: 1 }
+    },
+    lid: {
+      even:        { C: 2, L: 1, W: 1 },
+      below:       { U: 3, L: 1, C: -1 },
+      above:       { U: 2, L: 1 },
+      strong_mono: { L: 4, W: 1 },
+      soft_mono:   { L: 3, U: 2, C: -1 }
+    },
+    tension: {
+      thin:   { W: 3, C: 1, L: -1 },
+      normal: { C: 1, L: 1, U: 1, W: 1 },
+      firm:   { L: 2, U: 1, W: -2, C: -1 },
+      lax:    { L: 3, U: 2, C: -1 }
+    },
+    len: {
+      short: { W: 4, L: -1 },
+      mid:   { C: 1, L: 1, U: 1, W: 1 },
+      long:  { C: 3, L: 2, U: 1, W: -2 }
+    },
+    thick: {
+      fine:   { W: 4, L: -2 },
+      mid:    { L: 1, U: 1, C: 1, W: 1 },
+      coarse: { L: 3, U: 2, W: -2, C: -1 }
+    },
+    dir: {
+      down:    { L: 3, U: 1 },
+      flat:    { C: 2, L: 1, U: 1 },
+      up:      { C: 3, W: 2 },
+      reverse: { U: 4, L: 1, W: -1 }
+    },
+    mood: {
+      daily:  { C: 4, W: 1, L: -1 },
+      bold:   { L: 4, C: 1, W: -1 },
+      long:   { C: 3, L: 2 },
+      inline: { U: 3, W: 2, C: 1 }
+    }
+  };
+
+  const ANZ_LINE_REASON = {
+    mono: '쌍꺼풀 라인 없이 눈꺼풀 살이 뿌리를 덮는 무쌍',
+    inner_thin: '눈을 뜨면 라인이 얕게 접히는 속쌍',
+    inner_thick: '접힌 살이 두툼한 속쌍',
+    out_low: '라인이 낮고 자연스러운 유쌍',
+    out_high: '라인이 높고 또렷한 유쌍',
+    asym: '좌우 라인 깊이·높이가 다른 짝눈'
+  };
+  const ANZ_ROD_PHRASE = {
+    L: '납작한 L컬로 뿌리를 직선 리프트해 덮인 라인 밖으로 길이를 빼 줍니다',
+    U: '도톰한 U컬 아치로 뿌리를 띄워 눈두덩이에 닿지 않게 합니다',
+    C: '라운드 C컬로 중간~끝까지 자연스러운 곡선을 만듭니다',
+    W: '둥근 물방울 롯드로 약한 모근을 보호하며 가운데 볼륨을 살립니다'
+  };
+  const ANZ_ROD_POINT = {
+    L: '롯드 밑면을 속눈썹 뿌리에 틈 없이 밀착해 직선으로 세워 올리기',
+    U: '롯드 아치 방향을 위로 두고 뿌리에서 1mm 띄워 부착하기',
+    C: '뿌리 → 중간 → 끝을 11자 부채꼴로 고르게 감기',
+    W: '모근 자극을 줄이도록 약제 도포량은 얇게, 롯드 가운데에 모아 주기'
+  };
+  const ANZ_DIR_POINT = {
+    down: '뿌리에서 90° 세워 올린 뒤 롯드 위 11자 부채꼴 정렬',
+    flat: '수평 결을 유지하며 롯드 위로 부채꼴 정렬',
+    up: '자연 컬 방향을 살려 끝부분만 정돈',
+    reverse: '1차 연화 후 뿌리 방향을 먼저 열고 완만하게 와인딩'
+  };
+  const ANZ_MOOD_POINT = {
+    daily: '과하지 않은 C컬 무드 · 앞머리·잔털은 한 단계 낮게',
+    bold: '눈꼬리까지 또렷하게 올라간 뷰러 라인',
+    long: '롯드 밖으로 나온 끝까지 길이감 있게 연장 효과',
+    inline: '눈꼬리 처짐 구간은 사선 상향, 앞쪽은 낮게 인라인 정렬'
+  };
+  const ANZ_MOOD_TEXT = {
+    daily: '은은하게 올라간 자연스러운 데일리 컬',
+    bold: '눈꼬리까지 또렷하게 올라간 뷰러 라인',
+    long: '끝까지 시원하게 길어 보이는 눈매',
+    inline: '처진 눈꼬리를 부드럽게 보완한 인상'
+  };
+  const ANZ_HOMECARE = '시술 후 24시간은 물·스팀을 피하고 3~4일간 오일·워터프루프 제품은 자제하세요. 저녁에는 속눈썹 빗으로 결을 정리하면 컬이 오래 유지됩니다.';
+  const ANZ_SIZE_LABEL = { S: '짧은 모 · 바짝', M: '중간 모 · 기본', L: '긴 모 · 자연' };
+
+  const anState = { line: null, lid: null, tension: null, len: null, thick: null, dir: null, mood: null };
+  const anPhotos = { left: null, right: null };
+  const anGuides = { horiz: true, angle: true, lid: true };
+  let anStep = 0;
+  let anCurrentResult = null;
+  let anToastTimer = null;
+
+  const $id = (id) => document.getElementById(id);
+
+  /* ── Helpers ─────────────────────────────────────────── */
+  function toast(msg) {
+    const el = $id('anToast');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(anToastTimer);
+    anToastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+  }
+
+  function dateKo() {
+    const d = new Date();
+    return `${d.getFullYear()}. ${String(d.getMonth() + 1).padStart(2, '0')}. ${String(d.getDate()).padStart(2, '0')}.`;
+  }
+
+  function optionName(key, val) {
+    if (!val) return '-';
+    if (key === 'len') return (ANZ_LASH.len.options.find(o => o.v === val) || {}).name || '-';
+    if (key === 'thick') return (ANZ_LASH.thick.options.find(o => o.v === val) || {}).name || '-';
+    if (key === 'dir') return (ANZ_LASH.dir.options.find(o => o.v === val) || {}).name || '-';
+    const step = ANZ_STEPS.find(s => s.key === key);
+    const o = step && step.options ? step.options.find(x => x.v === val) : null;
+    return o ? o.name : '-';
+  }
+
+  function summaryRows(r) {
+    const a = r.ans;
+    return [
+      ['주름라인', optionName('line', a.line)],
+      ['눈두덩이', optionName('lid', a.lid)],
+      ['살성 · 텐션', optionName('tension', a.tension)],
+      ['속눈썹', `${optionName('len', a.len)} · ${optionName('thick', a.thick)} · ${optionName('dir', a.dir)}`],
+      ['희망 이미지', optionName('mood', a.mood)]
+    ];
+  }
+
+  /* ── Diagnosis engine ────────────────────────────────── */
+  function scoreRods(ans) {
+    const totals = { L: 0, U: 0, C: 0, W: 0 };
+    Object.keys(ANZ_SCORE).forEach((k) => {
+      const t = ANZ_SCORE[k][ans[k]];
+      if (!t) return;
+      Object.keys(t).forEach((rod) => { totals[rod] += t[rod]; });
+    });
+    const order = ['L', 'U', 'C', 'W'];
+    return order
+      .map((rod) => ({ id: rod, score: totals[rod] }))
+      .sort((a, b) => b.score - a.score || order.indexOf(a.id) - order.indexOf(b.id));
+  }
+
+  function calcSize(ans) {
+    let s = ans.len === 'short' ? 'S' : ans.len === 'long' ? 'L' : 'M';
+    if (ans.len === 'short' && ans.thick === 'coarse') s = 'M';
+    if (ans.len === 'long' && ans.thick === 'fine') s = 'M';
+    if (ans.dir === 'reverse' && s === 'S') s = 'M';
+    return s;
+  }
+
+  function buildReason(top, ans) {
+    const extra = [];
+    if (ans.tension === 'firm') extra.push('눈꺼풀 텐션이 강합니다.');
+    if (ans.tension === 'thin') extra.push('살이 얇고 텐션이 약합니다.');
+    if (ans.tension === 'lax') extra.push('눈꺼풀이 처지는 경향이 있습니다.');
+    if (ans.len === 'short') extra.push('속눈썹이 짧습니다.');
+    if (ans.len === 'long') extra.push('속눈썹이 길고 숱이 있습니다.');
+    if (ans.thick === 'coarse') extra.push('모질이 두껍고 뻣뻣합니다.');
+    if (ans.thick === 'fine') extra.push('모질이 가늘고 약합니다.');
+    if (ans.dir === 'reverse') extra.push('역속눈썹이라 뿌리 각도 교정이 먼저 필요합니다.');
+    const lead = `고객님은 ${ANZ_LINE_REASON[ans.line] || '고객님 눈매에 맞는'} 눈매입니다.`;
+    return [lead].concat(extra).concat([`${ANZ_ROD_PHRASE[top]}.`]).join(' ');
+  }
+
+  function buildPoints(ans, top) {
+    const out = [ANZ_ROD_POINT[top], ANZ_DIR_POINT[ans.dir], ANZ_MOOD_POINT[ans.mood]];
+    if (ans.line === 'mono') out.push('눈꺼풀 살이 뿌리를 덮으므로 뿌리 1mm 지점까지 바짝 부착');
+    if (ans.line === 'inner_thick') out.push('접힌 살이 롯드에 닿지 않도록 아치 높이를 살짝 올려 세팅');
+    if (ans.tension === 'lax') out.push('윗눈꺼풀을 들어 올리듯 롯드를 고정해 동공 노출을 넓히기');
+    if (ans.thick === 'fine' || ans.len === 'short') out.push('약제 도포량을 얇게 나눠 모근 손상을 최소화');
+    return out.filter(Boolean).slice(0, 4);
+  }
+
+  function buildCautions(ans) {
+    const c = [];
+    if (ans.tension === 'firm' || ans.thick === 'coarse') c.push('1제 연화 시간을 1~2분 여유 있게 두고 중간에 손끝 텐션을 확인하세요.');
+    if (ans.tension === 'thin' || ans.thick === 'fine' || ans.len === 'short') c.push('약제 자극을 줄이고 짧은 간격으로 연화를 확인해 과연화를 막으세요.');
+    if (ans.tension === 'lax') c.push('롯드 밑면을 뿌리에 밀착해 윗눈꺼풀을 들어 올리듯 와인딩하세요.');
+    if (ans.line === 'mono') c.push('눈꺼풀 살이 뿌리를 덮으므로 뿌리 1mm 지점까지 바짝 부착하세요.');
+    if (ans.line === 'inner_thick') c.push('두툼한 접힌 살이 롯드에 닿지 않게 아치 높이를 확인하세요.');
+    if (ans.lid === 'below' || ans.lid === 'above') c.push('눈두덩이 볼륨이 롯드에 닿지 않게 각도를 확인하고, 아래 속눈썹은 언더 테이프로 먼저 고정하세요.');
+    if (ans.dir === 'reverse') c.push('와인딩 전 뿌리 각도를 먼저 세워 모근이 꺾이지 않게 하세요.');
+    if (ans.line === 'asym') c.push('좌우 롯드를 분리하고 약제 도포·방치 시간을 따로 관리하세요.');
+    c.push('점막에서 1mm 띄워 부착하고 잔털은 실리콘 솔로 정리합니다.');
+    return c.slice(0, 5);
+  }
+
+  function buildRetention(ans) {
+    if (ans.tension === 'thin' || ans.thick === 'fine') return '약 5~6주';
+    if (ans.tension === 'firm' && ans.thick === 'coarse') return '약 7~8주';
+    return '약 6~7주';
+  }
+
+  function pickCaseId(ans) {
+    if (ans.dir === 'reverse') return 7;
+    if (ans.tension === 'lax' || ans.lid === 'soft_mono') return 6;
+    if (ans.lid === 'strong_mono') return 1;
+    return ({ mono: 1, inner_thin: 2, inner_thick: 3, out_low: 4, out_high: 5, asym: 8 }[ans.line]) || 4;
+  }
+
+  function buildAsym(ans, baseSize) {
+    const up = { S: 'M', M: 'L', L: 'L' };
+    const down = { L: 'M', M: 'S', S: 'S' };
+    const deepId = scoreRods(Object.assign({}, ans, { line: 'out_low' }))[0].id;
+    const shallowId = scoreRods(Object.assign({}, ans, { line: 'inner_thin' }))[0].id;
+    return {
+      deep: { rod: ANZ_RODS[deepId], size: up[baseSize], note: '쌍꺼풀 라인이 더 깊은 쪽 · 뿌리를 세워 덮인 라인 밖으로' },
+      shallow: { rod: ANZ_RODS[shallowId], size: down[baseSize], note: '라인이 얕은 쪽 · 한 단계 낮춰 자연스럽게 맞춤' }
+    };
+  }
+
+  function computeResult() {
+    const ans = Object.assign({}, anState);
+    const ranked = scoreRods(ans);
+    const top = ranked[0].id;
+    const second = ranked[1].id;
+    const size = calcSize(ans);
+    const caseRef = ALL_CASES.find(c => c.id === pickCaseId(ans)) || ALL_CASES[0];
+    return {
+      ans,
+      top,
+      second,
+      size,
+      rod: ANZ_RODS[top],
+      rod2: ANZ_RODS[second],
+      reason: buildReason(top, ans),
+      points: buildPoints(ans, top),
+      cautions: buildCautions(ans),
+      retention: buildRetention(ans),
+      mood: ANZ_MOOD_TEXT[ans.mood],
+      homecare: ANZ_HOMECARE,
+      caseRef,
+      asym: ans.line === 'asym' ? buildAsym(ans, size) : null
+    };
+  }
+
+  /* ── Build checklist UI ──────────────────────────────── */
+  function optCardHtml(key, o, kind) {
+    if (kind === 'text') {
+      return `<button type="button" class="an-opt an-text" data-key="${key}" data-val="${o.v}" aria-pressed="false">` +
+        `<span class="an-text-no">${o.mark}</span>` +
+        `<div class="an-opt-body"><div class="an-opt-name">${o.name}${o.em ? `<em>${o.em}</em>` : ''}</div>` +
+        `<div class="an-opt-desc">${o.desc}</div></div>` +
+        `<span class="an-opt-check"></span></button>`;
+    }
+    const thumb = o.split
+      ? `<div class="an-opt-thumb an-split"><div class="half l"><img src="${o.split[0]}" alt=""></div><div class="half r"><img src="${o.split[1]}" alt=""></div></div>`
+      : `<div class="an-opt-thumb"><img src="${o.img}" alt="${o.name}"></div>`;
+    return `<button type="button" class="an-opt" data-key="${key}" data-val="${o.v}" aria-pressed="false">` +
+      `${thumb}<div class="an-opt-body"><div class="an-opt-name">${o.name}</div>` +
+      `${o.desc ? `<div class="an-opt-desc">${o.desc}</div>` : ''}</div>` +
+      `<span class="an-opt-check"></span></button>`;
+  }
+
+  function chipsHtml(key) {
+    return ANZ_LASH[key].options.map(o =>
+      `<button type="button" class="an-chip" data-key="${key}" data-val="${o.v}" aria-pressed="false">` +
+      `<strong>${o.name}</strong><span>${o.sub}</span></button>`
+    ).join('');
+  }
+
+  function buildAnalyzerUI() {
+    $id('anSteps').innerHTML = ANZ_STEPS.map((s, i) =>
+      `<button type="button" class="an-step-chip" role="tab" data-step="${i}" aria-selected="false">` +
+      `<b>${s.no}</b><span>${s.nav}</span></button>`
+    ).join('');
+
+    $id('anPanes').innerHTML = ANZ_STEPS.map((s, i) => {
+      let body = '';
+      if (s.layout === 'photo') {
+        body = `<div class="an-opts">${s.options.map(o => optCardHtml(s.key, o, 'photo')).join('')}</div>`;
+      } else if (s.layout === 'text') {
+        body = `<div class="an-opts">${s.options.map(o => optCardHtml(s.key, o, 'text')).join('')}</div>`;
+      } else if (s.layout === 'lash') {
+        body = `
+          <div class="an-sub">
+            <div class="an-sub-head"><b>${ANZ_LASH.len.title}</b><em>${ANZ_LASH.len.unit}</em></div>
+            <div class="an-chips">${chipsHtml('len')}</div>
+          </div>
+          <div class="an-sub">
+            <div class="an-sub-head"><b>${ANZ_LASH.thick.title}</b><em>${ANZ_LASH.thick.unit}</em></div>
+            <div class="an-chips">${chipsHtml('thick')}</div>
+          </div>
+          <div class="an-sub">
+            <div class="an-sub-head"><b>${ANZ_LASH.dir.title}</b><em>${ANZ_LASH.dir.unit}</em></div>
+            <div class="an-opts">${ANZ_LASH.dir.options.map(o => optCardHtml('dir', o, 'photo')).join('')}</div>
+          </div>`;
+      }
+      return `<div class="an-pane" data-pane="${i}" ${i === 0 ? '' : 'hidden'}>
+        <div class="an-pane-head">
+          <h3><span>${s.no}</span>${s.title}</h3>
+          ${s.tip ? `<div class="an-pane-tip">${s.tip}</div>` : `<p>${s.help}</p>`}
+        </div>
+        ${body}
+      </div>`;
+    }).join('');
+  }
+
+  function isStepDone(i) {
+    const s = ANZ_STEPS[i];
+    if (s.layout === 'lash') return !!(anState.len && anState.thick && anState.dir);
+    return !!anState[s.key];
+  }
+
+  /* ── Report rendering ────────────────────────────────── */
+  function reportHtml(r) {
+    const sizes = ['S', 'M', 'L'].map(sz =>
+      `<div class="an-size ${r.size === sz ? 'on' : ''}"><b>${sz}</b><span>${ANZ_SIZE_LABEL[sz]}</span></div>`
+    ).join('');
+
+    const asymHtml = r.asym ? `
+      <div class="an-asym">
+        <div class="an-block-title">짝눈 좌우 분리 제안</div>
+        <div class="an-asym-row"><span class="side">라인 깊은 쪽</span><strong>${r.asym.deep.rod.name} · 사이즈 ${r.asym.deep.size}</strong><em>${r.asym.deep.note}</em></div>
+        <div class="an-asym-row"><span class="side">라인 얕은 쪽</span><strong>${r.asym.shallow.rod.name} · 사이즈 ${r.asym.shallow.size}</strong><em>${r.asym.shallow.note}</em></div>
+      </div>` : '';
+
+    return `
+      <div class="an-rec">
+        <div class="an-kicker">FIRST CHOICE · 1순위 추천</div>
+        <div class="an-rec-top">
+          <div class="an-rec-photo"><img src="${r.rod.img}" alt="${r.rod.name}"></div>
+          <div>
+            <div class="an-rec-name">${r.rod.name}</div>
+            <div class="an-rec-trait">${r.rod.trait}</div>
+            <div class="an-rec-size">추천 사이즈 ${r.size}</div>
+          </div>
+        </div>
+        <p class="an-rec-reason">${r.reason}</p>
+        <div class="an-alt">
+          <img src="${r.rod2.img}" alt="${r.rod2.name}">
+          <div>
+            <div class="lbl">2순위 대안</div>
+            <strong>${r.rod2.name} · 사이즈 ${r.size}</strong>
+            <span class="alt-sub">${r.rod2.trait}</span>
+          </div>
+        </div>
+      </div>
+
+      ${asymHtml}
+
+      <div class="an-block">
+        <div class="an-block-title">추천 사이즈</div>
+        <div class="an-sizes">${sizes}</div>
+      </div>
+
+      <div class="an-block">
+        <div class="an-block-title">컬 · 디자인 포인트</div>
+        <ul class="an-list">${r.points.map(p => `<li>${p}</li>`).join('')}</ul>
+      </div>
+
+      <div class="an-block an-cautions">
+        <div class="an-block-title">시술 주의사항</div>
+        <ul class="an-list">${r.cautions.map(p => `<li>${p}</li>`).join('')}</ul>
+      </div>
+
+      <div class="an-block">
+        <div class="an-block-title">유사 눈매 시술 사례</div>
+        <div class="an-ref-imgs">
+          <figure><img src="${r.caseRef.before}" alt="시술 전 참고 사진"><figcaption>BEFORE</figcaption></figure>
+          <figure><img src="${r.caseRef.after}" alt="시술 후 참고 사진"><figcaption>AFTER</figcaption></figure>
+        </div>
+        <p class="an-ref-cap">${r.caseRef.title} · ${r.caseRef.meta.map(m => `${m[0]} ${m[1]}`).join(' · ')}</p>
+      </div>
+
+      <div class="an-meta-grid">
+        <div class="an-meta-box"><span>예상 유지력</span><strong>${r.retention}</strong></div>
+        <div class="an-meta-box"><span>기대 무드</span><strong>${r.mood}</strong></div>
+      </div>
+
+      <div class="an-block">
+        <div class="an-block-title">홈케어 안내</div>
+        <p class="an-homecare">${r.homecare}</p>
+      </div>
+
+      <div class="an-actions">
+        <button type="button" class="an-btn-primary" data-act="client">손님께 화면 그대로 보여주기</button>
+        <div class="an-btn-row">
+          <button type="button" class="an-btn" data-act="copy">분석 요약 복사</button>
+          <button type="button" class="an-btn" data-act="png">결과 이미지 저장 (PNG)</button>
+          <button type="button" class="an-btn" data-act="reset">처음부터 다시 분석</button>
+          <button type="button" class="an-btn" data-act="practice">이 롯드로 와인딩 연습하기</button>
+        </div>
+      </div>`;
+  }
+
+  function renderReport() {
+    const done = ANZ_STEPS.filter((_, i) => isStepDone(i)).length;
+    $id('anDoneCount').textContent = `${done} / 5 완료`;
+    $id('anEmptySub').textContent = `5단계 중 ${done}단계 완료`;
+    Array.prototype.forEach.call($id('anProg').children, (bar, i) => {
+      bar.classList.toggle('on', isStepDone(i));
+    });
+    if (done < 5) {
+      anCurrentResult = null;
+      $id('anEmpty').hidden = false;
+      $id('anReportBody').hidden = true;
+      $id('anReportBody').innerHTML = '';
+      return;
+    }
+    anCurrentResult = computeResult();
+    $id('anEmpty').hidden = true;
+    $id('anReportBody').hidden = false;
+    $id('anReportBody').innerHTML = reportHtml(anCurrentResult);
+  }
+
+  function renderAnalyzerUI() {
+    Array.prototype.forEach.call(document.querySelectorAll('#anPanes [data-key][data-val]'), (el) => {
+      const on = anState[el.dataset.key] === el.dataset.val;
+      el.classList.toggle('selected', on);
+      el.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('.an-step-chip'), (chip, i) => {
+      chip.classList.toggle('done', isStepDone(i) && i !== anStep);
+      chip.classList.toggle('active', i === anStep);
+      chip.setAttribute('aria-selected', i === anStep ? 'true' : 'false');
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('.an-pane'), (pane, i) => {
+      pane.hidden = i !== anStep;
+    });
+    const prev = $id('anPrev');
+    prev.disabled = anStep === 0;
+    const next = $id('anNext');
+    const doneNow = isStepDone(anStep);
+    next.disabled = !doneNow;
+    next.textContent = doneNow
+      ? (anStep === 4 ? '진단 결과 보기' : '다음 단계')
+      : (anStep === 4 ? '5단계 항목을 모두 선택하세요' : '이 단계 항목을 선택하세요');
+    renderReport();
+  }
+
+  /* ── Photos (local only) ─────────────────────────────── */
+  function applyGuides() {
+    Array.prototype.forEach.call(document.querySelectorAll('.an-guides g'), (g) => {
+      g.classList.toggle('on', !!anGuides[g.dataset.guide]);
+    });
+  }
+
+  function bindPhoto(side) {
+    const cap = side === 'left' ? 'Left' : 'Right';
+    const input = $id('anFile' + cap);
+    const img = $id('anImg' + cap);
+    const frame = $id('anFrame' + cap);
+    const btn = document.querySelector(`[data-upload="${side}"]`);
+    const clearBtn = document.querySelector(`[data-clear="${side}"]`);
+    const empty = frame.querySelector('.an-photo-empty');
+
+    btn.addEventListener('click', () => input.click());
+    input.addEventListener('change', () => {
+      const f = input.files && input.files[0];
+      if (!f) return;
+      if (!/^image\//.test(f.type)) {
+        toast('이미지 파일만 올릴 수 있습니다.');
+        input.value = '';
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        anPhotos[side] = String(reader.result);
+        img.src = anPhotos[side];
+        img.hidden = false;
+        frame.classList.add('has-img');
+        empty.style.display = 'none';
+        clearBtn.hidden = false;
+        btn.textContent = '사진 변경';
+        applyGuides();
+      };
+      reader.readAsDataURL(f);
+    });
+    clearBtn.addEventListener('click', () => {
+      anPhotos[side] = null;
+      img.removeAttribute('src');
+      img.hidden = true;
+      input.value = '';
+      frame.classList.remove('has-img');
+      empty.style.display = '';
+      clearBtn.hidden = true;
+      btn.textContent = '사진 선택';
+    });
+  }
+
+  function bindGuideToggles() {
+    Array.prototype.forEach.call(document.querySelectorAll('[data-guide-toggle]'), (btn) => {
+      btn.addEventListener('click', () => {
+        const k = btn.dataset.guideToggle;
+        anGuides[k] = !anGuides[k];
+        btn.setAttribute('aria-pressed', anGuides[k] ? 'true' : 'false');
+        applyGuides();
+      });
+    });
+  }
+
+  /* ── Client-facing report ────────────────────────────── */
+  function clientHtml(r) {
+    const rows = summaryRows(r);
+    const photos = [];
+    if (anPhotos.left) photos.push({ src: anPhotos.left, cap: '고객님 · 왼쪽 눈', alt: '고객님 왼쪽 눈 사진' });
+    if (anPhotos.right) photos.push({ src: anPhotos.right, cap: '고객님 · 오른쪽 눈', alt: '고객님 오른쪽 눈 사진' });
+
+    const photoCard = photos.length ? `
+      <section class="an-client-card">
+        <div class="an-block-title">고객님 눈 사진</div>
+        <div class="an-ref-imgs${photos.length === 1 ? ' single' : ''}">${photos.map(p => `<figure><img src="${p.src}" alt="${p.alt}"><figcaption>${p.cap}</figcaption></figure>`).join('')}</div>
+      </section>` : '';
+
+    const asymHtml = r.asym ? `
+      <div class="an-client-asym">
+        <div class="row"><span>라인 깊은 쪽</span><strong>${r.asym.deep.rod.name} · 사이즈 ${r.asym.deep.size}</strong></div>
+        <div class="row"><span>라인 얕은 쪽</span><strong>${r.asym.shallow.rod.name} · 사이즈 ${r.asym.shallow.size}</strong></div>
+      </div>` : '';
+
+    return `
+      <div class="an-client-head">
+        <div class="an-kicker">EYE DESIGN CONSULTATION</div>
+        <h2>고객님 눈매 진단 리포트</h2>
+        <p>${dateKo()} · 뷰티더영 위례본점</p>
+      </div>
+      ${photoCard}
+      <section class="an-client-card">
+        <div class="an-block-title">눈매 분석 요약</div>
+        <dl class="an-dl">${rows.map(([k, v]) => `<div class="an-dl-row"><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
+      </section>
+      <section class="an-client-card">
+        <div class="an-kicker">RECOMMENDED DESIGN</div>
+        <div class="an-client-rec-top">
+          <div class="an-client-rec-photo"><img src="${r.rod.img}" alt="${r.rod.name}"></div>
+          <div>
+            <div class="an-client-rec-name">${r.rod.name}</div>
+            <div class="an-client-rec-size">추천 사이즈 ${r.size}</div>
+            <div class="an-client-rec-trait">${r.rod.trait}</div>
+          </div>
+        </div>
+        ${asymHtml}
+        <div class="an-client-mood"><span>기대 무드</span><strong>${r.mood}</strong></div>
+        <div class="an-client-alt">
+          <span>대안 디자인</span>
+          <div>
+            <img src="${r.rod2.img}" alt="${r.rod2.name}">
+            <div><strong>${r.rod2.name} · 사이즈 ${r.size}</strong><em>${r.rod2.trait}</em></div>
+          </div>
+        </div>
+      </section>
+      <section class="an-client-card">
+        <div class="an-block-title">유사 눈매 시술 사례</div>
+        <div class="an-ref-imgs">
+          <figure><img src="${r.caseRef.before}" alt="시술 전 참고 사진"><figcaption>BEFORE</figcaption></figure>
+          <figure><img src="${r.caseRef.after}" alt="시술 후 참고 사진"><figcaption>AFTER</figcaption></figure>
+        </div>
+        <p class="an-ref-cap">${r.caseRef.title}</p>
+      </section>
+      <section class="an-client-card an-client-care">
+        <div class="an-care-box"><span>예상 유지력</span><strong>${r.retention}</strong></div>
+        <div class="an-block-title">홈케어 안내</div>
+        <p>${r.homecare}</p>
+      </section>
+      <footer class="an-client-foot">
+        <div class="legal-brand"><img src="img/logo.png" alt="뷰티더영"><span>뷰티더영® (BEAUTY THE YOUNG) · SINCE 2019</span></div>
+        <div class="an-client-tm">상표등록 제40-2592097호 · 제40-2592101호 · 제40-2592108호</div>
+        <div>본 리포트는 상담 참고용이며, 실제 시술 결과는 개인 모근 상태에 따라 달라질 수 있습니다.</div>
+      </footer>`;
+  }
+
+  function openClient() {
+    if (!anCurrentResult) return;
+    const r = computeResult();
+    anCurrentResult = r;
+    $id('anClientBody').innerHTML = clientHtml(r);
+    const overlay = $id('anClient');
+    overlay.hidden = false;
+    overlay.scrollTop = 0;
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeClient() {
+    const overlay = $id('anClient');
+    if (overlay.hidden) return;
+    overlay.hidden = true;
+    document.body.style.overflow = '';
+  }
+
+  /* ── Copy summary ────────────────────────────────────── */
+  function summaryText(r) {
+    const rows = summaryRows(r);
+    const lines = ['[뷰티더영 눈매 진단 요약]', `${dateKo()} · 뷰티더영 위례본점`, ''];
+    rows.forEach(([k, v]) => lines.push(`${k}: ${v}`));
+    lines.push('');
+    lines.push(`추천 1순위: ${r.rod.name} · 사이즈 ${r.size}`);
+    lines.push(`추천 2순위: ${r.rod2.name} · 사이즈 ${r.size}`);
+    if (r.asym) lines.push(`짝눈 분리: 라인 깊은 쪽 ${r.asym.deep.rod.name} ${r.asym.deep.size} / 라인 얕은 쪽 ${r.asym.shallow.rod.name} ${r.asym.shallow.size}`);
+    lines.push(`기대 무드: ${r.mood}`);
+    lines.push(`예상 유지력: ${r.retention}`);
+    lines.push('');
+    lines.push('디자인 포인트:');
+    r.points.forEach(p => lines.push(`- ${p}`));
+    lines.push('');
+    lines.push('시술 주의사항:');
+    r.cautions.forEach(p => lines.push(`- ${p}`));
+    lines.push('');
+    lines.push(`홈케어: ${r.homecare}`);
+    lines.push('');
+    lines.push('뷰티더영® (BEAUTY THE YOUNG) · SINCE 2019');
+    return lines.join('\n');
+  }
+
+  function copySummary() {
+    if (!anCurrentResult) return;
+    const text = summaryText(anCurrentResult);
+    const fallback = () => {
+      let ok = false;
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.top = '-1000px';
+        document.body.appendChild(ta);
+        ta.select();
+        ok = document.execCommand('copy');
+        ta.remove();
+      } catch (e) { ok = false; }
+      toast(ok ? '상담 요약을 복사했습니다.' : '복사가 막혀 있습니다. 결과 카드 이미지를 저장해 사용해 주세요.');
+    };
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(() => toast('상담 요약을 복사했습니다.')).catch(fallback);
+    } else {
+      fallback();
+    }
+  }
+
+  /* ── PNG export (pure Canvas API) ────────────────────── */
+  function loadImg(src) {
+    return new Promise((resolve, reject) => {
+      const im = new Image();
+      im.onload = () => resolve(im);
+      im.onerror = reject;
+      im.src = src;
+    });
+  }
+
+  function drawReportCard(r, rodImg) {
+    const FONT = 'Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif';
+    const W = 1080, M = 72, CW = W - M * 2, TMP_H = 4600;
+    const tmp = document.createElement('canvas');
+    tmp.width = W; tmp.height = TMP_H;
+    const ctx = tmp.getContext('2d');
+    const meas = document.createElement('canvas').getContext('2d');
+    const setF = (size, weight) => { ctx.font = `${weight || 600} ${size}px ${FONT}`; };
+    const wrap = (text, maxW, size, weight) => {
+      meas.font = `${weight || 600} ${size}px ${FONT}`;
+      const out = []; let line = '';
+      for (const ch of String(text)) {
+        if (ch === '\n') { out.push(line); line = ''; continue; }
+        const test = line + ch;
+        if (meas.measureText(test).width > maxW && line && !'.,·…)!?'.includes(ch)) { out.push(line); line = ch; }
+        else line = test;
+      }
+      if (line) out.push(line);
+      return out.length ? out : [''];
+    };
+    const rrPath = (x, y, w, h, rad) => {
+      const rr = Math.min(rad, w / 2, h / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + rr, y);
+      ctx.arcTo(x + w, y, x + w, y + h, rr);
+      ctx.arcTo(x + w, y + h, x, y + h, rr);
+      ctx.arcTo(x, y + h, x, y, rr);
+      ctx.arcTo(x, y, x + w, y, rr);
+      ctx.closePath();
+    };
+
+    ctx.fillStyle = '#FEF8E2';
+    ctx.fillRect(0, 0, W, TMP_H);
+    ctx.textBaseline = 'alphabetic';
+    ctx.textAlign = 'left';
+
+    /* header */
+    setF(21, 800); ctx.fillStyle = '#9A7A18';
+    ctx.fillText('BEAUTY THE YOUNG · EYE CONSULTATION', M, 92);
+    setF(21, 600); ctx.fillStyle = '#827563'; ctx.textAlign = 'right';
+    ctx.fillText(dateKo(), W - M, 92);
+    ctx.textAlign = 'left';
+    setF(54, 800); ctx.fillStyle = '#2B241C';
+    ctx.fillText('눈매 진단 상담 요약', M, 170);
+    setF(26, 600); ctx.fillStyle = '#5E5242';
+    ctx.fillText('고객님 눈매 분석 결과 · 뷰티더영 위례본점', M, 216);
+    let y = 262;
+
+    /* summary card */
+    const rows = summaryRows(r);
+    const rowH = 62, padY = 22;
+    const sumH = rows.length * rowH + padY * 2;
+    rrPath(M, y, CW, sumH, 24); ctx.fillStyle = '#FFFFFF'; ctx.fill(); ctx.strokeStyle = '#EDE3C2'; ctx.lineWidth = 2; ctx.stroke();
+    rows.forEach(([k, v], i) => {
+      const top = y + padY + i * rowH;
+      const base = top + 42;
+      setF(26, 600); ctx.fillStyle = '#827563'; ctx.fillText(k, M + 36, base);
+      setF(28, 700); ctx.fillStyle = '#2B241C'; ctx.fillText(v, M + 310, base);
+      if (i < rows.length - 1) {
+        ctx.strokeStyle = '#F0E8D0'; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(M + 36, top + rowH - 2); ctx.lineTo(M + CW - 36, top + rowH - 2); ctx.stroke();
+      }
+    });
+    y += sumH + 26;
+
+    /* primary recommendation card */
+    const reasonLines = wrap(r.reason, CW - 72, 27, 600);
+    const rodW = 267, rodH = 200, textX = M + 36 + rodW + 28;
+    const cardY = y;
+    const cardH = 52 + 22 + rodH + 20 + reasonLines.length * 40 + 14 + 16 + 78 + 26;
+    rrPath(M, cardY, CW, cardH, 24); ctx.fillStyle = '#FFFDF6'; ctx.fill(); ctx.strokeStyle = '#EDE3C2'; ctx.lineWidth = 2; ctx.stroke();
+
+    setF(20, 800); ctx.fillStyle = '#9A7A18';
+    ctx.fillText('FIRST CHOICE · 1순위 추천', M + 36, cardY + 50);
+
+    if (rodImg) {
+      ctx.save();
+      rrPath(M + 36, cardY + 72, rodW, rodH, 16); ctx.clip();
+      const ir = rodImg.width / rodImg.height, br = rodW / rodH;
+      let sw, sh, sx, sy;
+      if (ir > br) { sh = rodImg.height; sw = sh * br; sx = (rodImg.width - sw) / 2; sy = 0; }
+      else { sw = rodImg.width; sh = sw / br; sx = 0; sy = (rodImg.height - sh) / 2; }
+      ctx.drawImage(rodImg, sx, sy, sw, sh, M + 36, cardY + 72, rodW, rodH);
+      ctx.restore();
+      rrPath(M + 36, cardY + 72, rodW, rodH, 16); ctx.strokeStyle = '#EDE3C2'; ctx.lineWidth = 2; ctx.stroke();
+    }
+
+    setF(44, 800); ctx.fillStyle = '#2B241C';
+    ctx.fillText(r.rod.name, textX, cardY + 122);
+    const sizeText = `추천 사이즈 ${r.size}`;
+    setF(27, 800);
+    const stw = ctx.measureText(sizeText).width;
+    rrPath(textX, cardY + 144, stw + 32, 46, 10); ctx.strokeStyle = '#2B241C'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = '#2B241C'; ctx.fillText(sizeText, textX + 16, cardY + 177);
+    setF(23, 600); ctx.fillStyle = '#827563';
+    ctx.fillText(r.rod.trait, textX, cardY + 224);
+
+    let ry = cardY + 72 + rodH + 20;
+    setF(27, 600); ctx.fillStyle = '#5E5242';
+    reasonLines.forEach((l, i) => ctx.fillText(l, M + 36, ry + 26 + i * 40));
+    ry += reasonLines.length * 40 + 14;
+
+    ctx.strokeStyle = '#EDE3C2'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(M + 36, ry); ctx.lineTo(M + CW - 36, ry); ctx.stroke();
+    ry += 16;
+
+    setF(19, 800); ctx.fillStyle = '#827563';
+    ctx.fillText('2순위 대안', M + 36, ry + 20);
+    setF(27, 800); ctx.fillStyle = '#2B241C';
+    const altName = `${r.rod2.name} · 사이즈 ${r.size}`;
+    ctx.fillText(altName, M + 36, ry + 56);
+    const altNameW = ctx.measureText(altName).width;
+    setF(22, 600); ctx.fillStyle = '#827563';
+    if (M + 36 + altNameW + 20 < M + CW - 200) ctx.fillText(r.rod2.trait, M + 36 + altNameW + 18, ry + 56);
+    y = cardY + cardH + 24;
+
+    /* asymmetric note */
+    if (r.asym) {
+      const ah = 52 + 42 + 42 + 22;
+      rrPath(M, y, CW, ah, 20); ctx.fillStyle = '#FFFDF6'; ctx.fill(); ctx.strokeStyle = '#EDE3C2'; ctx.lineWidth = 2; ctx.stroke();
+      setF(29, 800); ctx.fillStyle = '#2B241C';
+      ctx.fillText('짝눈 좌우 분리 제안', M + 32, y + 48);
+      setF(25, 600); ctx.fillStyle = '#5E5242';
+      ctx.fillText(`라인 깊은 쪽  ·  ${r.asym.deep.rod.name} · 사이즈 ${r.asym.deep.size}`, M + 32, y + 48 + 44);
+      ctx.fillText(`라인 얕은 쪽  ·  ${r.asym.shallow.rod.name} · 사이즈 ${r.asym.shallow.size}`, M + 32, y + 48 + 44 + 42);
+      y += ah + 24;
+    }
+
+    /* design points */
+    ctx.fillStyle = '#D9B23B'; ctx.fillRect(M, y + 4, 6, 30);
+    setF(32, 800); ctx.fillStyle = '#2B241C';
+    ctx.fillText('컬 · 디자인 포인트', M + 22, y + 32);
+    y += 56;
+    r.points.forEach((p) => {
+      const ls = wrap(p, CW - 44, 27, 500);
+      ctx.beginPath(); ctx.arc(M + 9, y + 15, 5, 0, Math.PI * 2); ctx.fillStyle = '#C9A53A'; ctx.fill();
+      setF(27, 500); ctx.fillStyle = '#5E5242';
+      ls.forEach((l, i) => ctx.fillText(l, M + 32, y + 24 + i * 38));
+      y += ls.length * 38 + 10;
+    });
+    y += 18;
+
+    /* cautions */
+    const cItems = r.cautions.map(p => wrap(p, CW - 104, 27, 500));
+    const cH = 48 + 18 + cItems.reduce((a, ls) => a + ls.length * 38 + 10, 0) + 18;
+    rrPath(M, y, CW, cH, 20); ctx.fillStyle = '#FFF8E6'; ctx.fill(); ctx.strokeStyle = '#EDD9A8'; ctx.lineWidth = 2; ctx.stroke();
+    setF(30, 800); ctx.fillStyle = '#2B241C';
+    ctx.fillText('시술 주의사항', M + 34, y + 48);
+    let cy = y + 48 + 18;
+    cItems.forEach((ls) => {
+      ctx.beginPath(); ctx.arc(M + 44, cy + 15, 5, 0, Math.PI * 2); ctx.fillStyle = '#C9882B'; ctx.fill();
+      setF(27, 500); ctx.fillStyle = '#5E5242';
+      ls.forEach((l, i) => ctx.fillText(l, M + 66, cy + 24 + i * 38));
+      cy += ls.length * 38 + 10;
+    });
+    y += cH + 24;
+
+    /* meta */
+    setF(28, 800); ctx.fillStyle = '#827563'; ctx.fillText('예상 유지력', M, y + 28);
+    setF(32, 800); ctx.fillStyle = '#2B241C'; ctx.fillText(r.retention, M + 210, y + 28);
+    y += 52;
+    setF(28, 800); ctx.fillStyle = '#827563'; ctx.fillText('기대 무드', M, y + 28);
+    setF(29, 700); ctx.fillStyle = '#2B241C';
+    const moodLines = wrap(r.mood, CW - 210, 29, 700);
+    moodLines.forEach((l, i) => ctx.fillText(l, M + 210, y + 28 + i * 40));
+    y += moodLines.length * 40 + 16;
+
+    ctx.fillStyle = '#D9B23B'; ctx.fillRect(M, y + 2, 6, 28);
+    setF(30, 800); ctx.fillStyle = '#2B241C';
+    ctx.fillText('홈케어 안내', M + 22, y + 28);
+    y += 48;
+    const homeLines = wrap(r.homecare, CW, 26, 500);
+    setF(26, 500); ctx.fillStyle = '#5E5242';
+    homeLines.forEach((l, i) => ctx.fillText(l, M, y + 24 + i * 38));
+    y += homeLines.length * 38 + 26;
+
+    /* footer */
+    ctx.strokeStyle = '#E3CE7D'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(M, y); ctx.lineTo(W - M, y); ctx.stroke();
+    y += 40;
+    setF(22, 800); ctx.fillStyle = '#5E5242';
+    ctx.fillText('뷰티더영® (BEAUTY THE YOUNG) · SINCE 2019', M, y);
+    setF(20, 600); ctx.fillStyle = '#827563';
+    ctx.fillText('상표등록 제40-2592097호 · 제40-2592101호 · 제40-2592108호', M, y + 32);
+    ctx.fillText('본 요약은 상담 참고용이며, 실제 시술 결과는 모근 상태에 따라 달라질 수 있습니다.', M, y + 62);
+    y += 62 + 30;
+
+    const finalH = Math.min(TMP_H, Math.ceil(y));
+    const out = document.createElement('canvas');
+    out.width = W; out.height = finalH;
+    const octx = out.getContext('2d');
+    octx.fillStyle = '#FEF8E2'; octx.fillRect(0, 0, W, finalH);
+    octx.drawImage(tmp, 0, 0);
+    return out;
+  }
+
+  function exportPng() {
+    const r = anCurrentResult;
+    if (!r) return;
+    toast('상담 카드 이미지를 만드는 중입니다.');
+    loadImg(r.rod.img).then((rodImg) => {
+      const canvas = drawReportCard(r, rodImg);
+      const done = (blob) => {
+        if (!blob) { toast('이미지 저장에 실패했습니다.'); return; }
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        const d = new Date();
+        a.href = url;
+        a.download = `뷰티더영_눈매진단_${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}.png`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+        toast('상담 카드 PNG를 저장했습니다.');
+      };
+      if (canvas.toBlob) canvas.toBlob(done, 'image/png');
+      else {
+        const url = canvas.toDataURL('image/png');
+        const a = document.createElement('a');
+        a.href = url; a.download = '뷰티더영_눈매진단.png';
+        document.body.appendChild(a); a.click(); a.remove();
+        toast('상담 카드 PNG를 저장했습니다.');
+      }
+    }).catch(() => {
+      /* rod 사진을 못 불러오면 텍스트 카드만이라도 저장 */
+      const canvas = drawReportCard(r, null);
+      canvas.toBlob((blob) => {
+        if (!blob) { toast('이미지 저장에 실패했습니다.'); return; }
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = '뷰티더영_눈매진단.png';
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+        toast('상담 카드 PNG를 저장했습니다.');
+      }, 'image/png');
+    });
+  }
+
+  /* ── Reset & practice ────────────────────────────────── */
+  function resetAnalyzer() {
+    Object.keys(anState).forEach(k => { anState[k] = null; });
+    anStep = 0;
+    anCurrentResult = null;
+    closeClient();
+    renderAnalyzerUI();
+    const card = $id('anCheckCard');
+    if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    toast('체크리스트를 초기화했습니다.');
+  }
+
+  function startPractice() {
+    const r = anCurrentResult;
+    if (!r) return;
+    closeClient();
+    const c = r.caseRef;
+    startSession([c]);
+    try {
+      const rodCard = Array.prototype.find.call(
+        document.querySelectorAll('#rodGrid .rod-card'),
+        el => (el.querySelector('.rod-name') || {}).textContent === r.rod.name
+      );
+      if (rodCard) rodCard.click();
+      const sizeBtn = document.querySelector(`.size-btn[data-size="${r.size}"]`);
+      if (sizeBtn) sizeBtn.click();
+    } catch (e) {}
+    toast(`${c.shortTag} 케이스로 연습을 시작합니다. 추천 롯드는 ${r.rod.name} · ${r.size}입니다.`);
+  }
+
+  /* ── Supabase visit log (minimal, no personal data) ──── */
+  function logAnalyzerVisitOnce() {
+    let already = false;
+    try {
+      already = !!sessionStorage.getItem('rod_analyzer_visited');
+      if (!already) sessionStorage.setItem('rod_analyzer_visited', '1');
+    } catch (e) {}
+    if (already) return;
+    try {
+      fetch(SB_URL, {
+        method: 'POST',
+        headers: Object.assign({}, SB_HEADERS, { 'Content-Type': 'application/json' }),
+        body: JSON.stringify({
+          event_type: 'analyzer_visit',
+          shop_name: 'rod_analyzer',
+          message: 'open'
+        }),
+        keepalive: true
+      }).catch(() => {});
+    } catch (e) {}
+  }
+
+  /* ── Mode switching ──────────────────────────────────── */
+  const baseShowScreen = window.showScreen;
+  window.showScreen = function (name) {
+    if (typeof baseShowScreen === 'function') baseShowScreen(name);
+    syncModeUI(name);
+  };
+
+  function syncModeUI(name) {
+    document.body.dataset.screen = name;
+    const isAn = name === 'analyzer';
+    Array.prototype.forEach.call(document.querySelectorAll('.mode-tab'), (b) => {
+      b.classList.toggle('active', (b.dataset.mode === 'analyzer') === isAn);
+    });
+    if (name !== 'analyzer') closeClient();
+  }
+
+  /* ── Events & init ───────────────────────────────────── */
+  function bindEvents() {
+    $id('anPanes').addEventListener('click', (e) => {
+      const el = e.target.closest('[data-key][data-val]');
+      if (!el) return;
+      anState[el.dataset.key] = el.dataset.val;
+      renderAnalyzerUI();
+    });
+
+    $id('anSteps').addEventListener('click', (e) => {
+      const chip = e.target.closest('.an-step-chip');
+      if (!chip) return;
+      anStep = Number(chip.dataset.step) || 0;
+      renderAnalyzerUI();
+      const card = $id('anCheckCard');
+      if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+
+    $id('anPrev').addEventListener('click', () => {
+      if (anStep > 0) { anStep -= 1; renderAnalyzerUI(); }
+    });
+
+    $id('anNext').addEventListener('click', () => {
+      if (!isStepDone(anStep)) return;
+      if (anStep < ANZ_STEPS.length - 1) {
+        anStep += 1;
+        renderAnalyzerUI();
+        const card = $id('anCheckCard');
+        if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } else {
+        renderReport();
+        const rep = $id('anReport');
+        if (rep) rep.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
+
+    $id('anReportBody').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-act]');
+      if (!btn) return;
+      const act = btn.dataset.act;
+      if (act === 'client') openClient();
+      else if (act === 'copy') copySummary();
+      else if (act === 'png') exportPng();
+      else if (act === 'reset') resetAnalyzer();
+      else if (act === 'practice') startPractice();
+    });
+
+    $id('anClientClose').addEventListener('click', closeClient);
+
+    Array.prototype.forEach.call(document.querySelectorAll('.mode-tab'), (btn) => {
+      btn.addEventListener('click', () => {
+        if (btn.dataset.mode === 'analyzer') {
+          showScreen('analyzer');
+          logAnalyzerVisitOnce();
+        } else {
+          showScreen('intro');
+        }
+      });
+    });
+  }
+
+  buildAnalyzerUI();
+  bindEvents();
+  bindPhoto('left');
+  bindPhoto('right');
+  bindGuideToggles();
+  applyGuides();
+  renderAnalyzerUI();
+  syncModeUI('intro');
+})();
+</script>
+
 </body>
 </html>
