@@ -1,0 +1,2948 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>뷰티더영 롯드 매칭 게임</title>
+<style>
+  :root {
+    --bg: #FEF8E2;
+    --surface: #FFFFFF;
+    --surface-2: #FAF2D4;
+    --line: #E3CE7D;
+    --line-soft: #EDE3C2;
+    --gold: #F4CF57;
+    --gold-deep: #D9A91C;
+    --gold-soft: #FFF6D6;
+    --text: #2B241C;
+    --text-sub: #5E5242;
+    --text-mute: #827563;
+    --ok: #1E8A4C;
+    --ok-soft: #E6F6EC;
+    --warn: #A86A00;
+    --warn-soft: #FFF3DA;
+    --bad: #C43D44;
+    --bad-soft: #FDEBED;
+    --shadow: 0 6px 20px rgba(74, 58, 20, 0.08);
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+    line-height: 1.45;
+    min-height: 100%;
+    overflow-x: hidden;
+  }
+
+  body {
+    padding-bottom: calc(32px + env(safe-area-inset-bottom));
+  }
+
+  .app {
+    width: 100%;
+    max-width: 580px;
+    margin: 0 auto;
+    padding: 14px 16px 24px;
+  }
+
+  /* Topbar */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    cursor: pointer;
+  }
+
+  .brand img {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    object-fit: cover;
+    box-shadow: 0 2px 8px rgba(74, 58, 20, 0.14);
+  }
+
+  .brand-title {
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .brand-sub {
+    font-size: 11px;
+    color: var(--text-mute);
+    font-weight: 600;
+  }
+
+  .score-pill {
+    padding: 7px 13px;
+    border-radius: 999px;
+    background: var(--surface);
+    border: 1.5px solid var(--line);
+    font-size: 13px;
+    font-weight: 800;
+    color: #7A5C00;
+    flex-shrink: 0;
+    box-shadow: 0 2px 8px rgba(74, 58, 20, 0.06);
+  }
+
+  /* Screens */
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  /* Progress & Steps */
+  .progress-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .progress-bar {
+    flex: 1;
+    height: 7px;
+    border-radius: 999px;
+    background: #EFE4BC;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: var(--gold-deep);
+    border-radius: 999px;
+    transition: width 0.35s ease;
+  }
+
+  .progress-label {
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--text-sub);
+    flex-shrink: 0;
+  }
+
+  .stepper {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 5px;
+    margin-bottom: 12px;
+  }
+
+  .step-chip {
+    text-align: center;
+    padding: 8px 2px;
+    border-radius: 10px;
+    background: var(--surface);
+    border: 1.5px solid var(--line-soft);
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--text-mute);
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .step-chip.active {
+    border-color: var(--gold-deep);
+    background: var(--gold);
+    color: var(--text);
+    font-weight: 800;
+  }
+
+  .step-chip.done {
+    border-color: rgba(30, 138, 76, 0.35);
+    background: var(--ok-soft);
+    color: var(--ok);
+  }
+
+  /* Intro */
+  .hero-card {
+    background: var(--surface);
+    border: 1.5px solid var(--line-soft);
+    border-radius: 22px;
+    overflow: hidden;
+    margin-bottom: 14px;
+    box-shadow: var(--shadow);
+  }
+
+  .hero-visual {
+    position: relative;
+    aspect-ratio: 16 / 10;
+    background: #EFE8D8;
+    overflow: hidden;
+  }
+
+  .hero-visual > img.hero-bg {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .hero-wm {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    object-fit: cover;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+  }
+
+  .hero-body {
+    padding: 18px 18px 20px;
+  }
+
+  .hero-title {
+    margin: 0 0 7px;
+    font-size: 23px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.25;
+    color: var(--text);
+  }
+
+  .hero-title span {
+    background: linear-gradient(transparent 62%, #FBE07B 62%);
+    padding: 0 2px;
+  }
+
+  .hero-desc {
+    margin: 0 0 15px;
+    font-size: 14px;
+    color: var(--text-sub);
+    line-height: 1.55;
+  }
+
+  .flow-boxes {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 15px;
+  }
+
+  .flow-box {
+    background: var(--gold-soft);
+    border: 1px solid var(--line);
+    border-radius: 13px;
+    padding: 10px 6px;
+    text-align: center;
+  }
+
+  .flow-box .n {
+    font-size: 11.5px;
+    font-weight: 800;
+    color: #8A6500;
+    margin-bottom: 3px;
+  }
+
+  .flow-box .t {
+    font-size: 11.5px;
+    color: var(--text);
+    font-weight: 700;
+    line-height: 1.3;
+  }
+
+  .rod-preview-strip {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+
+  .rod-preview-strip img {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-radius: 10px;
+    border: 1px solid var(--line-soft);
+    display: block;
+  }
+
+  /* Buttons */
+  .btn-primary {
+    width: 100%;
+    min-height: 52px;
+    border: none;
+    border-radius: 15px;
+    background: var(--gold);
+    color: var(--text);
+    font-size: 15.5px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(217, 169, 28, 0.28);
+    transition: transform 0.12s ease;
+  }
+
+  .btn-primary:active { transform: scale(0.98); }
+  .btn-primary:disabled {
+    background: #EFE7CF;
+    color: var(--text-mute);
+    box-shadow: none;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  .btn-row {
+    display: flex;
+    gap: 8px;
+    margin-top: 8px;
+  }
+
+  .btn-ghost {
+    flex: 1;
+    min-height: 44px;
+    border-radius: 12px;
+    border: 1.5px solid var(--line-soft);
+    background: var(--surface);
+    color: var(--text-sub);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .btn-ghost.active {
+    border-color: var(--gold-deep);
+    color: #7A5C00;
+    background: var(--gold-soft);
+  }
+
+  /* Quick Eye Library Grid on Intro */
+  .library-card {
+    background: var(--surface);
+    border: 1.5px solid var(--line-soft);
+    border-radius: 20px;
+    padding: 15px;
+    margin-bottom: 14px;
+    box-shadow: var(--shadow);
+  }
+
+  .library-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+
+  .library-head h2 {
+    margin: 0;
+    font-size: 14.5px;
+    font-weight: 800;
+    color: var(--text);
+  }
+
+  .library-head span {
+    font-size: 11.5px;
+    color: var(--text-mute);
+    font-weight: 600;
+  }
+
+  .eye-lib-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+
+  .eye-lib-btn {
+    background: var(--bg);
+    border: 1.5px solid var(--line-soft);
+    border-radius: 13px;
+    padding: 0;
+    overflow: hidden;
+    text-align: left;
+    cursor: pointer;
+    color: var(--text);
+    transition: transform 0.12s ease, border-color 0.15s ease;
+  }
+
+  .eye-lib-btn:active {
+    transform: scale(0.98);
+    border-color: var(--gold-deep);
+  }
+
+  .eye-lib-btn img {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    display: block;
+  }
+
+  .eye-lib-meta {
+    padding: 7px 9px 8px;
+  }
+
+  .eye-lib-meta .name {
+    font-size: 12px;
+    font-weight: 800;
+    line-height: 1.25;
+    margin-bottom: 2px;
+  }
+
+  .eye-lib-meta .sub {
+    font-size: 10.5px;
+    color: var(--text-mute);
+    font-weight: 600;
+  }
+
+  /* Case Card / Photo Stage */
+  .case-card {
+    background: var(--surface);
+    border: 1.5px solid var(--line-soft);
+    border-radius: 20px;
+    overflow: hidden;
+    margin-bottom: 12px;
+    box-shadow: var(--shadow);
+  }
+
+  .photo-stage {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    background: #EDE5D0;
+    overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .photo-stage > img.stage-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .compare-after-wrap {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    width: 50%;
+    display: none;
+    z-index: 1;
+  }
+
+  .compare-after-wrap img {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: var(--stage-w, 100%);
+    height: 100%;
+    max-width: none;
+    object-fit: cover;
+    display: block;
+  }
+
+  .compare-handle {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: 2.5px;
+    background: var(--gold);
+    display: none;
+    pointer-events: none;
+    z-index: 3;
+    box-shadow: 0 0 8px rgba(0, 0, 0, 0.35);
+  }
+
+  .compare-knob {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--gold);
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
+  }
+
+  .compare-range {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: ew-resize;
+    display: none;
+    z-index: 6;
+  }
+
+  .photo-stage.comparing .compare-after-wrap,
+  .photo-stage.comparing .compare-handle,
+  .photo-stage.comparing .compare-range {
+    display: block;
+  }
+
+  .photo-wm {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    object-fit: cover;
+    z-index: 5;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.24);
+    pointer-events: none;
+  }
+
+  .photo-tag {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.9);
+    color: var(--text);
+    border: 1px solid rgba(43, 36, 28, 0.12);
+    font-size: 11px;
+    font-weight: 700;
+    z-index: 5;
+    pointer-events: none;
+  }
+
+  .compare-labels {
+    display: none;
+    justify-content: space-between;
+    position: absolute;
+    bottom: 10px;
+    left: 10px;
+    right: 10px;
+    z-index: 4;
+    pointer-events: none;
+  }
+
+  .photo-stage.comparing .compare-labels { display: flex; }
+
+  .cmp-pill {
+    padding: 4px 9px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.92);
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--text);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16);
+  }
+
+  .cmp-pill.after { background: var(--gold); color: var(--text); }
+
+  .case-info { padding: 13px 15px 15px; }
+
+  .case-meta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 9px;
+  }
+
+  .meta-chip {
+    padding: 4px 9px;
+    border-radius: 8px;
+    background: var(--surface-2);
+    border: 1px solid var(--line-soft);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-sub);
+  }
+
+  .meta-chip strong { color: var(--text); }
+
+  .customer-quote {
+    margin: 0;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: var(--gold-soft);
+    border: 1px solid var(--line);
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--text);
+    line-height: 1.48;
+  }
+
+  .quote-who {
+    display: block;
+    font-size: 11px;
+    font-weight: 800;
+    color: #8A6500;
+    margin-bottom: 2px;
+  }
+
+  /* Step labels */
+  .step-label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 13.5px;
+    font-weight: 800;
+    color: var(--text);
+    margin: 12px 2px 8px;
+  }
+
+  .step-label span { font-size: 11.5px; color: var(--text-mute); font-weight: 600; }
+
+  /* Rod Grid */
+  .rod-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 9px;
+  }
+
+  .rod-card {
+    background: var(--surface);
+    border: 2px solid var(--line-soft);
+    border-radius: 15px;
+    padding: 0;
+    overflow: hidden;
+    text-align: left;
+    color: var(--text);
+    cursor: pointer;
+    box-shadow: 0 3px 10px rgba(74, 58, 20, 0.05);
+    transition: border-color 0.15s ease, transform 0.12s ease;
+  }
+
+  .rod-card:active { transform: scale(0.98); }
+  .rod-card.selected { border-color: var(--gold-deep); background: var(--gold-soft); }
+
+  .rod-img-wrap {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    background: #F4F2EE;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .rod-img-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .rod-check {
+    position: absolute;
+    top: 7px;
+    right: 7px;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--gold);
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 900;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22);
+  }
+
+  .rod-card.selected .rod-check { display: flex; }
+
+  .rod-body { padding: 8px 10px 9px; }
+  .rod-name { font-size: 13.5px; font-weight: 800; margin-bottom: 2px; }
+  .rod-hint { font-size: 11px; color: var(--text-sub); line-height: 1.32; }
+
+  /* Size row */
+  .size-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .size-btn {
+    min-height: 52px;
+    border-radius: 13px;
+    border: 2px solid var(--line-soft);
+    background: var(--surface);
+    color: var(--text);
+    cursor: pointer;
+    padding: 7px 6px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 8px rgba(74, 58, 20, 0.04);
+  }
+
+  .size-btn.selected { border-color: var(--gold-deep); background: var(--gold-soft); }
+  .size-btn strong { font-size: 15.5px; font-weight: 800; }
+  .size-btn span { font-size: 11px; color: var(--text-sub); font-weight: 600; }
+
+  /* STEP 2 & 3: Closed Eyes Procedure Stage */
+  .sim-card {
+    background: var(--surface);
+    border: 1.5px solid var(--line);
+    border-radius: 20px;
+    overflow: hidden;
+    margin-bottom: 12px;
+    box-shadow: var(--shadow);
+  }
+
+  .sim-stage {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background: #EDE5D0;
+    overflow: hidden;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .sim-stage > img.sim-base {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    pointer-events: none;
+  }
+
+  /* Guide Zones */
+  .guide-zone {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    border: 2px dashed rgba(217, 169, 28, 0.85);
+    border-radius: 999px;
+    background: rgba(244, 207, 87, 0.14);
+    pointer-events: none;
+    transition: opacity 0.2s ease, border-color 0.2s ease;
+    z-index: 2;
+  }
+
+  .guide-zone.tape-zone {
+    border-color: rgba(255, 255, 255, 0.9);
+    background: rgba(255, 255, 255, 0.18);
+    border-radius: 8px;
+  }
+
+  .guide-zone.locked {
+    border-color: var(--ok);
+    background: rgba(30, 138, 76, 0.15);
+    border-style: solid;
+    opacity: 0.42 !important;
+  }
+
+  .sim-stage.hide-guides .guide-zone {
+    opacity: 0 !important;
+  }
+
+  .guide-label {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 9.5px;
+    font-weight: 800;
+    color: var(--text);
+    background: rgba(255, 255, 255, 0.92);
+    border: 1px solid rgba(43, 36, 28, 0.14);
+    padding: 1px 6px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  .guide-zone.rod-zone .guide-label { top: -17px; }
+  .guide-zone.tape-zone .guide-label { bottom: -17px; }
+
+  /* Placed Items */
+  .sim-item {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    z-index: 6;
+    touch-action: none;
+    cursor: grab;
+    filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.22));
+  }
+
+  .sim-item.rod-item {
+    transform: translate(-50%, -100%);
+  }
+
+  .sim-item.locked {
+    cursor: default;
+    z-index: 5;
+  }
+
+  .sim-item img {
+    width: 100%;
+    height: auto;
+    display: block;
+    pointer-events: none;
+  }
+
+  .sim-item.rod-item img { opacity: 0.90; }
+  .sim-item.tape-item img { opacity: 0.94; }
+
+  .sim-wm {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    object-fit: cover;
+    z-index: 10;
+    pointer-events: none;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+  }
+
+  .sim-status-bar {
+    padding: 10px 14px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text);
+    background: var(--gold-soft);
+    border-top: 1px solid var(--line-soft);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .sim-status-bar .msg { color: #7A5C00; }
+  .sim-status-bar .msg.ok { color: var(--ok); }
+  .sim-status-bar .msg.warn { color: var(--warn); }
+
+  .sim-count {
+    font-size: 12px;
+    color: var(--text-sub);
+    font-weight: 800;
+    flex-shrink: 0;
+  }
+
+  /* Tool Tray */
+  .tray {
+    background: var(--surface);
+    border: 1.5px solid var(--line-soft);
+    border-radius: 18px;
+    padding: 12px;
+    margin-bottom: 12px;
+    box-shadow: var(--shadow);
+  }
+
+  .tray-title {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-sub);
+    margin-bottom: 9px;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .tray-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+
+  .tray-slot {
+    background: var(--bg);
+    border: 1.5px solid var(--line-soft);
+    border-radius: 12px;
+    padding: 8px 4px;
+    min-height: 76px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    touch-action: none;
+    cursor: grab;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .tray-slot:active { border-color: var(--gold-deep); }
+  .tray-slot.placed {
+    opacity: 0.5;
+    cursor: default;
+    background: var(--ok-soft);
+    border-color: rgba(30, 138, 76, 0.3);
+  }
+
+  .tray-slot img {
+    width: 82%;
+    max-height: 36px;
+    object-fit: contain;
+    pointer-events: none;
+  }
+
+  .tray-slot span {
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--text-sub);
+    text-align: center;
+    line-height: 1.15;
+  }
+
+  .tray-slot.placed span { color: var(--ok); }
+
+  .drag-ghost {
+    position: fixed;
+    z-index: 9999;
+    pointer-events: none;
+    transform: translate(-50%, -50%);
+    filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.32));
+  }
+
+  .drag-ghost img {
+    width: 100%;
+    height: auto;
+    display: block;
+    opacity: 0.9;
+  }
+
+  /* Winding Canvas Overlay */
+  .wind-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 8;
+    touch-action: none;
+    cursor: ns-resize;
+  }
+
+  .wind-progress-wrap {
+    background: var(--surface);
+    border: 1.5px solid var(--line-soft);
+    border-radius: 16px;
+    padding: 12px 14px;
+    margin-bottom: 12px;
+    box-shadow: var(--shadow);
+  }
+
+  .wind-progress-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12.5px;
+    font-weight: 800;
+    margin-bottom: 7px;
+  }
+
+  .wind-bar {
+    height: 9px;
+    border-radius: 999px;
+    background: #EFE4BC;
+    overflow: hidden;
+  }
+
+  .wind-bar-fill {
+    height: 100%;
+    width: 0%;
+    background: var(--gold-deep);
+    border-radius: 999px;
+    transition: width 0.12s linear;
+  }
+
+  .wind-bar-fill.done { background: var(--ok); }
+
+  .wind-tip {
+    margin-top: 8px;
+    font-size: 12px;
+    color: var(--text-sub);
+  }
+
+  /* Feedback Box */
+  .feedback-box {
+    background: var(--surface);
+    border: 1.5px solid var(--line);
+    border-radius: 18px;
+    padding: 15px 16px;
+    margin-bottom: 14px;
+    box-shadow: var(--shadow);
+  }
+
+  .fb-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+
+  .fb-badge {
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 800;
+  }
+
+  .fb-badge.perfect { background: var(--ok-soft); color: var(--ok); }
+  .fb-badge.partial { background: var(--warn-soft); color: var(--warn); }
+  .fb-badge.miss { background: var(--bad-soft); color: var(--bad); }
+
+  .fb-points { font-size: 14px; font-weight: 800; color: #7A5C00; }
+  .fb-answer { font-size: 14px; font-weight: 800; margin-bottom: 6px; color: var(--text); }
+  .fb-breakdown {
+    display: flex;
+    gap: 7px;
+    flex-wrap: wrap;
+    margin-bottom: 9px;
+  }
+  .fb-mini {
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 7px;
+    background: var(--surface-2);
+    color: var(--text-sub);
+  }
+  .fb-explain { font-size: 13.5px; color: var(--text-sub); line-height: 1.55; margin: 0 0 10px; }
+  .fb-tip {
+    padding: 9px 11px;
+    border-radius: 10px;
+    background: var(--gold-soft);
+    border: 1px solid var(--line);
+    font-size: 12.5px;
+    color: var(--text);
+  }
+  .fb-tip strong { color: #7A5C00; }
+
+  /* Result Screen */
+  .result-card {
+    background: var(--surface);
+    border: 1.5px solid var(--line);
+    border-radius: 22px;
+    padding: 24px 18px 20px;
+    text-align: center;
+    margin-bottom: 14px;
+    box-shadow: var(--shadow);
+  }
+
+  .result-logo { width: 58px; height: 58px; border-radius: 50%; margin-bottom: 10px; }
+  .result-rank {
+    display: inline-block;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: var(--gold);
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 800;
+    margin-bottom: 10px;
+  }
+
+  .result-score {
+    font-size: 42px;
+    font-weight: 900;
+    letter-spacing: -0.04em;
+    line-height: 1.1;
+    color: var(--text);
+  }
+
+  .result-score span { font-size: 20px; color: var(--text-mute); font-weight: 700; }
+  .result-msg { margin: 8px 0 16px; font-size: 14px; color: var(--text-sub); line-height: 1.55; }
+
+  .summary-list {
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 18px;
+  }
+
+  .summary-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: var(--bg);
+    border: 1px solid var(--line-soft);
+    font-size: 13px;
+  }
+
+  .summary-item .left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .summary-item img {
+    width: 44px;
+    height: 33px;
+    border-radius: 7px;
+    object-fit: cover;
+    flex-shrink: 0;
+  }
+
+  .summary-item .title { font-weight: 700; color: var(--text); }
+  .summary-item .sub { font-size: 11px; color: var(--text-mute); }
+  .summary-pts { font-weight: 800; font-size: 13px; flex-shrink: 0; }
+
+  /* Hall of Fame / Ranking Board */
+  .rank-card {
+    background: var(--surface);
+    border: 1.5px solid var(--line);
+    border-radius: 20px;
+    padding: 16px;
+    margin-bottom: 14px;
+    box-shadow: var(--shadow);
+  }
+
+  .rank-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .rank-head h2 {
+    margin: 0;
+    font-size: 15.5px;
+    font-weight: 800;
+    color: var(--text);
+  }
+
+  .rank-count {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #8A6500;
+    background: var(--gold-soft);
+    border: 1px solid var(--line);
+    padding: 3px 9px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  .rank-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin-bottom: 11px;
+  }
+
+  .rank-tab {
+    padding: 8px 4px;
+    border-radius: 10px;
+    border: 1.5px solid var(--line-soft);
+    background: var(--bg);
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-sub);
+    cursor: pointer;
+    font-family: inherit;
+  }
+
+  .rank-tab.active {
+    border-color: var(--gold-deep);
+    background: var(--gold);
+    color: var(--text);
+    font-weight: 800;
+  }
+
+  .rank-list {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .rank-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 11px;
+    border-radius: 12px;
+    background: var(--bg);
+    border: 1px solid var(--line-soft);
+  }
+
+  .rank-row.mine {
+    background: var(--gold-soft);
+    border-color: var(--gold-deep);
+    box-shadow: 0 2px 10px rgba(217, 169, 28, 0.16);
+  }
+
+  .rank-left {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+  }
+
+  .rank-num {
+    width: 28px;
+    height: 28px;
+    border-radius: 999px;
+    background: var(--surface);
+    border: 1px solid var(--line-soft);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--text-sub);
+    flex-shrink: 0;
+  }
+
+  .rank-num.top1 { background: #FFD95A; border-color: #D9A91C; color: #4A3500; }
+  .rank-num.top2 { background: #E9EBEF; border-color: #B8C0CC; color: #363E4A; }
+  .rank-num.top3 { background: #F1D3BA; border-color: #C48A5A; color: #593518; }
+
+  .rank-info { min-width: 0; }
+  .rank-name {
+    font-size: 13.5px;
+    font-weight: 800;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .rank-meta {
+    font-size: 11px;
+    color: var(--text-mute);
+    font-weight: 600;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+
+  .rank-insta {
+    display: inline-block;
+    padding: 3px 4px;
+    margin: -3px -2px;
+    color: #8A6500;
+    font-weight: 800;
+    text-decoration: underline;
+    text-decoration-color: rgba(138, 101, 0, 0.4);
+    text-underline-offset: 2px;
+  }
+
+  .rank-insta:active { color: #B07B00; }
+
+  .rank-row.example {
+    background: #FFFCF0;
+    border: 1.5px dashed var(--gold-deep);
+  }
+
+  .rank-num.example {
+    background: var(--gold-soft);
+    border-color: var(--gold-deep);
+    color: #8A6500;
+    font-size: 11px;
+  }
+
+  .rank-example-badge {
+    display: inline-block;
+    margin-left: 4px;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: var(--gold);
+    border: 1px solid var(--gold-deep);
+    color: #4A3500;
+    font-size: 10px;
+    font-weight: 800;
+    vertical-align: 1px;
+  }
+
+  .rank-example-sub {
+    font-size: 11px;
+    color: var(--text-mute);
+    font-weight: 600;
+    margin-top: 1px;
+  }
+
+  .rank-retry {
+    margin-top: 8px;
+    padding: 7px 14px;
+    border-radius: 9px;
+    border: 1.5px solid var(--gold-deep);
+    background: var(--gold);
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 800;
+    font-family: inherit;
+    cursor: pointer;
+  }
+
+  .rank-empty-cta {
+    display: block;
+    margin-top: 4px;
+    color: #8A6500;
+    font-weight: 800;
+    font-size: 12.5px;
+  }
+
+  .rank-right {
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  .rank-time {
+    font-size: 13px;
+    font-weight: 800;
+    color: #7A5C00;
+  }
+
+  .rank-badge {
+    display: inline-block;
+    margin-top: 2px;
+    font-size: 10px;
+    font-weight: 800;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    color: var(--text-sub);
+  }
+
+  .rank-empty {
+    padding: 20px 12px;
+    text-align: center;
+    font-size: 12.5px;
+    color: var(--text-mute);
+    background: var(--bg);
+    border-radius: 12px;
+    border: 1px dashed var(--line);
+    line-height: 1.5;
+  }
+
+  .rank-note {
+    margin: 9px 0 0;
+    font-size: 11px;
+    color: var(--text-mute);
+    text-align: center;
+  }
+
+  /* Perfect Register Box on Result Screen */
+  .perfect-box {
+    background: linear-gradient(180deg, #FFF7D6 0%, #FFFFFF 100%);
+    border: 1.5px solid var(--gold-deep);
+    border-radius: 16px;
+    padding: 14px;
+    margin-bottom: 16px;
+    text-align: left;
+  }
+
+  .perfect-title {
+    font-size: 14.5px;
+    font-weight: 900;
+    color: #6B4F00;
+    margin: 0 0 4px;
+  }
+
+  .perfect-sub {
+    font-size: 12px;
+    color: var(--text-sub);
+    margin: 0 0 11px;
+    line-height: 1.45;
+  }
+
+  .perfect-form {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .perfect-field {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .perfect-label {
+    font-size: 11.5px;
+    font-weight: 800;
+    color: #7A5C00;
+    padding-left: 2px;
+  }
+
+  .perfect-input {
+    width: 100%;
+    min-width: 0;
+    height: 44px;
+    padding: 0 12px;
+    border-radius: 11px;
+    border: 1.5px solid var(--line);
+    background: var(--surface);
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+    font-family: inherit;
+    outline: none;
+  }
+
+  .perfect-input:focus { border-color: var(--gold-deep); }
+
+  .perfect-btn {
+    width: 100%;
+    height: 46px;
+    padding: 0 16px;
+    border-radius: 11px;
+    border: none;
+    background: var(--gold);
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 800;
+    font-family: inherit;
+    cursor: pointer;
+    flex-shrink: 0;
+    box-shadow: 0 2px 8px rgba(217, 169, 28, 0.25);
+  }
+
+  .perfect-btn:active { transform: scale(0.98); }
+
+  .perfect-btn:disabled {
+    opacity: 0.6;
+    cursor: default;
+    transform: none;
+  }
+
+  .perfect-error {
+    margin: 0;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--bad);
+    line-height: 1.4;
+    padding-left: 2px;
+  }
+
+  .perfect-done {
+    padding: 10px 12px;
+    border-radius: 11px;
+    background: var(--ok-soft);
+    border: 1px solid rgba(30, 138, 76, 0.28);
+    color: var(--ok);
+    font-size: 13px;
+    font-weight: 800;
+    text-align: center;
+  }
+
+  .perfect-hint {
+    margin: 0 0 14px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: var(--bg);
+    border: 1px dashed var(--line);
+    font-size: 12px;
+    color: var(--text-sub);
+    line-height: 1.45;
+  }
+
+  /* Legal Footer (Matches Beauty BrowFit exactly) */
+  .legal-footer {
+    margin-top: 18px;
+    padding: 16px 12px 10px;
+    border-top: 1px solid var(--line-soft);
+    text-align: center;
+    color: var(--text-mute);
+  }
+
+  .legal-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--text-sub);
+    margin-bottom: 5px;
+  }
+
+  .legal-brand img {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+
+  .legal-tm {
+    font-size: 10.5px;
+    font-weight: 700;
+    color: #8A6500;
+    margin-bottom: 5px;
+  }
+
+  .legal-desc {
+    font-size: 10.5px;
+    line-height: 1.55;
+    color: var(--text-mute);
+  }
+
+  @media (min-width: 720px) {
+    .app { max-width: 700px; padding: 20px 24px 36px; }
+    .rod-grid { grid-template-columns: repeat(4, 1fr); }
+    .eye-lib-grid { grid-template-columns: repeat(4, 1fr); }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand" id="btnHome">
+      <img src="img/logo.png" alt="뷰티더영">
+      <div>
+        <div class="brand-title">속눈썹펌 실전 시뮬레이터</div>
+        <div class="brand-sub">SINCE 2019 뷰티더영 위례본점</div>
+      </div>
+    </div>
+    <div class="score-pill" id="topScore">0점</div>
+  </header>
+
+  <!-- INTRO -->
+  <section class="screen active" id="screen-intro">
+    <div class="hero-card">
+      <div class="hero-visual">
+        <img class="hero-bg" src="img/eyes_closed.jpg" alt="양쪽 눈 감은 시술 준비 화면">
+        <img class="hero-wm" src="img/logo.png" alt="뷰티더영">
+      </div>
+      <div class="hero-body">
+        <h1 class="hero-title">실제 시술처럼 <span>체크 → 부착 → 와인딩</span></h1>
+        <p class="hero-desc">
+          무쌍·속쌍·유쌍·안검하수·역속눈썹·처진 눈꼬리까지 <strong>다양한 8가지 눈매</strong>를 경험하며
+          롯드 선택부터 테이프·롯드 부착, 속눈썹 와인딩까지 한 번에 연습해 보세요.
+        </p>
+
+        <div class="flow-boxes">
+          <div class="flow-box">
+            <div class="n">1·2단계</div>
+            <div class="t">눈 체크·선택<br>테이프·롯드</div>
+          </div>
+          <div class="flow-box">
+            <div class="n">3단계</div>
+            <div class="t">롯드 위 속눈썹<br>직접 와인딩</div>
+          </div>
+          <div class="flow-box">
+            <div class="n">4단계</div>
+            <div class="t">전후 실사 비교<br>쩡원장 해설</div>
+          </div>
+        </div>
+
+        <div class="rod-preview-strip">
+          <img src="img/rod_l.jpg" alt="L컬 실리콘 롯드">
+          <img src="img/rod_u.jpg" alt="U컬 실리콘 롯드">
+          <img src="img/rod_c.jpg" alt="C컬 실리콘 롯드">
+          <img src="img/rod_waterdrop.jpg" alt="물방울 실리콘 롯드">
+        </div>
+
+        <button class="btn-primary" id="btnStartAll">전체 8종 눈매 마스터 시작</button>
+        <div class="btn-row">
+          <button type="button" class="btn-ghost active" id="btnStartRandom">랜덤 5종 실전 테스트</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="library-card">
+      <div class="library-head">
+        <h2>눈매별 집중 연습하기 (8종)</h2>
+        <span>원하는 눈매 바로 시작</span>
+      </div>
+      <div class="eye-lib-grid" id="eyeLibGrid"></div>
+    </div>
+
+    <div class="rank-card" id="introRankCard">
+      <div class="rank-head">
+        <h2>만점자 명예의 전당</h2>
+        <span class="rank-count" id="introRankCount">0명 등록</span>
+      </div>
+      <div class="rank-tabs" id="introRankTabs">
+        <button type="button" class="rank-tab active" data-filter="all">전체</button>
+        <button type="button" class="rank-tab" data-filter="8">전체 8종</button>
+        <button type="button" class="rank-tab" data-filter="5">랜덤 5종</button>
+      </div>
+      <div class="rank-list" id="introRankList"></div>
+      <p class="rank-note">전체 8종(800점)·랜덤 5종(500점) 만점 시 등록 · 실시간으로 모든 도전자와 공유</p>
+    </div>
+  </section>
+
+  <!-- GAME -->
+  <section class="screen" id="screen-game">
+    <div class="progress-wrap">
+      <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width: 12%"></div></div>
+      <div class="progress-label" id="progressLabel">CASE 1 / 8</div>
+    </div>
+
+    <div class="stepper">
+      <div class="step-chip active" id="chip1">1. 눈 체크</div>
+      <div class="step-chip" id="chip2">2. 롯드 부착</div>
+      <div class="step-chip" id="chip3">3. 와인딩</div>
+      <div class="step-chip" id="chip4">4. 결과</div>
+    </div>
+
+    <!-- STEP 1 -->
+    <div id="step1Pane">
+      <div class="case-card">
+        <div class="photo-stage">
+          <img class="stage-img" id="s1ImgBefore" src="" alt="시술 전 눈매">
+          <img class="photo-wm" src="img/logo.png" alt="뷰티더영">
+          <div class="photo-tag">눈 뜨고 체크 · BEFORE</div>
+        </div>
+        <div class="case-info">
+          <div class="case-meta-row" id="caseMeta"></div>
+          <p class="customer-quote">
+            <span class="quote-who">고객 요청</span>
+            <span id="caseQuote"></span>
+          </p>
+        </div>
+      </div>
+
+      <div class="step-label">
+        1. 실리콘 롯드 선택
+        <span>실제 단면·형태 기준</span>
+      </div>
+      <div class="rod-grid" id="rodGrid"></div>
+
+      <div class="step-label">
+        2. 롯드 사이즈 선택
+        <span>속눈썹 길이 고려</span>
+      </div>
+      <div class="size-row">
+        <button type="button" class="size-btn" data-size="S"><strong>S</strong><span>짧은 모 · 바짝</span></button>
+        <button type="button" class="size-btn" data-size="M"><strong>M</strong><span>중간 모 · 기본</span></button>
+        <button type="button" class="size-btn" data-size="L"><strong>L</strong><span>긴 모 · 자연</span></button>
+      </div>
+
+      <button class="btn-primary" id="btnToStep2" disabled>롯드와 사이즈를 선택하세요</button>
+    </div>
+
+    <!-- STEP 2 -->
+    <div id="step2Pane" style="display:none;">
+      <div class="sim-card">
+        <div class="sim-stage" id="simStage">
+          <img class="sim-base" src="img/eyes_closed.jpg" alt="양쪽 눈 감은 시술 화면">
+          <img class="sim-wm" src="img/logo.png" alt="뷰티더영">
+
+          <div class="guide-zone rod-zone" id="zoneRodL" style="left:30%; top:46.8%; width:23.5%; height:14.5%;">
+            <span class="guide-label">우측 롯드</span>
+          </div>
+          <div class="guide-zone rod-zone" id="zoneRodR" style="left:69%; top:46.8%; width:23.5%; height:14.5%;">
+            <span class="guide-label">좌측 롯드</span>
+          </div>
+          <div class="guide-zone tape-zone" id="zoneTapeL" style="left:30%; top:58.2%; width:21%; height:9.5%;">
+            <span class="guide-label">언더 테이프</span>
+          </div>
+          <div class="guide-zone tape-zone" id="zoneTapeR" style="left:69%; top:58.2%; width:21%; height:9.5%;">
+            <span class="guide-label">언더 테이프</span>
+          </div>
+        </div>
+        <div class="sim-status-bar">
+          <span class="msg" id="simMsg">테이프를 먼저 눈 밑에 붙여 주세요!</span>
+          <span class="sim-count" id="simCount">0 / 4 완료</span>
+        </div>
+      </div>
+
+      <div class="tray">
+        <div class="tray-title">
+          <span>시술 도구 트레이 (길게 잡아 눈 위로 드래그)</span>
+          <span id="chosenRodLabel" style="color:#7A5C00; font-weight:800;"></span>
+        </div>
+        <div class="tray-grid" id="trayGrid"></div>
+      </div>
+
+      <button class="btn-primary" id="btnToStep3" disabled>양쪽 테이프·롯드를 모두 붙여 주세요</button>
+      <div class="btn-row">
+        <button type="button" class="btn-ghost active" id="btnToggleGuide">가이드라인 ON</button>
+        <button type="button" class="btn-ghost" id="btnAutoPlace">정확한 위치 보기</button>
+      </div>
+      <div class="btn-row">
+        <button type="button" class="btn-ghost" id="btnBackToStep1">← 이전 단계 (롯드 다시 선택)</button>
+      </div>
+    </div>
+
+    <!-- STEP 3 -->
+    <div id="step3Pane" style="display:none;">
+      <div class="sim-card">
+        <div class="sim-stage" id="windStage">
+          <img class="sim-base" src="img/eyes_closed.jpg" alt="속눈썹 와인딩 시술 화면">
+          <img class="sim-wm" src="img/logo.png" alt="뷰티더영">
+          <div id="windStaticItems"></div>
+          <canvas class="wind-canvas" id="windCanvas"></canvas>
+        </div>
+        <div class="sim-status-bar">
+          <span class="msg" id="windMsg">아래 속눈썹을 롯드 위로 쓸어 올리세요</span>
+          <span class="sim-count" id="windCount">0%</span>
+        </div>
+      </div>
+
+      <div class="wind-progress-wrap">
+        <div class="wind-progress-head">
+          <span>와인딩 밀착률</span>
+          <span id="windPctText" style="color:#7A5C00;">0%</span>
+        </div>
+        <div class="wind-bar"><div class="wind-bar-fill" id="windBarFill"></div></div>
+        <div class="wind-tip">손가락으로 <strong>속눈썹 뿌리 → 롯드 안쪽 위</strong>로 쓸어 올리면 롯드 안에 쏙 맞게 11자 부채꼴로 펴집니다.</div>
+      </div>
+
+      <button class="btn-primary" id="btnToStep4" disabled>속눈썹을 80% 이상 올려 주세요</button>
+      <div class="btn-row">
+        <button type="button" class="btn-ghost" id="btnWindReset">다시 쓸어 올리기</button>
+        <button type="button" class="btn-ghost" id="btnWindAuto">한 번에 정렬 보기</button>
+      </div>
+      <div class="btn-row">
+        <button type="button" class="btn-ghost" id="btnBackToStep2FromWind">← 이전 단계 (테이프·롯드 부착)</button>
+      </div>
+    </div>
+
+    <!-- STEP 4 -->
+    <div id="step4Pane" style="display:none;">
+      <div class="case-card">
+        <div class="photo-stage comparing" id="compareStage">
+          <img class="stage-img" id="s4ImgBefore" src="" alt="시술 전 눈매">
+          <div class="compare-after-wrap" id="afterWrap">
+            <img id="s4ImgAfter" src="" alt="시술 후 결과">
+          </div>
+          <div class="compare-handle" id="compareHandle">
+            <div class="compare-knob">↔</div>
+          </div>
+          <input class="compare-range" id="compareRange" type="range" min="0" max="100" value="55" aria-label="전후 비교 슬라이더">
+          <img class="photo-wm" src="img/logo.png" alt="뷰티더영">
+          <div class="photo-tag">좌우로 밀어 비교</div>
+          <div class="compare-labels">
+            <span class="cmp-pill after">시술 후 AFTER</span>
+            <span class="cmp-pill">시술 전 BEFORE</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="feedback-box">
+        <div class="fb-head">
+          <span class="fb-badge" id="fbBadge"></span>
+          <span class="fb-points" id="fbPoints"></span>
+        </div>
+        <div class="fb-answer" id="fbAnswer"></div>
+        <div class="fb-breakdown" id="fbBreakdown"></div>
+        <p class="fb-explain" id="fbExplain"></p>
+        <div class="fb-tip" id="fbTip"></div>
+      </div>
+
+      <button class="btn-primary" id="btnNext">다음 케이스로 넘어가기</button>
+      <div class="btn-row">
+        <button type="button" class="btn-ghost" id="btnBackToStep3">← 이전 단계 (와인딩 다시 하기)</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- RESULT -->
+  <section class="screen" id="screen-result">
+    <div class="result-card">
+      <img class="result-logo" src="img/logo.png" alt="뷰티더영">
+      <div class="result-rank" id="resultRank"></div>
+      <div class="result-score" id="resultScore">0<span> / 800</span></div>
+      <p class="result-msg" id="resultMsg"></p>
+      <div id="perfectBoxWrap"></div>
+      <div class="summary-list" id="summaryList"></div>
+      <button class="btn-primary" id="btnRetry">다시 도전하기</button>
+      <div class="btn-row">
+        <button type="button" class="btn-ghost" id="btnResultHome">눈매 목록으로 돌아가기</button>
+      </div>
+    </div>
+
+    <div class="rank-card" id="resultRankCard">
+      <div class="rank-head">
+        <h2>만점자 명예의 전당</h2>
+        <span class="rank-count" id="resultRankCount">0명 등록</span>
+      </div>
+      <div class="rank-tabs" id="resultRankTabs">
+        <button type="button" class="rank-tab active" data-filter="all">전체</button>
+        <button type="button" class="rank-tab" data-filter="8">전체 8종</button>
+        <button type="button" class="rank-tab" data-filter="5">랜덤 5종</button>
+      </div>
+      <div class="rank-list" id="resultRankList"></div>
+      <p class="rank-note">실시간으로 모든 도전자와 만점 기록이 공유됩니다</p>
+    </div>
+  </section>
+
+  <footer class="legal-footer">
+    <div class="legal-brand">
+      <img src="img/logo.png" alt="뷰티더영">
+      <span>뷰티더영® (BEAUTY THE YOUNG) · SINCE 2019</span>
+    </div>
+    <div class="legal-tm">상표등록 제40-2592097호 · 제40-2592101호 · 제40-2592108호</div>
+    <div class="legal-desc">
+      본 속눈썹펌 실전 시뮬레이터의 디자인·UI·소스코드 및 시술 결과물의 저작권·상표권은 뷰티더영(쩡원장)에게 귀속됩니다.<br>
+      무단 복제·변형·재배포 및 상업적 도용 시 저작권법 및 상표법에 따라 민·형사상 법적 책임을 물을 수 있습니다.
+    </div>
+  </footer>
+</div>
+
+<script>
+const RODS = [
+  { id: 'L', name: 'L컬 롯드', hint: '납작한 밑면 · 뿌리 직선 리프트', img: 'img/rod_l.jpg', cut: 'img/rod_cut_l.png' },
+  { id: 'U', name: 'U컬 롯드', hint: '도톰한 아치 · 눈두덩이 회피', img: 'img/rod_u.jpg', cut: 'img/rod_cut_u.png' },
+  { id: 'C', name: 'C컬 롯드', hint: '클래식 라운드 · 자연스러운 곡선', img: 'img/rod_c.jpg', cut: 'img/rod_cut_c.png' },
+  { id: 'W', name: '물방울 롯드', hint: '둥근 볼륨 · 짧은/약한 모 보호', img: 'img/rod_waterdrop.jpg', cut: 'img/rod_cut_w.png' },
+];
+
+const ALL_CASES = [
+  {
+    id: 1,
+    title: '진짜 무쌍 · 처진 직모',
+    shortTag: '완전 무쌍',
+    before: 'img/case5_before.jpg',
+    after: 'img/case5_after.jpg',
+    meta: [['눈꺼풀', '완전 무쌍'], ['길이', '중하'], ['모질', '아래 처진 직모']],
+    quote: '“쌍꺼풀이 전혀 없어서 펌 해도 티가 안 난대요. 눈꺼풀 밖으로 길이가 쭉 보이게 올려 주세요!”',
+    answerRod: 'L',
+    answerSize: 'M',
+    explain: '쌍꺼풀 주름이 없는 진짜 무쌍은 눈꺼풀 살이 뿌리를 강하게 덮습니다. 둥근 C컬은 안쪽에서 말려 가려지기 때문에, 납작한 L컬 M으로 뿌리부터 직선으로 들어 올려 덮인 라인 밖으로 길이를 빼야 해요.',
+    tip: '무쌍은 롯드 밑면을 속눈썹 뿌리에 틈 없이 바짝 밀착시키는 것이 유지력의 핵심입니다.'
+  },
+  {
+    id: 2,
+    title: '얕은 속쌍 · 두꺼운 직모',
+    shortTag: '얕은 속쌍',
+    before: 'img/case1_before.jpg',
+    after: 'img/case1_after.jpg',
+    meta: [['눈꺼풀', '얕은 속쌍'], ['길이', '중간'], ['모질', '두꺼운 직모']],
+    quote: '“눈 뜨면 속눈썹이 피부에 가려져요. 꺾이지 않고 뿌리부터 시원하게 길어 보이고 싶어요!”',
+    answerRod: 'L',
+    answerSize: 'M',
+    explain: '두꺼운 직모 속쌍은 탄력이 강해 완만한 라운드 롯드에서는 쉽게 처집니다. L컬 M으로 각도를 잡아 주고 연화 체크를 꼼꼼히 해야 두 달 내내 깔끔하게 유지돼요.',
+    tip: '두꺼운 모발은 1제 연화 시간을 1~2분 여유 있게 보며 손끝 텐션을 꼭 체크하세요.'
+  },
+  {
+    id: 3,
+    title: '두툼한 속쌍 · 중간 직모',
+    shortTag: '두툼 속쌍',
+    before: 'img/case2_before.jpg',
+    after: 'img/case2_after.jpg',
+    meta: [['눈꺼풀', '두툼한 속쌍'], ['길이', '보통'], ['모질', '중간 탄력']],
+    quote: '“전에 바짝 올렸다가 눈두덩이에 자꾸 닿아서 번졌어요. 안 닿으면서 또렷하게 해주세요.”',
+    answerRod: 'U',
+    answerSize: 'M',
+    explain: '눈두덩이 볼륨이 내려온 속쌍에 각진 L컬이나 작은 S를 쓰면 끝이 살에 닿습니다. 도톰한 U컬 M으로 뿌리를 띄워 둥근 아치를 만들어 주면 닿지 않고 편안해요.',
+    tip: '언더 테이프로 아래 속눈썹을 먼저 고정해야 윗눈썹과 엉키지 않고 깔끔합니다.'
+  },
+  {
+    id: 4,
+    title: '유쌍 · 짧고 가는 모질',
+    shortTag: '짧은·약한 모',
+    before: 'img/case3_before.jpg',
+    after: 'img/case3_after.jpg',
+    meta: [['눈꺼풀', '유쌍'], ['길이', '짧은 편'], ['모질', '가늘고 약함']],
+    quote: '“속눈썹이 짧고 힘이 없어서, 과하게 꺾이거나 타서 상할까 봐 제일 걱정돼요.”',
+    answerRod: 'W',
+    answerSize: 'S',
+    explain: '짧고 가는 모에 큰 롯드(L)를 쓰면 컬이 안 나오고 각진 롯드는 모근이 꺾입니다. 물방울 롯드 S로 부드러운 C/JC 볼륨을 살리면서 약제 자극을 최소화하세요.',
+    tip: '약한 모발은 저자극 펌제와 짧은 연화 체크 간격으로 과연화를 막아야 합니다.'
+  },
+  {
+    id: 5,
+    title: '큰 유쌍 · 길고 숱 많은 직모',
+    shortTag: '큰 유쌍·긴 모',
+    before: 'img/case4_before.jpg',
+    after: 'img/case4_after.jpg',
+    meta: [['눈꺼풀', '뚜렷한 유쌍'], ['길이', '긴 편'], ['모질', '숱 많고 강함']],
+    quote: '“워낙 길어서 펌하면 끝이 쌍꺼풀 라인에 콕콕 찔려요. 6~8주 내내 편안했으면 좋겠어요.”',
+    answerRod: 'C',
+    answerSize: 'L',
+    explain: '긴 직모에 작은 롯드(S·M)를 쓰면 끝이 눈꺼풀을 찌릅니다. 넉넉한 L 사이즈 C컬로 부드러운 아치를 만들어야 6~8주간 자라면서도 편안해요.',
+    tip: '모근 1~2mm 여유와 일정한 부채꼴 와인딩이 깔끔한 유지력의 비결입니다.'
+  },
+  {
+    id: 6,
+    title: '안검하수 느낌 · 졸린 눈매',
+    shortTag: '안검하수형',
+    before: 'img/case6_before.jpg',
+    after: 'img/case6_after.jpg',
+    meta: [['눈꺼풀', '눈동자 살짝 가림'], ['길이', '길고 처짐'], ['모질', '직모']],
+    quote: '“눈꺼풀이 눈동자를 가려서 맨날 피곤해 보인대요. 눈이 또렷하고 환하게 뜨여 보이고 싶어요.”',
+    answerRod: 'L',
+    answerSize: 'L',
+    explain: '눈동자 윗부분을 덮는 안검하수형 눈매는 둥근 컬보다 L컬 L 사이즈로 뿌리를 직선 리프트해야 동공 노출이 넓어지며 눈이 훨씬 또렷해집니다.',
+    tip: '모발 길이가 길어 롯드 밖으로 나가지 않도록 꼭 넉넉한 L 사이즈를 선택하세요.'
+  },
+  {
+    id: 7,
+    title: '역속눈썹 · 아래 찌르는 모',
+    shortTag: '역속눈썹',
+    before: 'img/case7_before.jpg',
+    after: 'img/case7_after.jpg',
+    meta: [['눈꺼풀', '속쌍·깊은 각도'], ['길이', '보통'], ['모질', '강한 직모']],
+    quote: '“속눈썹이 자꾸 눈을 찔러서 불편해요. 꺾임 없이 뿌리 방향이 부드럽게 위로 열렸으면 해요.”',
+    answerRod: 'U',
+    answerSize: 'M',
+    explain: '아래로 강하게 숙인 역속눈썹은 각진 롯드로 한 번에 꺾으면 모근 손상과 들뜸이 생깁니다. 도톰한 U컬 M으로 뿌리를 완만하게 돌려 시야를 편안하게 열어 주세요.',
+    tip: '1차 연화 후 뿌리 각도를 먼저 잡아 주며 와인딩 텐션을 균일하게 유지하세요.'
+  },
+  {
+    id: 8,
+    title: '눈꼬리 처진 강아지 눈매',
+    shortTag: '처진 눈꼬리',
+    before: 'img/case8_before.jpg',
+    after: 'img/case8_after.jpg',
+    meta: [['눈꺼풀', '얇은 유쌍·하향'], ['길이', '보통'], ['모질', '숱 적고 가늘음']],
+    quote: '“순해 보이긴 하는데 눈꼬리가 축 처져 보여요. 과하지 않게 부드러운 볼륨으로 올려 주세요.”',
+    answerRod: 'W',
+    answerSize: 'M',
+    explain: '눈꼬리가 처지고 숱이 적은 가는 모에는 물방울 롯드 M이 제격입니다. 가운데~눈꼬리 라인이 자연스럽게 살아나며 인상이 훨씬 생기 있어 보여요.',
+    tip: '눈꼬리 쪽 속눈썹은 사선 바깥쪽으로 너무 눕히지 말고 11자+살짝 상향으로 올려 주세요.'
+  }
+];
+
+const TARGETS = {
+  tapeL: { x: 30, y: 58.2, w: 20.5, label: '우측 테이프', kind: 'tape', zoneId: 'zoneTapeL' },
+  tapeR: { x: 69, y: 58.2, w: 20.5, label: '좌측 테이프', kind: 'tape', zoneId: 'zoneTapeR' },
+  rodL:  { x: 30, y: 52.6, w: 23.8, label: '우측 롯드', kind: 'rod', zoneId: 'zoneRodL' },
+  rodR:  { x: 69, y: 52.6, w: 23.8, label: '좌측 롯드', kind: 'rod', zoneId: 'zoneRodR' },
+};
+
+const ROD_HEIGHT_PCT = {
+  L: 23.8 * (147 / 380) * (16 / 9),
+  U: 23.8 * (175 / 380) * (16 / 9),
+  C: 23.8 * (103 / 380) * (16 / 9),
+  W: 23.8 * (132 / 380) * (16 / 9),
+};
+
+let deck = [...ALL_CASES];
+let idx = 0;
+let totalScore = 0;
+let selectedRod = null;
+let selectedSize = null;
+let placed = {};
+let usedAutoPlace = false;
+let usedWindAuto = false;
+let history = [];
+let windLashes = [];
+let windDragging = false;
+let windLastPos = null;
+let sessionStartMs = 0;
+let sessionElapsedSec = 0;
+let rankFilter = 'all';
+let lastRegisteredId = null;
+let rankRows = [];
+let rankLoaded = false;
+let rankError = false;
+let rankLoading = false;
+let rankRequestSeq = 0;
+let registeringRank = false;
+
+const SB_URL = 'https://kjavwewsnhvdbfieofcj.supabase.co/rest/v1/consent_logs';
+const SB_KEY = 'sb_publishable_NIrVQBVcDcpcZz9l7dlLGw_OFfOW9_3';
+const SB_HEADERS = {
+  apikey: SB_KEY,
+  Authorization: `Bearer ${SB_KEY}`
+};
+const EXAMPLE_RANK = {
+  shop: '뷰티더영 위례본점',
+  insta: 'beauty_the_young_'
+};
+
+const $ = (id) => document.getElementById(id);
+const rodObj = (id) => RODS.find(r => r.id === id);
+
+function escHtml(str) {
+  return String(str || '').replace(/[&<>"']/g, ch => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[ch]));
+}
+
+function formatDuration(sec) {
+  const s = Math.max(1, Math.round(sec || 0));
+  const m = Math.floor(s / 60);
+  const r = s % 60;
+  return m > 0 ? `${m}분 ${String(r).padStart(2, '0')}초` : `${r}초`;
+}
+
+function formatShortDate(ts) {
+  const d = new Date(ts || Date.now());
+  return `${d.getMonth() + 1}.${d.getDate()}`;
+}
+
+function logVisitOnce() {
+  let already = false;
+  try {
+    already = !!sessionStorage.getItem('rod_visited');
+    if (!already) sessionStorage.setItem('rod_visited', '1');
+  } catch (e) {}
+  if (already) return;
+  try {
+    fetch(SB_URL, {
+      method: 'POST',
+      headers: { ...SB_HEADERS, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        event_type: 'rod_visit',
+        shop_name: 'rod_game',
+        message: (document.referrer || 'direct').slice(0, 200)
+      }),
+      keepalive: true
+    }).catch(() => {});
+  } catch (e) {}
+}
+
+function normalizeInsta(raw) {
+  const cleaned = String(raw || '').replace(/\s+/g, '').replace(/^@+/, '');
+  const insta = cleaned.replace(/[^a-zA-Z0-9._]/g, '');
+  return { insta, hadInvalid: insta !== cleaned, length: insta.length };
+}
+
+function parseRankRow(row) {
+  if (!row || typeof row !== 'object') return null;
+  if (row.event_type && row.event_type !== 'rod_rank') return null;
+  let msg = null;
+  try {
+    msg = typeof row.message === 'string' ? JSON.parse(row.message) : row.message;
+  } catch (e) {
+    return null;
+  }
+  if (!msg || typeof msg !== 'object') return null;
+  if (msg.mode !== 8 && msg.mode !== 5) return null;
+  const shop = String(row.shop_name || '').trim().slice(0, 20);
+  if (!shop) return null;
+  const secNum = Math.round(Number(msg.sec));
+  const sec = Number.isFinite(secNum) && secNum >= 1 ? secNum : 1;
+  const scoreNum = Number(msg.score);
+  const score = Number.isFinite(scoreNum) && scoreNum > 0 ? scoreNum : (msg.mode === 8 ? 800 : 500);
+  const { insta } = normalizeInsta(msg.insta || '');
+  const ts = Date.parse(row.created_at) || 0;
+  return {
+    id: row.id,
+    shop,
+    insta: insta.slice(0, 30),
+    mode: msg.mode,
+    score,
+    sec,
+    ts
+  };
+}
+
+function sortRankRows(rows) {
+  rows.sort((a, b) => {
+    if (a.mode !== b.mode) return b.mode - a.mode;
+    if (a.sec !== b.sec) return a.sec - b.sec;
+    if (a.ts !== b.ts) return a.ts - b.ts;
+    return String(a.id).localeCompare(String(b.id));
+  });
+  return rows;
+}
+
+async function fetchRanks() {
+  const seq = ++rankRequestSeq;
+  rankLoading = true;
+  renderAllRankBoards();
+  try {
+    const res = await fetch(`${SB_URL}?select=id,created_at,shop_name,message&event_type=eq.rod_rank&order=created_at.asc&limit=500`, {
+      headers: SB_HEADERS,
+      cache: 'no-store'
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    if (!Array.isArray(data)) throw new Error('bad payload');
+    const rows = [];
+    const seen = new Set();
+    data.forEach(row => {
+      const p = parseRankRow(row);
+      if (!p) return;
+      const key = String(p.id);
+      if (seen.has(key)) return;
+      seen.add(key);
+      rows.push(p);
+    });
+    sortRankRows(rows);
+    if (seq !== rankRequestSeq) return false;
+    rankRows = rows;
+    rankLoaded = true;
+    rankError = false;
+    return true;
+  } catch (e) {
+    if (seq === rankRequestSeq) {
+      rankError = true;
+      if (!rankLoaded) rankRows = [];
+    }
+    return false;
+  } finally {
+    if (seq === rankRequestSeq) {
+      rankLoading = false;
+      renderAllRankBoards();
+    }
+  }
+}
+
+async function saveRankingEntry(shop, insta, mode, score, sec) {
+  const payload = {
+    event_type: 'rod_rank',
+    shop_name: shop.trim().slice(0, 20),
+    message: JSON.stringify({
+      mode,
+      score,
+      sec: Math.max(1, Math.round(sec || 1)),
+      insta
+    })
+  };
+  const res = await fetch(SB_URL, {
+    method: 'POST',
+    headers: {
+      ...SB_HEADERS,
+      'Content-Type': 'application/json',
+      'Prefer': 'return=representation'
+    },
+    body: JSON.stringify(payload)
+  });
+  if (!res.ok) throw new Error('HTTP ' + res.status);
+  let created = null;
+  try {
+    const data = await res.json();
+    created = Array.isArray(data) ? data[0] : data;
+  } catch (e) {}
+  lastRegisteredId = created && created.id != null ? created.id : null;
+  try {
+    sessionStorage.setItem('rod_last_shop', payload.shop_name);
+    sessionStorage.setItem('rod_last_insta', insta);
+  } catch (e) {}
+  return payload.shop_name;
+}
+
+function findMyRankIndex(list, shop, insta, mode) {
+  if (lastRegisteredId != null) {
+    const byId = list.findIndex(r => String(r.id) === String(lastRegisteredId));
+    if (byId >= 0) return byId;
+  }
+  for (let i = list.length - 1; i >= 0; i--) {
+    const r = list[i];
+    if (r.shop === shop && r.insta === insta && r.mode === mode) return i;
+  }
+  return -1;
+}
+
+function syncRankTabs() {
+  document.querySelectorAll('.rank-tab').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.filter === rankFilter);
+  });
+}
+
+function renderRankRow(r, i) {
+  const numCls = i === 0 ? 'top1' : i === 1 ? 'top2' : i === 2 ? 'top3' : '';
+  const isMine = lastRegisteredId != null && String(r.id) === String(lastRegisteredId);
+  return `
+    <div class="rank-row${isMine ? ' mine' : ''}">
+      <div class="rank-left">
+        <div class="rank-num ${numCls}">${i + 1}</div>
+        <div class="rank-info">
+          <div class="rank-name">${escHtml(r.shop)}${isMine ? ' · 내 기록' : ''}</div>
+          <div class="rank-meta">${r.insta ? `<a class="rank-insta" href="https://www.instagram.com/${encodeURIComponent(r.insta)}/" target="_blank" rel="noopener noreferrer">@${escHtml(r.insta)}</a> · ` : ''}${r.mode === 8 ? '전체 8종' : '랜덤 5종'} · ${r.score}점 · ${formatShortDate(r.ts)}</div>
+        </div>
+      </div>
+      <div class="rank-right">
+        <div class="rank-time">${formatDuration(r.sec)}</div>
+        <span class="rank-badge">${r.mode === 8 ? '800 만점' : '500 만점'}</span>
+      </div>
+    </div>`;
+}
+
+function renderExampleRankRow() {
+  return `
+    <div class="rank-row example">
+      <div class="rank-left">
+        <div class="rank-num example">예</div>
+        <div class="rank-info">
+          <div class="rank-name">${escHtml(EXAMPLE_RANK.shop)}<span class="rank-example-badge">예시</span></div>
+          <div class="rank-meta"><a class="rank-insta" href="https://www.instagram.com/${encodeURIComponent(EXAMPLE_RANK.insta)}/" target="_blank" rel="noopener noreferrer">@${escHtml(EXAMPLE_RANK.insta)}</a></div>
+          <div class="rank-example-sub">이런 식으로 샵 이름과 인스타가 표시돼요</div>
+        </div>
+      </div>
+    </div>`;
+}
+
+function renderRankBoard(listId, countId) {
+  const all = rankRows;
+  const countEl = $(countId);
+  const listEl = $(listId);
+  if (!countEl || !listEl) return;
+
+  if (!rankLoaded && !rankError) {
+    countEl.textContent = '불러오는 중';
+    listEl.innerHTML = `<div class="rank-empty">만점 기록을 불러오는 중... ⏳</div>`;
+    return;
+  }
+
+  if (rankError && !rankLoaded) {
+    countEl.textContent = '불러오기 실패';
+    listEl.innerHTML = `<div class="rank-empty">만점 기록을 불러오지 못했어요.<br>네트워크 상태를 확인하고 다시 시도해 주세요.<br><button type="button" class="rank-retry">다시 불러오기</button></div>`;
+    const retryBtn = listEl.querySelector('.rank-retry');
+    if (retryBtn) retryBtn.addEventListener('click', () => { rankError = false; fetchRanks(); });
+    return;
+  }
+
+  const filtered = rankFilter === 'all' ? all : all.filter(r => String(r.mode) === String(rankFilter));
+  countEl.textContent = `${filtered.length}명 등록`;
+
+  if (!filtered.length) {
+    if (rankFilter === 'all') {
+      listEl.innerHTML = `${renderExampleRankRow()}<div class="rank-empty">아직 등록된 만점자가 없어요.<span class="rank-empty-cta">첫 번째 만점 도전자 기록을 남겨 보세요!</span></div>`;
+    } else {
+      listEl.innerHTML = `<div class="rank-empty">아직 등록된 만점자가 없어요.<span class="rank-empty-cta">첫 번째 만점 도전자 기록을 남겨 보세요!</span></div>`;
+    }
+    return;
+  }
+
+  let html = filtered.slice(0, 20).map((r, i) => renderRankRow(r, i)).join('');
+  if (rankFilter === 'all') html += renderExampleRankRow();
+  listEl.innerHTML = html;
+}
+
+function renderAllRankBoards() {
+  syncRankTabs();
+  renderRankBoard('introRankList', 'introRankCount');
+  renderRankBoard('resultRankList', 'resultRankCount');
+}
+
+function showScreen(name) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  $(`screen-${name}`).classList.add('active');
+  if (name === 'intro' || name === 'result') renderAllRankBoards();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function setStepper(step) {
+  ['chip1', 'chip2', 'chip3', 'chip4'].forEach((id, i) => {
+    const el = $(id);
+    el.className = 'step-chip' + (i + 1 < step ? ' done' : (i + 1 === step ? ' active' : ''));
+  });
+  $('step1Pane').style.display = step === 1 ? 'block' : 'none';
+  $('step2Pane').style.display = step === 2 ? 'block' : 'none';
+  $('step3Pane').style.display = step === 3 ? 'block' : 'none';
+  $('step4Pane').style.display = step === 4 ? 'block' : 'none';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function renderEyeLibrary() {
+  const grid = $('eyeLibGrid');
+  grid.innerHTML = '';
+  ALL_CASES.forEach((c) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'eye-lib-btn';
+    btn.innerHTML = `
+      <img src="${c.before}" alt="${c.title}">
+      <div class="eye-lib-meta">
+        <div class="name">${c.shortTag}</div>
+        <div class="sub">${c.title}</div>
+      </div>`;
+    btn.addEventListener('click', () => startSession([c]));
+    grid.appendChild(btn);
+  });
+}
+
+function renderRodGrid() {
+  const grid = $('rodGrid');
+  grid.innerHTML = '';
+  RODS.forEach(r => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'rod-card';
+    btn.innerHTML = `
+      <div class="rod-img-wrap">
+        <img src="${r.img}" alt="${r.name}">
+        <span class="rod-check">✓</span>
+      </div>
+      <div class="rod-body">
+        <div class="rod-name">${r.name}</div>
+        <div class="rod-hint">${r.hint}</div>
+      </div>`;
+    btn.addEventListener('click', () => {
+      selectedRod = r.id;
+      grid.querySelectorAll('.rod-card').forEach(c => c.classList.remove('selected'));
+      btn.classList.add('selected');
+      updateStep1Btn();
+    });
+    grid.appendChild(btn);
+  });
+}
+
+document.querySelectorAll('.size-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    selectedSize = btn.dataset.size;
+    document.querySelectorAll('.size-btn').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    updateStep1Btn();
+  });
+});
+
+function updateStep1Btn() {
+  const b = $('btnToStep2');
+  if (selectedRod && selectedSize) {
+    b.disabled = false;
+    b.textContent = '다음: 양쪽 눈에 테이프·롯드 붙이기';
+  } else if (selectedRod) {
+    b.disabled = true;
+    b.textContent = '사이즈(S·M·L)도 골라 주세요';
+  } else if (selectedSize) {
+    b.disabled = true;
+    b.textContent = '실리콘 롯드도 골라 주세요';
+  } else {
+    b.disabled = true;
+    b.textContent = '롯드와 사이즈를 선택하세요';
+  }
+}
+
+function loadCase(i) {
+  const c = deck[i];
+  selectedRod = null;
+  selectedSize = null;
+  placed = {};
+  usedAutoPlace = false;
+  usedWindAuto = false;
+
+  $('progressFill').style.width = `${((i + 1) / deck.length) * 100}%`;
+  $('progressLabel').textContent = `CASE ${i + 1} / ${deck.length}`;
+  $('s1ImgBefore').src = c.before;
+  $('s4ImgBefore').src = c.before;
+  $('s4ImgAfter').src = c.after;
+  $('caseMeta').innerHTML = c.meta.map(([k, v]) => `<span class="meta-chip">${k} <strong>${v}</strong></span>`).join('');
+  $('caseQuote').textContent = c.quote;
+
+  document.querySelectorAll('.rod-card').forEach(card => card.classList.remove('selected'));
+  document.querySelectorAll('.size-btn').forEach(b => b.classList.remove('selected'));
+  updateStep1Btn();
+  setStepper(1);
+}
+
+/* STEP 2: Drag & drop tape and mucosa-anchored rods */
+function setupStep2() {
+  const r = rodObj(selectedRod);
+  $('chosenRodLabel').textContent = `${r.name} · ${selectedSize}`;
+  $('simStage').querySelectorAll('.sim-item').forEach(el => el.remove());
+  Object.values(TARGETS).forEach(t => $(t.zoneId).classList.remove('locked'));
+  placed = {};
+  usedAutoPlace = false;
+  updateSimStatus('테이프를 먼저 눈 밑에 붙여 주세요!', '');
+  $('simCount').textContent = '0 / 4 완료';
+  $('btnToStep3').disabled = true;
+  $('btnToStep3').textContent = '양쪽 테이프·롯드를 모두 붙여 주세요';
+
+  const tray = $('trayGrid');
+  tray.innerHTML = '';
+
+  const items = [
+    { key: 'tapeL', label: '언더 테이프 (우)', img: 'img/tape_strip.png', kind: 'tape' },
+    { key: 'tapeR', label: '언더 테이프 (좌)', img: 'img/tape_strip.png', kind: 'tape' },
+    { key: 'rodL',  label: `${r.id} 롯드 (우)`, img: r.cut, kind: 'rod' },
+    { key: 'rodR',  label: `${r.id} 롯드 (좌)`, img: r.cut, kind: 'rod' },
+  ];
+
+  items.forEach(item => {
+    const slot = document.createElement('div');
+    slot.className = 'tray-slot';
+    slot.dataset.key = item.key;
+    slot.innerHTML = `<img src="${item.img}" alt="${item.label}"><span>${item.label}</span>`;
+    slot.addEventListener('pointerdown', (e) => startTrayDrag(e, item, slot));
+    tray.appendChild(slot);
+  });
+}
+
+function updateSimStatus(text, type) {
+  const el = $('simMsg');
+  el.textContent = text;
+  el.className = 'msg' + (type ? ' ' + type : '');
+}
+
+function snapPlaceItem(key, imgSrc) {
+  const t = TARGETS[key];
+  const stage = $('simStage');
+  const el = document.createElement('div');
+  el.className = `sim-item ${t.kind}-item locked`;
+  el.style.left = `${t.x}%`;
+  el.style.top = `${t.y}%`;
+  el.style.width = `${t.w}%`;
+  el.innerHTML = `<img src="${imgSrc}" alt="${t.label}">`;
+  stage.appendChild(el);
+  $(t.zoneId).classList.add('locked');
+
+  const slot = $('trayGrid').querySelector(`[data-key="${key}"]`);
+  if (slot) {
+    slot.classList.add('placed');
+    slot.querySelector('span').textContent = '밀착 완료 ✓';
+  }
+  placed[key] = true;
+
+  try { if (navigator.vibrate) navigator.vibrate(25); } catch (e) {}
+
+  const cnt = Object.keys(placed).length;
+  $('simCount').textContent = `${cnt} / 4 완료`;
+
+  if (cnt === 4) {
+    updateSimStatus('완벽해요! 이제 롯드 위로 속눈썹을 올려 볼까요 ✓', 'ok');
+    $('btnToStep3').disabled = false;
+    $('btnToStep3').textContent = '다음: 롯드 위로 속눈썹 올리기 (와인딩)';
+  } else if (t.kind === 'tape') {
+    updateSimStatus(`${t.label} 부착 완료! 다음 도구도 올려 보세요`, 'ok');
+  } else {
+    updateSimStatus(`${t.label} 밀착 완료! 반대쪽도 맞춰 보세요`, 'ok');
+  }
+}
+
+function startTrayDrag(e, item) {
+  if (placed[item.key]) return;
+  e.preventDefault();
+
+  const stage = $('simStage');
+  const rect = stage.getBoundingClientRect();
+  const target = TARGETS[item.key];
+  const ghostW = (target.w / 100) * rect.width;
+
+  const ghost = document.createElement('div');
+  ghost.className = 'drag-ghost';
+  ghost.style.width = `${ghostW}px`;
+  ghost.style.left = `${e.clientX}px`;
+  ghost.style.top = `${e.clientY}px`;
+  ghost.innerHTML = `<img src="${item.img}" alt="">`;
+  document.body.appendChild(ghost);
+
+  const onMove = (ev) => {
+    ghost.style.left = `${ev.clientX}px`;
+    ghost.style.top = `${ev.clientY}px`;
+  };
+
+  const onUp = (ev) => {
+    document.removeEventListener('pointermove', onMove);
+    document.removeEventListener('pointerup', onUp);
+    document.removeEventListener('pointercancel', onUp);
+    ghost.remove();
+
+    const sRect = stage.getBoundingClientRect();
+    const px = ((ev.clientX - sRect.left) / sRect.width) * 100;
+    const py = ((ev.clientY - sRect.top) / sRect.height) * 100;
+
+    const candidates = item.kind === 'tape' ? ['tapeL', 'tapeR'] : ['rodL', 'rodR'];
+    let matchedKey = null;
+    let bestDist = 999;
+
+    for (const ck of candidates) {
+      if (placed[ck]) continue;
+      const ct = TARGETS[ck];
+      const dx = Math.abs(px - ct.x);
+      const dy = item.kind === 'rod' ? Math.abs(py - (ct.y - 6.0)) : Math.abs(py - ct.y);
+      const d = Math.hypot(dx, dy);
+      if (dx <= 13.5 && dy <= 12 && d < bestDist) {
+        bestDist = d;
+        matchedKey = ck;
+      }
+    }
+
+    if (matchedKey) {
+      snapPlaceItem(matchedKey, item.img);
+    } else if (px >= 0 && px <= 100 && py >= 0 && py <= 100) {
+      if (item.kind === 'rod') {
+        if (py < 41) updateSimStatus('조금 높아요! 속눈썹 뿌리 바로 위 라인으로 내려 주세요', 'warn');
+        else if (py > 54) updateSimStatus('점막 쪽으로 내려갔어요! 살짝 위로 올려 주세요', 'warn');
+        else updateSimStatus('눈 중앙 속눈썹 라인에 맞춰 주세요', 'warn');
+      } else {
+        if (py < 52) updateSimStatus('언더 테이프는 아래 속눈썹 라인(눈 밑)에 붙여 주세요', 'warn');
+        else if (py > 68) updateSimStatus('조금 낮아요! 아래 속눈썹을 덮도록 살짝 올려 주세요', 'warn');
+        else updateSimStatus('눈 밑 중앙에 수평으로 맞춰 주세요', 'warn');
+      }
+    }
+  };
+
+  document.addEventListener('pointermove', onMove, { passive: false });
+  document.addEventListener('pointerup', onUp);
+  document.addEventListener('pointercancel', onUp);
+}
+
+$('btnToggleGuide').addEventListener('click', () => {
+  const stage = $('simStage');
+  stage.classList.toggle('hide-guides');
+  const off = stage.classList.contains('hide-guides');
+  $('btnToggleGuide').textContent = off ? '가이드라인 OFF' : '가이드라인 ON';
+  $('btnToggleGuide').classList.toggle('active', !off);
+});
+
+$('btnAutoPlace').addEventListener('click', () => {
+  const r = rodObj(selectedRod);
+  usedAutoPlace = true;
+  if (!placed.tapeL) snapPlaceItem('tapeL', 'img/tape_strip.png');
+  if (!placed.tapeR) snapPlaceItem('tapeR', 'img/tape_strip.png');
+  if (!placed.rodL) snapPlaceItem('rodL', r.cut);
+  if (!placed.rodR) snapPlaceItem('rodR', r.cut);
+});
+
+$('btnToStep2').addEventListener('click', () => {
+  if (!selectedRod || !selectedSize) return;
+  setupStep2();
+  setStepper(2);
+});
+
+$('btnBackToStep1').addEventListener('click', () => setStepper(1));
+$('btnBackToStep2FromWind').addEventListener('click', () => { setupStep2(); setStepper(2); });
+$('btnBackToStep3').addEventListener('click', () => {
+  refundCurrentIfScored();
+  setupStep3Wind();
+  setStepper(3);
+});
+
+function refundCurrentIfScored() {
+  if (history.length > idx) {
+    const popped = history.pop();
+    totalScore = Math.max(0, totalScore - popped.pts);
+    $('topScore').textContent = `${totalScore}점`;
+  }
+}
+
+$('chip1').addEventListener('click', () => { refundCurrentIfScored(); setStepper(1); });
+$('chip2').addEventListener('click', () => {
+  if (selectedRod && selectedSize) { refundCurrentIfScored(); setupStep2(); setStepper(2); }
+});
+$('chip3').addEventListener('click', () => {
+  if (selectedRod && selectedSize && Object.keys(placed).length === 4) { refundCurrentIfScored(); setupStep3Wind(); setStepper(3); }
+});
+
+/* STEP 3: Delicate eyelash winding staying strictly inside silicone rod height */
+function buildWindLashes() {
+  windLashes = [];
+  const eyes = [
+    { cx: 30.0, x0: 21.8, x1: 38.2, dir: -1 },
+    { cx: 69.0, x0: 60.8, x1: 77.2, dir: 1 },
+  ];
+  const rodH = ROD_HEIGHT_PCT[selectedRod] || 15.0;
+  const maxSafeLen = Math.min(rodH * 0.72, 10.6);
+
+  eyes.forEach((eye) => {
+    const count = 25;
+    for (let i = 0; i < count; i++) {
+      const t = i / (count - 1);
+      const rx = eye.x0 + (eye.x1 - eye.x0) * t;
+      const arch = Math.sin(t * Math.PI);
+      const ry = 52.3 - arch * 0.9;
+      const shapeFactor = 0.56 + 0.44 * arch;
+      const upLen = maxSafeLen * shapeFactor * (0.94 + ((i % 3) * 0.03));
+      const downLen = 3.2 + arch * 1.4;
+      const fanX = (t - 0.5) * 1.85;
+      const downX = (t - 0.5) * 1.1 + Math.sin(i * 1.9) * 0.35;
+      windLashes.push({
+        rx, ry, upLen, downLen, fanX, downX,
+        width: 0.72 + arch * 0.24 + ((i % 2) * 0.08),
+        shade: 16 + (i % 4) * 5,
+        progress: 0,
+      });
+    }
+  });
+}
+
+function drawWindCanvas() {
+  const canvas = $('windCanvas');
+  const stage = $('windStage');
+  const rect = stage.getBoundingClientRect();
+  if (rect.width === 0 || rect.height === 0) return;
+
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  if (canvas.width !== Math.round(rect.width * dpr) || canvas.height !== Math.round(rect.height * dpr)) {
+    canvas.width = Math.round(rect.width * dpr);
+    canvas.height = Math.round(rect.height * dpr);
+  }
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, rect.width, rect.height);
+
+  const W = rect.width;
+  const H = rect.height;
+
+  windLashes.forEach(l => {
+    const x0 = (l.rx / 100) * W;
+    const y0 = (l.ry / 100) * H;
+    const p = l.progress;
+
+    const downTipX = x0 + (l.downX / 100) * W;
+    const downTipY = y0 + (l.downLen / 100) * H;
+    const upTipX = x0 + (l.fanX / 100) * W;
+    const upTipY = y0 - (l.upLen / 100) * H;
+
+    const tipX = downTipX + (upTipX - downTipX) * p;
+    const tipY = downTipY + (upTipY - downTipY) * p;
+    const cpX = (x0 + tipX) * 0.5 + (p * (l.fanX * 0.12) / 100) * W;
+    const cpY = (y0 + tipY) * 0.5;
+
+    const v = l.shade;
+    const baseW = Math.max(0.75, l.width * (W / 380));
+
+    const m1x = (x0 + cpX) * 0.5;
+    const m1y = (y0 + cpY) * 0.5;
+    ctx.beginPath();
+    ctx.moveTo(x0, y0);
+    ctx.lineTo(m1x, m1y);
+    ctx.lineCap = 'round';
+    ctx.lineWidth = baseW * 1.15;
+    ctx.strokeStyle = `rgba(${v}, ${v - 2}, ${v - 4}, ${0.84 + p * 0.1})`;
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(m1x, m1y);
+    ctx.lineTo(cpX, cpY);
+    ctx.lineWidth = baseW * 0.85;
+    ctx.strokeStyle = `rgba(${v}, ${v - 1}, ${v - 3}, ${0.80 + p * 0.12})`;
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(cpX, cpY);
+    ctx.lineTo(tipX, tipY);
+    ctx.lineWidth = Math.max(0.38, baseW * 0.42);
+    ctx.strokeStyle = `rgba(${v + 4}, ${v + 2}, ${v}, ${0.72 + p * 0.16})`;
+    ctx.stroke();
+
+    if (p > 0.72) {
+      ctx.beginPath();
+      ctx.moveTo(x0 + 0.3, y0 - 0.8);
+      ctx.lineTo(cpX + 0.3, cpY - 0.8);
+      ctx.lineWidth = 0.45;
+      ctx.strokeStyle = `rgba(255, 250, 240, ${(p - 0.72) * 0.35})`;
+      ctx.stroke();
+    }
+  });
+}
+
+function updateWindProgress() {
+  if (!windLashes.length) return;
+  const avg = windLashes.reduce((s, l) => s + l.progress, 0) / windLashes.length;
+  const pct = Math.min(100, Math.round(avg * 100));
+  $('windCount').textContent = `${pct}%`;
+  $('windPctText').textContent = `${pct}%`;
+  const fill = $('windBarFill');
+  fill.style.width = `${pct}%`;
+
+  const msg = $('windMsg');
+  if (pct >= 82) {
+    fill.classList.add('done');
+    msg.textContent = '완벽한 11자 와인딩 완료! ✓';
+    msg.className = 'msg ok';
+    $('btnToStep4').disabled = false;
+    $('btnToStep4').textContent = '다음: 시술 결과 비교하기';
+  } else if (pct >= 40) {
+    fill.classList.remove('done');
+    msg.textContent = '좋아요! 남은 가닥도 위쪽으로 쓸어 올려 주세요';
+    msg.className = 'msg';
+    $('btnToStep4').disabled = true;
+    $('btnToStep4').textContent = '속눈썹을 80% 이상 올려 주세요';
+  } else {
+    fill.classList.remove('done');
+    msg.textContent = '아래 속눈썹을 롯드 위로 쓸어 올리세요';
+    msg.className = 'msg';
+    $('btnToStep4').disabled = true;
+    $('btnToStep4').textContent = '속눈썹을 80% 이상 올려 주세요';
+  }
+}
+
+function setupStep3Wind() {
+  const r = rodObj(selectedRod);
+  usedWindAuto = false;
+  const holder = $('windStaticItems');
+  holder.innerHTML = '';
+  ['tapeL', 'tapeR', 'rodL', 'rodR'].forEach(key => {
+    const t = TARGETS[key];
+    const el = document.createElement('div');
+    el.className = `sim-item ${t.kind}-item locked`;
+    el.style.left = `${t.x}%`;
+    el.style.top = `${t.y}%`;
+    el.style.width = `${t.w}%`;
+    el.innerHTML = `<img src="${t.kind === 'tape' ? 'img/tape_strip.png' : r.cut}" alt="">`;
+    holder.appendChild(el);
+  });
+
+  buildWindLashes();
+  setTimeout(() => { drawWindCanvas(); updateWindProgress(); }, 40);
+}
+
+function applyBrush(clientX, clientY, dy) {
+  const stage = $('windStage');
+  const rect = stage.getBoundingClientRect();
+  if (!rect.width) return;
+  const px = ((clientX - rect.left) / rect.width) * 100;
+  const py = ((clientY - rect.top) / rect.height) * 100;
+
+  let changed = false;
+  const liftAmt = dy < -1 ? Math.min(0.45, Math.abs(dy) * 0.032) : 0.14;
+
+  windLashes.forEach(l => {
+    const dx = Math.abs(px - l.rx);
+    const dyFromRoot = Math.abs(py - (l.ry - 2.0));
+    if (dx < 5.2 && dyFromRoot < 14.5) {
+      const next = Math.min(1, l.progress + liftAmt * (1 - dx / 6.0));
+      if (next > l.progress) {
+        l.progress = next;
+        changed = true;
+      }
+    }
+  });
+
+  if (changed) {
+    drawWindCanvas();
+    updateWindProgress();
+  }
+}
+
+const windCanvas = $('windCanvas');
+windCanvas.addEventListener('pointerdown', (e) => {
+  e.preventDefault();
+  windDragging = true;
+  windLastPos = { x: e.clientX, y: e.clientY };
+  windCanvas.setPointerCapture?.(e.pointerId);
+  applyBrush(e.clientX, e.clientY, -4);
+});
+windCanvas.addEventListener('pointermove', (e) => {
+  if (!windDragging) return;
+  e.preventDefault();
+  const dy = windLastPos ? (e.clientY - windLastPos.y) : -4;
+  windLastPos = { x: e.clientX, y: e.clientY };
+  applyBrush(e.clientX, e.clientY, dy);
+});
+windCanvas.addEventListener('pointerup', () => { windDragging = false; windLastPos = null; });
+windCanvas.addEventListener('pointercancel', () => { windDragging = false; windLastPos = null; });
+window.addEventListener('resize', () => { if ($('step3Pane').style.display !== 'none') drawWindCanvas(); });
+
+$('btnWindReset').addEventListener('click', () => { usedWindAuto = false; buildWindLashes(); drawWindCanvas(); updateWindProgress(); });
+$('btnWindAuto').addEventListener('click', () => { usedWindAuto = true; windLashes.forEach(l => { l.progress = 1; }); drawWindCanvas(); updateWindProgress(); });
+
+$('btnToStep3').addEventListener('click', () => {
+  if (Object.keys(placed).length < 4) return;
+  setupStep3Wind();
+  setStepper(3);
+});
+
+/* STEP 4: Before/After compare */
+function syncCompareWidth() {
+  const st = $('compareStage');
+  if (st.clientWidth > 0) st.style.setProperty('--stage-w', st.clientWidth + 'px');
+}
+function setCompare(val) {
+  $('afterWrap').style.width = val + '%';
+  $('compareHandle').style.left = val + '%';
+}
+$('compareRange').addEventListener('input', (e) => setCompare(e.target.value));
+window.addEventListener('resize', syncCompareWidth);
+
+$('btnToStep4').addEventListener('click', () => {
+  const c = deck[idx];
+  const rodOk = selectedRod === c.answerRod;
+  const sizeOk = selectedSize === c.answerSize;
+  const choicePts = (rodOk && sizeOk) ? 60 : (rodOk ? 38 : (sizeOk ? 18 : 0));
+  const simPts = usedAutoPlace ? 10 : 20;
+  const windPts = usedWindAuto ? 10 : 20;
+  const pts = choicePts + simPts + windPts;
+  totalScore += pts;
+  $('topScore').textContent = `${totalScore}점`;
+
+  history.push({
+    title: c.title,
+    before: c.before,
+    pts,
+    pick: `${rodObj(selectedRod).name}·${selectedSize}`,
+    ans: `${rodObj(c.answerRod).name}·${c.answerSize}`
+  });
+
+  const badge = $('fbBadge');
+  badge.className = 'fb-badge ' + (pts >= 90 ? 'perfect' : pts >= 65 ? 'partial' : 'miss');
+  badge.textContent = pts === 100 ? '완벽한 시술 설계!' : (rodOk ? '롯드 적중 · 디테일 체크' : '다시 설계해 볼까요?');
+  $('fbPoints').textContent = `+${pts}점`;
+  $('fbAnswer').textContent = `권장 정답: ${rodObj(c.answerRod).name} · ${c.answerSize} 사이즈`;
+  $('fbBreakdown').innerHTML = `
+    <span class="fb-mini">롯드 선택 ${choicePts}/60</span>
+    <span class="fb-mini">부착 ${simPts}/20</span>
+    <span class="fb-mini">와인딩 ${windPts}/20</span>
+  `;
+  $('fbExplain').textContent = c.explain;
+  $('fbTip').innerHTML = `<strong>쩡원장 실전 팁 ·</strong> ${c.tip}`;
+  $('btnNext').textContent = idx === deck.length - 1 ? '최종 원장 등급 보기' : '다음 케이스로 넘어가기';
+
+  setStepper(4);
+  setTimeout(() => { syncCompareWidth(); setCompare(55); $('compareRange').value = 55; }, 50);
+});
+
+$('btnNext').addEventListener('click', () => {
+  if (idx < deck.length - 1) {
+    idx++;
+    loadCase(idx);
+  } else {
+    showResult();
+  }
+});
+
+function showResult() {
+  const maxScore = deck.length * 100;
+  const ratio = maxScore > 0 ? totalScore / maxScore : 0;
+  sessionElapsedSec = sessionStartMs ? Math.max(1, Math.round((Date.now() - sessionStartMs) / 1000)) : 1;
+  const isRankMode = deck.length === 8 || deck.length === 5;
+  const isPerfect = isRankMode && totalScore === maxScore;
+
+  let rank = '입문 원장';
+  let msg = '눈매별 롯드 곡률과 부착 라인을 한 번 더 익히면 실력이 확 뜁니다!';
+  if (ratio >= 0.92) {
+    rank = '수석 심사위원급 🏆';
+    msg = '다양한 눈매 설계부터 테이프·롯드 밀착, 와인딩까지 완벽해요! 6~8주 유지력 걱정 없는 실력입니다.';
+  } else if (ratio >= 0.72) {
+    rank = '롯드 마스터';
+    msg = '거의 다 맞히셨어요! 사이즈와 밀착 감각만 살짝 다듬으면 완벽합니다.';
+  } else if (ratio >= 0.5) {
+    rank = '실전 디자이너';
+    msg = '기본 감각이 좋으세요! 쩡원장 해설을 참고해 까다로운 눈매도 다시 연습해 보세요.';
+  }
+
+  $('resultRank').textContent = rank;
+  $('resultScore').innerHTML = `${totalScore}<span> / ${maxScore}</span>`;
+  $('resultMsg').textContent = msg;
+
+  const boxWrap = $('perfectBoxWrap');
+  if (isPerfect) {
+    registeringRank = false;
+    let savedShop = '';
+    let savedInsta = '';
+    try {
+      savedShop = sessionStorage.getItem('rod_last_shop') || '';
+      savedInsta = sessionStorage.getItem('rod_last_insta') || '';
+    } catch (e) {}
+    boxWrap.innerHTML = `
+      <div class="perfect-box">
+        <div class="perfect-title">만점 달성! 명예의 전당 등록</div>
+        <div class="perfect-sub">${deck.length === 8 ? '전체 8종 마스터' : '랜덤 5종 실전 테스트'} ${maxScore}점 · 기록 <strong>${formatDuration(sessionElapsedSec)}</strong><br>샵 이름과 인스타 아이디를 남기면 아래 실시간 랭킹에 올라가고, 아이디를 눌러 서로 방문할 수 있어요.</div>
+        <div class="perfect-form" id="perfectForm">
+          <div class="perfect-field">
+            <label class="perfect-label" for="shopInput">샵 이름 <span style="color:var(--bad)">*</span></label>
+            <input type="text" class="perfect-input" id="shopInput" maxlength="20" placeholder="예: 뷰티더영 위례본점" value="${escHtml(savedShop)}" autocomplete="off">
+          </div>
+          <div class="perfect-field">
+            <label class="perfect-label" for="instaInput">인스타 아이디 <span style="color:var(--bad)">*</span></label>
+            <input type="text" class="perfect-input" id="instaInput" maxlength="32" placeholder="예: @beauty_the_young_" value="${escHtml(savedInsta ? '@' + savedInsta : '')}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="email">
+          </div>
+          <p class="perfect-error" id="perfectError" role="alert"></p>
+          <button type="button" class="perfect-btn" id="btnRegisterRank">등록</button>
+        </div>
+      </div>`;
+    const mode = deck.length;
+    const score = totalScore;
+    const sec = sessionElapsedSec;
+    const btn = $('btnRegisterRank');
+    const errEl = $('perfectError');
+    btn.addEventListener('click', async () => {
+      if (registeringRank) return;
+      const shop = ($('shopInput').value || '').trim().replace(/\s+/g, ' ').slice(0, 20);
+      if (!shop) {
+        errEl.textContent = '샵 이름을 입력해 주세요.';
+        $('shopInput').focus();
+        return;
+      }
+      const norm = normalizeInsta($('instaInput').value || '');
+      if (!norm.insta) {
+        errEl.textContent = '인스타 아이디를 입력해 주세요. (예: @beauty_the_young_)';
+        $('instaInput').focus();
+        return;
+      }
+      if (norm.hadInvalid) {
+        errEl.textContent = '인스타 아이디는 영문, 숫자, 밑줄(_), 마침표(.)만 입력할 수 있어요.';
+        $('instaInput').focus();
+        return;
+      }
+      if (norm.length > 30) {
+        errEl.textContent = '인스타 아이디는 30자 이하로 입력해 주세요.';
+        $('instaInput').focus();
+        return;
+      }
+      errEl.textContent = '';
+      registeringRank = true;
+      btn.disabled = true;
+      btn.textContent = '등록 중...';
+      try {
+        const savedShop = await saveRankingEntry(shop, norm.insta, mode, score, sec);
+        const refreshed = await fetchRanks();
+        rankFilter = 'all';
+        renderAllRankBoards();
+        const myIdx = findMyRankIndex(rankRows, savedShop, norm.insta, mode);
+        const rankTxt = myIdx >= 0 ? ` 현재 전체 ${myIdx + 1}위` : (refreshed ? '' : ' · 랭킹 목록은 잠시 후 다시 불러와 주세요');
+        boxWrap.innerHTML = `
+          <div class="perfect-box">
+            <div class="perfect-done">명예의 전당 등록 완료!${rankTxt} · ${escHtml(savedShop)} <a class="rank-insta" href="https://www.instagram.com/${encodeURIComponent(norm.insta)}/" target="_blank" rel="noopener noreferrer">@${escHtml(norm.insta)}</a> (${formatDuration(sec)})</div>
+          </div>`;
+      } catch (e) {
+        registeringRank = false;
+        btn.disabled = false;
+        btn.textContent = '등록';
+        errEl.textContent = '등록에 실패했어요. 네트워크를 확인한 뒤 다시 시도해 주세요.';
+      }
+    });
+  } else if (isRankMode) {
+    boxWrap.innerHTML = `<div class="perfect-hint">소요 시간 ${formatDuration(sessionElapsedSec)} · <strong>${maxScore}점 만점</strong> 달성 시 아래 명예의 전당에 이름을 올릴 수 있어요!</div>`;
+  } else {
+    boxWrap.innerHTML = `<div class="perfect-hint">집중 연습 모드입니다. <strong>전체 8종</strong> 또는 <strong>랜덤 5종</strong> 만점 달성 시 명예의 전당에 등록됩니다.</div>`;
+  }
+
+  $('summaryList').innerHTML = history.map((h, i) => `
+    <div class="summary-item">
+      <div class="left">
+        <img src="${h.before}" alt="${h.title}">
+        <div>
+          <div class="title">CASE ${i + 1} · ${h.title}</div>
+          <div class="sub">선택: ${h.pick} / 정답: ${h.ans}</div>
+        </div>
+      </div>
+      <div class="summary-pts" style="color:${h.pts >= 90 ? 'var(--ok)' : h.pts >= 65 ? 'var(--warn)' : 'var(--bad)'}">${h.pts}점</div>
+    </div>`).join('');
+
+  showScreen('result');
+}
+
+function startSession(cases) {
+  deck = cases;
+  idx = 0;
+  totalScore = 0;
+  history = [];
+  sessionStartMs = Date.now();
+  sessionElapsedSec = 0;
+  lastRegisteredId = null;
+  registeringRank = false;
+  $('topScore').textContent = '0점';
+  renderRodGrid();
+  loadCase(0);
+  showScreen('game');
+}
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+$('btnHome').addEventListener('click', () => showScreen('intro'));
+$('btnResultHome').addEventListener('click', () => showScreen('intro'));
+$('btnStartAll').addEventListener('click', () => startSession([...ALL_CASES]));
+$('btnStartRandom').addEventListener('click', () => startSession(shuffle(ALL_CASES).slice(0, 5)));
+$('btnRetry').addEventListener('click', () => startSession([...deck]));
+
+document.querySelectorAll('.rank-tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    rankFilter = btn.dataset.filter;
+    renderAllRankBoards();
+  });
+});
+
+renderEyeLibrary();
+renderAllRankBoards();
+logVisitOnce();
+fetchRanks();
+</script>
+</body>
+</html>
