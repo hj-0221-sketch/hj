@@ -2386,6 +2386,58 @@
   .an-client-foot .legal-brand { margin-bottom: 4px; }
   .an-client-tm { font-weight: 700; color: #8A6500; margin-bottom: 4px; }
 
+  /* Copy summary sheet */
+  .an-copy {
+    position: fixed;
+    inset: 0;
+    z-index: 210;
+    background: rgba(43, 36, 28, 0.45);
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    overflow-y: auto;
+  }
+  .an-copy[hidden] { display: none; }
+  .an-copy-inner {
+    width: 100%;
+    max-width: 700px;
+    margin: auto 0 0;
+    background: var(--bg);
+    border-radius: 20px 20px 0 0;
+    padding: 18px 16px calc(20px + env(safe-area-inset-bottom));
+  }
+  @media (min-width: 720px) {
+    .an-copy { align-items: center; padding: 24px; }
+    .an-copy-inner { border-radius: 20px; }
+  }
+  .an-copy-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+  .an-copy-head h2 { margin: 2px 0 0; font-size: 19px; font-weight: 800; letter-spacing: -0.02em; }
+  .an-copy-help { margin: 0 0 10px; font-size: 12.5px; color: var(--text-sub); line-height: 1.55; }
+  .an-copy-text {
+    display: block;
+    width: 100%;
+    height: 300px;
+    margin-bottom: 10px;
+    padding: 12px;
+    border: 1px solid var(--line-soft);
+    border-radius: 12px;
+    background: #FFFFFF;
+    font: inherit;
+    font-size: 12.5px;
+    line-height: 1.6;
+    color: var(--text);
+    white-space: pre-wrap;
+    resize: none;
+    user-select: text;
+    -webkit-user-select: text;
+  }
+
   /* Toast */
   .an-toast {
     position: fixed;
@@ -2817,6 +2869,24 @@
         <button type="button" class="an-client-close" id="anClientClose">닫기</button>
       </div>
       <div id="anClientBody"></div>
+    </div>
+  </div>
+  <!-- COPY SUMMARY SHEET (selectable text for mini-app / iPhone) -->
+  <div class="an-copy" id="anCopySheet" hidden role="dialog" aria-modal="true" aria-label="상담 요약 복사">
+    <div class="an-copy-inner">
+      <div class="an-copy-head">
+        <div>
+          <div class="an-kicker">CONSULTATION NOTE</div>
+          <h2>상담 요약</h2>
+        </div>
+        <button type="button" class="an-client-close" id="anCopyClose">닫기</button>
+      </div>
+      <p class="an-copy-help">아래 내용을 길게 눌러 전체 선택한 뒤 복사해 카톡·메모·상담 기록에 붙여 넣으세요.</p>
+      <textarea class="an-copy-text" id="anCopyText" readonly spellcheck="false" autocapitalize="off"></textarea>
+      <div class="an-btn-row">
+        <button type="button" class="an-btn" id="anCopySelect">전체 선택</button>
+        <button type="button" class="an-btn" id="anCopyTry">클립보드에 복사</button>
+      </div>
     </div>
   </div>
   <div class="an-toast" id="anToast" role="status" aria-live="polite"></div>
@@ -4670,6 +4740,7 @@ fetchRanks();
 
   function openClient() {
     if (!anCurrentResult) return;
+    closeCopySheet();
     const r = computeResult();
     anCurrentResult = r;
     $id('anClientBody').innerHTML = clientHtml(r);
@@ -4710,29 +4781,50 @@ fetchRanks();
     return lines.join('\n');
   }
 
+  function openCopySheet(text) {
+    const sheet = $id('anCopySheet');
+    const ta = $id('anCopyText');
+    ta.value = text;
+    sheet.hidden = false;
+    sheet.scrollTop = 0;
+    try { ta.focus(); ta.setSelectionRange(0, 0); ta.scrollTop = 0; } catch (e) {}
+  }
+
+  function closeCopySheet() {
+    const sheet = $id('anCopySheet');
+    if (sheet && !sheet.hidden) sheet.hidden = true;
+  }
+
+  function execCopyFallback(text) {
+    let ok = false;
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-1000px';
+      document.body.appendChild(ta);
+      ta.select();
+      ok = document.execCommand('copy');
+      ta.remove();
+    } catch (e) { ok = false; }
+    return ok;
+  }
+
+  function tryClipboardCopy(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      return navigator.clipboard.writeText(text).then(() => true).catch(() => execCopyFallback(text));
+    }
+    return Promise.resolve(execCopyFallback(text));
+  }
+
   function copySummary() {
     if (!anCurrentResult) return;
     const text = summaryText(anCurrentResult);
-    const fallback = () => {
-      let ok = false;
-      try {
-        const ta = document.createElement('textarea');
-        ta.value = text;
-        ta.setAttribute('readonly', '');
-        ta.style.position = 'fixed';
-        ta.style.top = '-1000px';
-        document.body.appendChild(ta);
-        ta.select();
-        ok = document.execCommand('copy');
-        ta.remove();
-      } catch (e) { ok = false; }
-      toast(ok ? '상담 요약을 복사했습니다.' : '복사가 막혀 있습니다. 결과 카드 이미지를 저장해 사용해 주세요.');
-    };
-    if (navigator.clipboard && window.isSecureContext) {
-      navigator.clipboard.writeText(text).then(() => toast('상담 요약을 복사했습니다.')).catch(fallback);
-    } else {
-      fallback();
-    }
+    openCopySheet(text);
+    tryClipboardCopy(text).then((ok) => {
+      toast(ok ? '상담 요약을 복사했습니다.' : '아래 요약을 길게 눌러 복사해 주세요.');
+    });
   }
 
   /* ── PNG export (pure Canvas API) ────────────────────── */
@@ -4989,6 +5081,7 @@ fetchRanks();
     anStep = 0;
     anCurrentResult = null;
     closeClient();
+    closeCopySheet();
     renderAnalyzerUI();
     const card = $id('anCheckCard');
     if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -5048,7 +5141,7 @@ fetchRanks();
     Array.prototype.forEach.call(document.querySelectorAll('.mode-tab'), (b) => {
       b.classList.toggle('active', (b.dataset.mode === 'analyzer') === isAn);
     });
-    if (name !== 'analyzer') closeClient();
+    if (name !== 'analyzer') { closeClient(); closeCopySheet(); }
   }
 
   /* ── Events & init ───────────────────────────────────── */
@@ -5099,6 +5192,18 @@ fetchRanks();
     });
 
     $id('anClientClose').addEventListener('click', closeClient);
+    $id('anCopyClose').addEventListener('click', closeCopySheet);
+    $id('anCopySelect').addEventListener('click', () => {
+      const ta = $id('anCopyText');
+      try { ta.focus(); ta.select(); ta.setSelectionRange(0, ta.value.length); } catch (e) {}
+      toast('요약 전체를 선택했습니다.');
+    });
+    $id('anCopyTry').addEventListener('click', () => {
+      const ta = $id('anCopyText');
+      tryClipboardCopy(ta.value).then((ok) => {
+        toast(ok ? '상담 요약을 복사했습니다.' : '아래 요약을 길게 눌러 복사해 주세요.');
+      });
+    });
 
     Array.prototype.forEach.call(document.querySelectorAll('.mode-tab'), (btn) => {
       btn.addEventListener('click', () => {
