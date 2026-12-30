@@ -1303,24 +1303,38 @@
   .rank-right {
     text-align: right;
     flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 1px;
+  }
+
+  .rank-score {
+    font-size: 15px;
+    font-weight: 900;
+    color: #6B4F00;
+    line-height: 1.15;
+    white-space: nowrap;
   }
 
   .rank-time {
-    font-size: 13px;
-    font-weight: 800;
-    color: #7A5C00;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-sub);
+    white-space: nowrap;
   }
 
   .rank-badge {
     display: inline-block;
-    margin-top: 2px;
+    margin-left: 3px;
     font-size: 10px;
     font-weight: 800;
     padding: 1px 6px;
     border-radius: 999px;
-    background: var(--surface);
-    border: 1px solid var(--line);
-    color: var(--text-sub);
+    background: var(--gold);
+    border: 1px solid var(--gold-deep);
+    color: #4A3500;
+    vertical-align: 2px;
   }
 
   .rank-empty {
@@ -1568,7 +1582,7 @@
 
     <div class="rank-card" id="introRankCard">
       <div class="rank-head">
-        <h2>만점자 명예의 전당</h2>
+        <h2>명예의 전당 · 실시간 랭킹</h2>
         <span class="rank-count" id="introRankCount">0명 등록</span>
       </div>
       <div class="rank-tabs" id="introRankTabs">
@@ -1577,7 +1591,7 @@
         <button type="button" class="rank-tab" data-filter="5">랜덤 5종</button>
       </div>
       <div class="rank-list" id="introRankList"></div>
-      <p class="rank-note">전체 8종(800점)·랜덤 5종(500점) 만점 시 등록 · 실시간으로 모든 도전자와 공유</p>
+      <p class="rank-note">전체 8종 720점+ · 랜덤 5종 450점+ (평균 90점 이상) 실시간 등록</p>
     </div>
   </section>
 
@@ -1765,7 +1779,7 @@
 
     <div class="rank-card" id="resultRankCard">
       <div class="rank-head">
-        <h2>만점자 명예의 전당</h2>
+        <h2>명예의 전당 · 실시간 랭킹</h2>
         <span class="rank-count" id="resultRankCount">0명 등록</span>
       </div>
       <div class="rank-tabs" id="resultRankTabs">
@@ -1774,7 +1788,7 @@
         <button type="button" class="rank-tab" data-filter="5">랜덤 5종</button>
       </div>
       <div class="rank-list" id="resultRankList"></div>
-      <p class="rank-note">실시간으로 모든 도전자와 만점 기록이 공유됩니다</p>
+      <p class="rank-note">전체 8종 720점+ · 랜덤 5종 450점+ (평균 90점 이상) · 실시간 기록 순으로 순위가 갱신됩니다</p>
     </div>
   </section>
 
@@ -2017,8 +2031,13 @@ function parseRankRow(row) {
   if (!shop) return null;
   const secNum = Math.round(Number(msg.sec));
   const sec = Number.isFinite(secNum) && secNum >= 1 ? secNum : 1;
+  const maxScore = msg.mode * 100;
   const scoreNum = Number(msg.score);
-  const score = Number.isFinite(scoreNum) && scoreNum > 0 ? scoreNum : (msg.mode === 8 ? 800 : 500);
+  // 점수 검증: 0 ~ 만점 범위 + 평균 90점 이상(8종 720 / 5종 450)만 랭킹에 반영 (레거시·비정상 행 차단)
+  if (typeof msg.score !== 'number' || !Number.isFinite(scoreNum)) return null;
+  if (scoreNum < 0 || scoreNum > maxScore) return null;
+  if (scoreNum < msg.mode * 90) return null;
+  const score = Math.round(scoreNum);
   const { insta } = normalizeInsta(msg.insta || '');
   const ts = Date.parse(row.created_at) || 0;
   return {
@@ -2034,8 +2053,14 @@ function parseRankRow(row) {
 
 function sortRankRows(rows) {
   rows.sort((a, b) => {
+    // 1) 평균 점수(득점률 score / mode) 높은 순
+    const rateDiff = b.score * a.mode - a.score * b.mode;
+    if (rateDiff !== 0) return rateDiff;
+    // 2) 동점 시 전체 8종 우선
     if (a.mode !== b.mode) return b.mode - a.mode;
+    // 3) 동점 시 클리어 시간 짧은 순
     if (a.sec !== b.sec) return a.sec - b.sec;
+    // 4) 동점 시 먼저 등록한 순
     if (a.ts !== b.ts) return a.ts - b.ts;
     return String(a.id).localeCompare(String(b.id));
   });
@@ -2047,7 +2072,7 @@ async function fetchRanks() {
   rankLoading = true;
   renderAllRankBoards();
   try {
-    const res = await fetch(`${SB_URL}?select=id,created_at,shop_name,message&event_type=eq.rod_rank&order=created_at.asc&limit=500`, {
+    const res = await fetch(`${SB_URL}?select=id,created_at,shop_name,message&event_type=eq.rod_rank&order=created_at.asc&limit=1000`, {
       headers: SB_HEADERS,
       cache: 'no-store'
     });
@@ -2139,18 +2164,19 @@ function syncRankTabs() {
 function renderRankRow(r, i) {
   const numCls = i === 0 ? 'top1' : i === 1 ? 'top2' : i === 2 ? 'top3' : '';
   const isMine = lastRegisteredId != null && String(r.id) === String(lastRegisteredId);
+  const isPerfect = r.score === r.mode * 100;
   return `
     <div class="rank-row${isMine ? ' mine' : ''}">
       <div class="rank-left">
         <div class="rank-num ${numCls}">${i + 1}</div>
         <div class="rank-info">
           <div class="rank-name">${escHtml(r.shop)}${isMine ? ' · 내 기록' : ''}</div>
-          <div class="rank-meta">${r.insta ? `<a class="rank-insta" href="https://www.instagram.com/${encodeURIComponent(r.insta)}/" target="_blank" rel="noopener noreferrer">@${escHtml(r.insta)}</a> · ` : ''}${r.mode === 8 ? '전체 8종' : '랜덤 5종'} · ${r.score}점 · ${formatShortDate(r.ts)}</div>
+          <div class="rank-meta">${r.insta ? `<a class="rank-insta" href="https://www.instagram.com/${encodeURIComponent(r.insta)}/" target="_blank" rel="noopener noreferrer">@${escHtml(r.insta)}</a> · ` : ''}${r.mode === 8 ? '전체 8종' : '랜덤 5종'} · ${formatShortDate(r.ts)}</div>
         </div>
       </div>
       <div class="rank-right">
+        <div class="rank-score">${r.score}점${isPerfect ? ' <span class="rank-badge">만점</span>' : ''}</div>
         <div class="rank-time">${formatDuration(r.sec)}</div>
-        <span class="rank-badge">${r.mode === 8 ? '800 만점' : '500 만점'}</span>
       </div>
     </div>`;
 }
@@ -2177,13 +2203,13 @@ function renderRankBoard(listId, countId) {
 
   if (!rankLoaded && !rankError) {
     countEl.textContent = '불러오는 중';
-    listEl.innerHTML = `<div class="rank-empty">만점 기록을 불러오는 중... ⏳</div>`;
+    listEl.innerHTML = `<div class="rank-empty">실시간 랭킹 기록을 불러오는 중... ⏳</div>`;
     return;
   }
 
   if (rankError && !rankLoaded) {
     countEl.textContent = '불러오기 실패';
-    listEl.innerHTML = `<div class="rank-empty">만점 기록을 불러오지 못했어요.<br>네트워크 상태를 확인하고 다시 시도해 주세요.<br><button type="button" class="rank-retry">다시 불러오기</button></div>`;
+    listEl.innerHTML = `<div class="rank-empty">실시간 랭킹 기록을 불러오지 못했어요.<br>네트워크 상태를 확인하고 다시 시도해 주세요.<br><button type="button" class="rank-retry">다시 불러오기</button></div>`;
     const retryBtn = listEl.querySelector('.rank-retry');
     if (retryBtn) retryBtn.addEventListener('click', () => { rankError = false; fetchRanks(); });
     return;
@@ -2194,9 +2220,9 @@ function renderRankBoard(listId, countId) {
 
   if (!filtered.length) {
     if (rankFilter === 'all') {
-      listEl.innerHTML = `${renderExampleRankRow()}<div class="rank-empty">아직 등록된 만점자가 없어요.<span class="rank-empty-cta">첫 번째 만점 도전자 기록을 남겨 보세요!</span></div>`;
+      listEl.innerHTML = `${renderExampleRankRow()}<div class="rank-empty">아직 등록된 90점+ 도전자가 없어요.<span class="rank-empty-cta">첫 번째 90점+ 도전자 기록을 남겨 보세요!</span></div>`;
     } else {
-      listEl.innerHTML = `<div class="rank-empty">아직 등록된 만점자가 없어요.<span class="rank-empty-cta">첫 번째 만점 도전자 기록을 남겨 보세요!</span></div>`;
+      listEl.innerHTML = `<div class="rank-empty">아직 등록된 90점+ 도전자가 없어요.<span class="rank-empty-cta">첫 번째 90점+ 도전자 기록을 남겨 보세요!</span></div>`;
     }
     return;
   }
@@ -2785,6 +2811,7 @@ function showResult() {
   const ratio = maxScore > 0 ? totalScore / maxScore : 0;
   sessionElapsedSec = sessionStartMs ? Math.max(1, Math.round((Date.now() - sessionStartMs) / 1000)) : 1;
   const isRankMode = deck.length === 8 || deck.length === 5;
+  const isQualified = isRankMode && totalScore >= maxScore * 0.9;
   const isPerfect = isRankMode && totalScore === maxScore;
 
   let rank = '입문 원장';
@@ -2805,8 +2832,10 @@ function showResult() {
   $('resultMsg').textContent = msg;
 
   const boxWrap = $('perfectBoxWrap');
-  if (isPerfect) {
+  if (isQualified) {
     registeringRank = false;
+    const avgPts = Math.round(totalScore / deck.length);
+    const formTitle = isPerfect ? '만점 달성! 실시간 랭킹 등록' : '90점+ 달성! 실시간 랭킹 등록';
     let savedShop = '';
     let savedInsta = '';
     try {
@@ -2815,8 +2844,8 @@ function showResult() {
     } catch (e) {}
     boxWrap.innerHTML = `
       <div class="perfect-box">
-        <div class="perfect-title">만점 달성! 명예의 전당 등록</div>
-        <div class="perfect-sub">${deck.length === 8 ? '전체 8종 마스터' : '랜덤 5종 실전 테스트'} ${maxScore}점 · 기록 <strong>${formatDuration(sessionElapsedSec)}</strong><br>샵 이름과 인스타 아이디를 남기면 아래 실시간 랭킹에 올라가고, 아이디를 눌러 서로 방문할 수 있어요.</div>
+        <div class="perfect-title">${formTitle}</div>
+        <div class="perfect-sub">${deck.length === 8 ? '전체 8종' : '랜덤 5종'} ${totalScore}점 / ${maxScore}점 (평균 ${avgPts}점) · 기록 <strong>${formatDuration(sessionElapsedSec)}</strong><br>샵 이름과 인스타 아이디를 남기면 아래 실시간 랭킹에 평균 점수 순으로 올라가고, 아이디를 눌러 서로 방문할 수 있어요.</div>
         <div class="perfect-form" id="perfectForm">
           <div class="perfect-field">
             <label class="perfect-label" for="shopInput">샵 이름 <span style="color:var(--bad)">*</span></label>
@@ -2869,10 +2898,20 @@ function showResult() {
         rankFilter = 'all';
         renderAllRankBoards();
         const myIdx = findMyRankIndex(rankRows, savedShop, norm.insta, mode);
-        const rankTxt = myIdx >= 0 ? ` 현재 전체 ${myIdx + 1}위` : (refreshed ? '' : ' · 랭킹 목록은 잠시 후 다시 불러와 주세요');
+        const modeList = rankRows.filter(r => r.mode === mode);
+        const myModeIdx = findMyRankIndex(modeList, savedShop, norm.insta, mode);
+        const modeLabel = mode === 8 ? '전체 8종' : '랜덤 5종';
+        let rankTxt = '';
+        if (myIdx >= 0) {
+          rankTxt = myModeIdx >= 0
+            ? ` 현재 ${modeLabel} ${myModeIdx + 1}위 · 전체 ${myIdx + 1}위`
+            : ` 현재 전체 ${myIdx + 1}위`;
+        } else if (!refreshed) {
+          rankTxt = ' · 랭킹 목록은 잠시 후 다시 불러와 주세요';
+        }
         boxWrap.innerHTML = `
           <div class="perfect-box">
-            <div class="perfect-done">명예의 전당 등록 완료!${rankTxt} · ${escHtml(savedShop)} <a class="rank-insta" href="https://www.instagram.com/${encodeURIComponent(norm.insta)}/" target="_blank" rel="noopener noreferrer">@${escHtml(norm.insta)}</a> (${formatDuration(sec)})</div>
+            <div class="perfect-done">실시간 랭킹 등록 완료!${rankTxt} · ${escHtml(savedShop)} <a class="rank-insta" href="https://www.instagram.com/${encodeURIComponent(norm.insta)}/" target="_blank" rel="noopener noreferrer">@${escHtml(norm.insta)}</a> (${formatDuration(sec)})</div>
           </div>`;
       } catch (e) {
         registeringRank = false;
@@ -2882,9 +2921,9 @@ function showResult() {
       }
     });
   } else if (isRankMode) {
-    boxWrap.innerHTML = `<div class="perfect-hint">소요 시간 ${formatDuration(sessionElapsedSec)} · <strong>${maxScore}점 만점</strong> 달성 시 아래 명예의 전당에 이름을 올릴 수 있어요!</div>`;
+    boxWrap.innerHTML = `<div class="perfect-hint">소요 시간 ${formatDuration(sessionElapsedSec)} · 평균 90점 이상(전체 8종 720점 / 랜덤 5종 450점) 달성 시 실시간 랭킹에 이름을 올릴 수 있어요!</div>`;
   } else {
-    boxWrap.innerHTML = `<div class="perfect-hint">집중 연습 모드입니다. <strong>전체 8종</strong> 또는 <strong>랜덤 5종</strong> 만점 달성 시 명예의 전당에 등록됩니다.</div>`;
+    boxWrap.innerHTML = `<div class="perfect-hint">집중 연습 모드입니다. <strong>전체 8종</strong>(720점 이상) 또는 <strong>랜덤 5종</strong>(450점 이상) 평균 90점 달성 시 실시간 랭킹에 등록됩니다.</div>`;
   }
 
   $('summaryList').innerHTML = history.map((h, i) => `
