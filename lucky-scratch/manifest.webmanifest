@@ -1,0 +1,17 @@
+{
+  "name": "뷰티더영 행운의 스크래치 뽑기",
+  "short_name": "스크래치 뽑기",
+  "description": "뷰티더영 위례본점 1월 고객 감사 스크래치 뽑기 이벤트",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#FEF8E2",
+  "theme_color": "#FEF8E2",
+  "icons": [
+    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./apple-touch-icon.png", "sizes": "180x180", "type": "image/png", "purpose": "any" }
+  ]
+}
